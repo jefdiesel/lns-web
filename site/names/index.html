@@ -253,23 +253,47 @@ On the <strong>current</strong> LEZ 0.4 rc3 deployment (<code>6Yxj5k8A…XXN3gA<
 </ul>
 <h2 id="s4-10"><span class="n">4.10</span> Planned: subnames and prices</h2>
 <div class="note">
-<p><strong>Planned, not built (non-normative).</strong> These are decisions for the new registry on LEZ 0.4.0, made on 27 November 2026. Nothing here runs yet, and the details can change before it is deployed.</p>
+<p><strong>Planned, not built (non-normative).</strong> These are design decisions for the new LNS registry on LEZ 0.4.0, made on 27 November 2026. Nothing in this section is deployed yet, and details may change before release.</p>
 </div>
-<p><strong>Subnames.</strong></p>
+<h3 id="s4-10-1"><span class="n">4.10.1</span> How LNS names are paid for</h3>
+<p>LNS names will be charged for, replacing the refundable deposit of section 4.9.</p>
 <ul>
-<li>One level only: <code>label.parent</code>, such as <code>blog.alice</code>.</li>
-<li>For each subname, the parent's holder chooses <strong>revocable</strong> (the parent can take it back) or <strong>permanent</strong> (its holder keeps it for good). The record shows which.</li>
-<li>When the parent changes hands or is released, permanent subnames stay with their holders. Revocable ones follow the parent: the new holder controls them, and releasing the parent releases them.</li>
-<li>Creating a subname costs the transaction fee only, with no deposit.</li>
-<li>The parent can sell subnames at one price that it sets. Anyone may then claim an unclaimed <code>label.alice</code> by paying that price, the payment goes to the parent in the same transaction, and a sold subname is always permanent. Sales can be switched off.</li>
-<li><code>--</code> will be banned in new names, so the gateway form <code>blog--alice.lnsweb.online</code> (section 8.2) is never ambiguous.</li>
+<li><strong>Terms or permanent purchase.</strong> Register an LNS name for <strong>30 days</strong>, <strong>1 year</strong> or <strong>5 years</strong>, or buy it once as a <strong>permanent</strong> name that never expires.</li>
+<li><strong>Anyone may renew.</strong> A term LNS name can be renewed by anyone while it is live or in grace, not only by its holder.</li>
+<li><strong>Prices by length tier.</strong> Prices are grouped into three length tiers: <strong>5 characters</strong>, <strong>6 to 7 characters</strong>, and <strong>8 or more characters</strong>. LNS names of 1 to 4 characters stay locked and assigned by the registry admin.</li>
+<li><strong>LEZ price table, admin-adjustable.</strong> Prices are set in LEZ in an on-chain table (tier by term, including permanent). There are no dollar prices and no exchange-rate oracle; the admin adjusts the LEZ table as the token's value moves. A price change applies to new purchases and renewals only.</li>
+<li><strong>Treasury.</strong> Registration and renewal payments go to a treasury account controlled by the registry admin.</li>
 </ul>
-<p><strong>Prices.</strong> Names will be charged for, in place of the refundable deposit of section 4.9.</p>
+<h3 id="s4-10-2"><span class="n">4.10.2</span> What keeps an LNS name live</h3>
+<div class="tw"><table>
+<thead><tr><th>Holding</th><th>Live while</th><th>When it ends</th></tr></thead>
+<tbody>
+<tr><td>Term LNS name (30 days, 1 year or 5 years)</td><td>Paid up, plus a 30-day grace period (renewable by anyone during either).</td><td>After grace, a falling re-release premium applies for about 21 days, decaying to the normal price (the admin sets the starting premium, and the premium goes to the treasury). After that, the LNS name is open to anyone at the normal price; its earlier records and page are gone.</td></tr>
+<tr><td>Permanent LNS name</td><td>Always (never expires).</td><td>Only if its holder releases it.</td></tr>
+<tr><td>Revocable subname</td><td>The parent LNS name is live and its holder has not revoked the subname.</td><td>When the parent's holder revokes it, or when the parent lapses or is released. If the parent is transferred, revocable subnames follow the parent.</td></tr>
+<tr><td>Permanent subname</td><td>Always (stays with its holder even if the parent is transferred or released).</td><td>Only if its own holder releases it.</td></tr>
+</tbody>
+</table></div>
+<p>The falling re-release premium discourages bots from taking lapsed LNS names the moment grace ends and sends the extra amount to the treasury.</p>
+<h3 id="s4-10-3"><span class="n">4.10.3</span> Resale</h3>
 <ul>
-<li>Terms of 30 days, 1 year or 5 years, which can be renewed, or a one-time permanent purchase that never expires.</li>
-<li>Prices by length: 5 characters, 6 to 7 characters, and 8 or more. Names of 1 to 4 characters stay locked and assigned by the admin.</li>
-<li>Prices are in LEZ, from a table the admin can change at any time as the token's value moves. A change applies to new purchases and renewals only.</li>
+<li><strong>Transferable, with a tied NFT.</strong> LNS names remain transferable. In the 0.4 registry, each LNS name will have a tied 1-of-1 NFT: moving the LNS name moves the NFT, and moving the NFT moves the LNS name.</li>
+<li><strong>Atomic on-chain sales and 2.5% fee.</strong> On-chain sales through the name-NFT sell and buy path run in a single transaction: the buyer pays the listed price, <strong>97.5%</strong> goes to the seller's payment account, <strong>2.5%</strong> goes to the treasury, and the LNS name moves to the buyer in the same transaction. As with any transfer, the buyer receives a clean name with its old records, page and receiving keys cleared.</li>
+<li><strong>Plain transfers and gifts are free.</strong> Moving an LNS name between your own accounts or giving it away carries no sale fee (only the normal transaction fee). Sales arranged and paid off-chain can avoid the 2.5% fee; that is accepted.</li>
+<li><strong>No marketplace service.</strong> There is no custody, escrow or dispute service. Names Wallet and <code>nameswallet.app</code> only show on-chain listings and let users run the on-chain purchase.</li>
 </ul>
+<h3 id="s4-10-4"><span class="n">4.10.4</span> Subnames</h3>
+<ul>
+<li><strong>One level only:</strong> <code>label.parent</code>, such as <code>blog.alice</code>.</li>
+<li><strong>Revocable or permanent:</strong> for each subname, the parent's holder chooses <strong>revocable</strong> (the parent can take it back) or <strong>permanent</strong> (its holder keeps it for good). The record shows which.</li>
+<li><strong>When the parent changes hands or is released:</strong> permanent subnames stay with their holders. Revocable ones follow the parent: the new holder controls them, and releasing the parent releases them.</li>
+<li><strong>Cost:</strong> creating a subname costs the transaction fee only, with no separate registration fee.</li>
+<li><strong>Parent sales:</strong> the parent's holder can enable sales at a single price that it sets. Anyone may then claim an unclaimed <code>label.alice</code> by paying that price; the payment goes to the parent in the same transaction, and a sold subname is always permanent. Sales can be switched off at any time.</li>
+<li><strong>Gateway form and <code>--</code> ban:</strong> on the gateway, <code>blog.alice</code> is served at <code>blog--alice.lnsweb.online</code> (section 8.2), while <code>lns://blog.alice</code> remains the real address. Double hyphens (<code>--</code>) will be banned in new LNS names so that host form is never ambiguous.</li>
+</ul>
+<div class="gap">
+<p><strong>Still open before deployment.</strong> Two details remain to be settled: the multiple used for permanent LNS names (roughly 20 to 25 times the yearly price is proposed), and how the tied NFT keeps ownership private for private holders.</p>
+</div>
 <nav class="pn">
 <a href="../accessibility/"><small>Previous</small>3. Accessibility</a>
 <a href="../format/"><small>Next</small>5. Site format</a>
