@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Verification · LNS web</title>
+<meta name="description" content="How a client checks an lns:// site: from the record to the root list, folder lists and each Logos Storage file, by pinned SHA-256. What is refused, how caches work, older versions, downloads, and what is not verified.">
+<link rel="stylesheet" href="../style.css">
+<!--meta-->
+<meta name="keywords" content="LNS, LNS names, lns://, Logos, Logos Execution Zone, LEZ, Logos Storage, Names Browser, decentralized web, private names, content addressing, SHA-256, web accessibility, WCAG, specification">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://web.lnsweb.online/verification/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LNS web">
+<meta property="og:title" content="6. Verification · LNS web">
+<meta property="og:description" content="How a client checks an lns:// site: from the record to the root list, folder lists and each Logos Storage file, by pinned SHA-256. What is refused, how caches work, older versions, downloads, and what is not verified.">
+<meta property="og:url" content="https://web.lnsweb.online/verification/">
+<meta property="og:image" content="https://web.lnsweb.online/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LNS web: The lns:// protocol. How an LNS name points to a website, and how every file is stored, checked and shown. Private names, accessibility, hash-checked files, no page code.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="6. Verification · LNS web">
+<meta name="twitter:description" content="How a client checks an lns:// site: from the record to the root list, folder lists and each Logos Storage file, by pinned SHA-256. What is refused, how caches work, older versions, downloads, and what is not verified.">
+<meta name="twitter:image" content="https://web.lnsweb.online/og.png">
+<!--/meta-->
+</head>
+<body>
+<!--skip--><a class="skip" href="#main">Skip to content</a><!--/skip-->
+<header class="top">
+<div class="bar">
+<a class="brand" href="../">LNS web</a>
+<span class="ver">Draft · 27 November 2026</span>
+</div>
+</header>
+<div class="layout">
+<!--side--><nav class="side" aria-label="Sections">
+<a class="s1" href="../">Overview</a>
+<a class="s1" href="../privacy/">2. Privacy</a>
+<a class="s1" href="../accessibility/">3. Accessibility</a>
+<a class="s1" href="../names/">4. Names and records</a>
+<a class="s1" href="../format/">5. Site format</a>
+<a class="s1 here" href="../verification/">6. Verification</a>
+<a class="s2" href="#s6-1">6.1 The hash chain</a>
+<a class="s2" href="#s6-2">6.2 Checking a file</a>
+<a class="s2" href="#s6-3">6.3 Caches</a>
+<a class="s2" href="#s6-4">6.4 Subresources</a>
+<a class="s2" href="#s6-5">6.5 New versions</a>
+<a class="s2" href="#s6-6">6.6 Downloads</a>
+<a class="s2" href="#s6-7">6.7 What is refused</a>
+<a class="s2" href="#s6-8">6.8 On-chain pages and avatars</a>
+<a class="s2" href="#s6-9">6.9 Size caps while fetching</a>
+<a class="s2" href="#s6-10">6.10 The gateway</a>
+<a class="s2" href="#s6-11">6.11 What is not verified</a>
+<a class="s1" href="../profile/">7. Content profile</a>
+<a class="s1" href="../gateway/">8. Gateways</a>
+<a class="s1" href="../publishing/">9. Publishing</a>
+<a class="s1" href="../security/">10. Security</a>
+<a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../appendix/">Appendices</a>
+</nav>
+<details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">6. Verification</span></summary>
+<nav aria-label="Sections (mobile)">
+<a class="m1" href="../">Overview</a>
+<a class="m1" href="../privacy/">2. Privacy</a>
+<a class="m1" href="../accessibility/">3. Accessibility</a>
+<a class="m1" href="../names/">4. Names and records</a>
+<a class="m1" href="../format/">5. Site format</a>
+<a class="m1 here" href="../verification/">6. Verification</a>
+<a class="m2" href="#s6-1">6.1 The hash chain</a>
+<a class="m2" href="#s6-2">6.2 Checking a file</a>
+<a class="m2" href="#s6-3">6.3 Caches</a>
+<a class="m2" href="#s6-4">6.4 Subresources</a>
+<a class="m2" href="#s6-5">6.5 New versions</a>
+<a class="m2" href="#s6-6">6.6 Downloads</a>
+<a class="m2" href="#s6-7">6.7 What is refused</a>
+<a class="m2" href="#s6-8">6.8 On-chain pages and avatars</a>
+<a class="m2" href="#s6-9">6.9 Size caps while fetching</a>
+<a class="m2" href="#s6-10">6.10 The gateway</a>
+<a class="m2" href="#s6-11">6.11 What is not verified</a>
+<a class="m1" href="../profile/">7. Content profile</a>
+<a class="m1" href="../gateway/">8. Gateways</a>
+<a class="m1" href="../publishing/">9. Publishing</a>
+<a class="m1" href="../security/">10. Security</a>
+<a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../appendix/">Appendices</a>
+</nav></details><!--/side-->
+<main class="doc" id="main">
+<h1><span class="n">6.</span> Verification</h1>
+<p class="lede">A client accepts a file from Logos Storage only if its bytes hash to the SHA-256 pinned above it. The record pins the root list, and each list pins what it contains. Nothing from Storage is fetched or shown without a pin. On-chain pages and name icons are the exception: they come with the record (section 6.8).</p>
+<p class="status">Describes Names Browser 0.4.6 / core 0.3.6 (source commit <code>4a3c32a</code>: <code>Main.qml</code>, <code>logic.mjs</code>, <code>storage.rs</code>, <code>lib.rs</code>, <code>links.rs</code>, <code>cache.rs</code>) and the round-3 gateway (<code>serve.mjs</code>, <code>storage.mjs</code>). Verification here means SHA-256 checks only. The record itself is not verified (section 6.11).</p>
+
+<h2 id="s6-1"><span class="n">6.1</span> The hash chain</h2>
+<p>A <strong>pinned hash</strong> is a SHA-256 written above the bytes it names: in the record for the root list, or in a list entry for a file or subfolder. A client fetches bytes by CID from Logos Storage, hashes them, and compares the result with the pinned hash. Only bytes that match are parsed, drawn, cached or saved.</p>
+<pre><code>record (from your LEZ RPC)
+  cid  cid.sha256  cid.type=links
+  │  fetch cid, hash, compare with cid.sha256
+  ▼
+root list   ─ entry docs/  CID  sha256
+  │  fetch CID, hash, compare, then parse
+  ▼
+folder list ─ entry intro.html  CID  sha256
+  │  fetch CID, hash, compare
+  ▼
+file bytes  → drawn, cached or saved</code></pre>
+<p>A client checks each step before it takes the next. It never parses a list it has not checked, so a bad list cannot point the walk anywhere.</p>
+<div class="req">
+<p>A client <span class="kw">MUST</span> compute the SHA-256 of every root list, folder list and file it fetches from Logos Storage, and <span class="kw">MUST</span> refuse the bytes if the hash differs from the pinned hash.</p>
+<span class="src">Browser: <code>finishBasecampDownloadBytes</code> in <code>Main.qml</code> (Storage module path) and <code>StorageClient::download</code> in <code>storage.rs</code> (HTTP path). Gateway: <code>downloadVerified</code> in <code>serve.mjs</code> and <code>StorageClient.download</code> in <code>storage.mjs</code>.</span>
+</div>
+
+<h2 id="s6-2"><span class="n">6.2</span> Checking a file</h2>
+<p>Checking a file has three parts: knowing what a CID and a hash each prove, reading the record, and walking the lists down to the file.</p>
+
+<h3 id="s6-2-1"><span class="n">6.2.1</span> CIDs and hashes</h3>
+<p>The two values in an entry do different jobs. The <strong>CID</strong> says where to fetch. The <strong>SHA-256</strong> says what to accept.</p>
+<ul>
+<li>A CID is checked only for its form: 8 to 128 ASCII letters and digits. Clients do not decode it.</li>
+<li>The multihash inside the CID is not compared with the bytes. A Storage node could answer a CID with other bytes, and the SHA-256 check would still catch it.</li>
+<li>A hash is 64 hex digits. Either case is accepted, and it is compared in lower case.</li>
+</ul>
+<div class="req">
+<p>A client <span class="kw">MUST</span> treat the SHA-256, not the CID, as the identity of the bytes.</p>
+<span class="src">CID form: <code>CID_RE</code> in <code>logic.mjs</code>, <code>is_valid_cid</code> in <code>storage.rs</code>. No multihash decoding exists in either codebase.</span>
+</div>
+
+<h3 id="s6-2-2"><span class="n">6.2.2</span> Reading the record</h3>
+<p>A client asks its LEZ RPC for the record of the LNS name in the address. Three text entries describe the site (section 5.8):</p>
+<div class="tw"><table>
+<thead><tr><th>Entry</th><th>What the client does with it</th></tr></thead>
+<tbody>
+<tr><td><code>cid</code></td><td>The root's CID. A leading <code>cid=</code>, <code>cid:</code> or <code>cid://</code> is removed. A value that is not a valid CID counts as no site.</td></tr>
+<tr><td><code>cid.sha256</code></td><td>The pinned hash of the root. Required whenever <code>cid</code> is set.</td></tr>
+<tr><td><code>cid.type</code></td><td><code>links</code>, <code>manifest</code> or <code>single</code>. A hint for how to read the root. Without it the client decides from the bytes, after they pass the hash check.</td></tr>
+</tbody>
+</table></div>
+<div class="req">
+<p>A client <span class="kw">MUST</span> refuse a site whose record has a <code>cid</code> but no valid <code>cid.sha256</code>. It <span class="kw">MUST NOT</span> fetch the root in that case.</p>
+<span class="src">Browser: <code>Main.qml</code> "Unverified file skipped — LNS record for … has no pinned cid.sha256 hash". Gateway: <code>loadSiteRoot</code> in <code>serve.mjs</code> answers 502 "Unverified site root".</span>
+</div>
+<p>The Names Browser binds the record to the name the user typed, not to any name the RPC returns, so an answer for one name cannot fill another name's older-version cache, avatar or display name.</p>
+<div class="req">
+<p>A client <span class="kw">MUST NOT</span> open a bare <code>cid://</code> address as a site, because nothing pins its hash.</p>
+<span class="src">Browser: <code>Main.qml</code> <code>loadNativeStaticNavigation</code> ("Unverified file skipped — direct cid:// URLs have no pinned SHA-256 hash"); core <code>lib.rs</code> <code>fetch_static_site</code> and <code>fetch_site</code> also refuse any root without a valid 64-hex <code>expected_sha256</code>. Section 7 notes where <code>STATIC-PROFILE.md</code> says otherwise.</span>
+</div>
+<p>Although <code>parse_url</code> (<code>links.rs</code>) and <code>parseUrl</code> (<code>logic.mjs</code>) parse <code>cid://&lt;cid&gt;[/path]</code>, Names Browser 0.4.6 refuses to fetch or draw one. Because the CID's multihash is never checked against the bytes (section 6.2.1), a bare CID has no integrity check at all. Opening bare <code>cid://</code> addresses safely in a future build would require verifying the CID multihash (or passing an explicit hash pin), distinguishing an <code>lns-links/1</code> list from a single file by its <code># lns-links/1</code> header (section 5.9), and marking the view as unpinned by any LNS name.</p>
+<p>If the record has no <code>cid</code>, the client reads the name's on-chain page instead (section 6.8).</p>
+
+<h3 id="s6-2-3"><span class="n">6.2.3</span> Walking the tree</h3>
+<ol>
+<li>Fetch the root by <code>cid</code>, hash it, compare with <code>cid.sha256</code>.</li>
+<li>If it is a list (<code>cid.type=links</code> or a first line of <code># lns-links/1</code>), parse it under the rules of section 5.</li>
+<li>Resolve the path (section 5.7). For each folder on the way, fetch its list by CID, hash it, compare with the entry's SHA-256, and only then parse it.</li>
+<li>Fetch the final file by CID, hash it, compare with its entry's SHA-256.</li>
+<li>Render it (section 7), or offer it as a download (section 6.6).</li>
+</ol>
+<p>Section 6.9 lists the size caps that apply while fetching.</p>
+<div class="req">
+<p>A client <span class="kw">MUST NOT</span> fetch a file or folder whose entry has no SHA-256, and <span class="kw">MUST NOT</span> parse a folder list before its hash matches.</p>
+<span class="src">Browser: <code>resolveLinksSync</code> in <code>logic.mjs</code>, <code>resolve_links_tree</code> callers in <code>lib.rs</code>, "Unverified file skipped — entry has no pinned SHA-256 hash" in <code>Main.qml</code>. Gateway: <code>requireSha256: true</code> in <code>serve.mjs</code>.</span>
+</div>
+<h2 id="s6-3"><span class="n">6.3</span> Caches</h2>
+<p>Verified bytes are cached under their SHA-256, never under a CID. Two sites that pin the same bytes share one entry. A site cannot place bytes under another site's hash, because an entry is written only when the bytes hash to its key.</p>
+<ul>
+<li><strong>Disk cache (browser).</strong> Files are named <code>&lt;sha256&gt;.&lt;ext&gt;</code> inside the plugin's cache folder. At most 200 MiB in all and 16 MiB per file. Oldest files are evicted first.</li>
+<li><strong>Every read re-hashes.</strong> On a mismatch the file is deleted and fetched again from Storage. Symlinks, dotfiles and paths outside the folder are refused.</li>
+<li><strong>Memory caches (browser).</strong> Folder lists, images and stylesheets are also kept in memory, keyed by SHA-256: 64 folder lists in the core, 128 entries per cache in the interface, and 16 MiB in the core's byte cache.</li>
+<li><strong>Gateway.</strong> Verified blobs are kept in a byte-bounded cache keyed by SHA-256. Section 8 describes its other caches.</li>
+</ul>
+<div class="req">
+<p>A client that caches verified bytes <span class="kw">MUST</span> key the cache by SHA-256 and <span class="kw">MUST NOT</span> write bytes that do not hash to the key.</p>
+<span class="src"><code>put_verified</code> and <code>get_verified</code> in <code>cache.rs</code>; <code>getCachedLinksEntry</code> and <code>getCachedImageEntry</code> in <code>logic.mjs</code>; <code>blobCache.set(expSha, …)</code> in <code>serve.mjs</code>.</span>
+</div>
+
+<h2 id="s6-4"><span class="n">6.4</span> Subresources</h2>
+<p>A page's subresources are verified the same way as the page. A site-relative reference is resolved through the same tree, so its pin comes from a checked list.</p>
+<ul>
+<li>A reference that does not resolve to a pinned entry is skipped. The browser counts it and shows how many were skipped.</li>
+<li>A <code>cid://</code> reference inside a page (in <code>&lt;img&gt;</code>, <code>&lt;link&gt;</code> or <code>@font-face</code>) is never fetched by the Names Browser, because nothing pins it. The gateway resolves a <code>cid://</code> reference only when the same CID appears with a pinned SHA-256 in the site's root folder list, current folder list or manifest (<code>serve.mjs</code> <code>makeSubresourceResolvers</code>), and drops any unlisted <code>cid://</code> reference.</li>
+<li>After the hash check, an image's first bytes must be PNG, JPEG, GIF or WebP, and its header size must be within the limits in section 7.</li>
+<li>After the hash check, a font in the Names Browser must be a raw <strong>TrueType (TTF) or OpenType (OTF)</strong> SFNT file (<code>cache.rs</code> <code>sanitize_and_isolate_font</code>); WOFF and WOFF2 are refused. The browser rejects any font declaring a reserved system or interface family name and rewrites its <code>name</code> table to a private family name derived from its hash (<code>lns-&lt;first 12 hex&gt;</code>), so a site font cannot replace the interface's fonts.</li>
+<li>Inline <code>data:</code> images and fonts in the page are part of the page's verified bytes, so they need no pin of their own.</li>
+</ul>
+<div class="req">
+<p>A client <span class="kw">MUST NOT</span> fetch a subresource that has no pinned SHA-256.</p>
+<span class="src">Browser: <code>resolve_asset_target</code> in <code>lib.rs</code> returns nothing for a <code>cid://</code> source or an unpinned path, and the asset is counted in <code>skipped_unverified</code>. Gateway: unlisted <code>cid://</code> references are dropped (<code>serve.mjs</code>).</span>
+</div>
+
+<h2 id="s6-5"><span class="n">6.5</span> New versions</h2>
+<p>When an LNS name now points to a new root, the new files may take time to arrive. The Names Browser can show the last version it verified for that name while it fetches the new one.</p>
+<ul>
+<li>After each verified load, the browser stores the name, the root's CID and SHA-256, and the time. It keeps this for up to 256 names. On-chain pages are not stored.</li>
+<li>On the next visit, if the record pins a different root, the browser draws the stored version from its local cache while it fetches the new root. With Basecamp's Storage module it skips this step when the new root is already cached.</li>
+<li>The older version uses only files already cached and verified on this machine. It makes no network request.</li>
+<li>The badge reads "older version", not "verified". A banner gives the time of the stored version and whether the new one is loading, waiting for Storage, failed, or failed verification.</li>
+<li>When the new version passes verification, it replaces the older one. If it fails, the older one stays, marked as older.</li>
+<li>Clear history deletes the stored versions.</li>
+</ul>
+<div class="req">
+<p>A client that shows a cached older version while it fetches a newer one <span class="kw">MUST</span> mark it as older and <span class="kw">MUST NOT</span> show it as verified.</p>
+<span class="src"><code>formatBadgeState</code>, <code>staleVersionTabState</code> and <code>formatStaleVersionBanner</code> in <code>logic.mjs</code>; <code>tryRenderCachedStaleVersion</code> in <code>Main.qml</code>.</span>
+</div>
+<p>Showing an older version at all is a choice of this implementation, not a requirement. The true wording for 0.4.6 is: "When an LNS name points to a new version and the last version this browser verified is still in its local cache, the browser shows that cached version, marked as older, while it fetches the new one."</p>
+<div class="gap">
+<p><strong>Gateway.</strong> The gateway has no older-version banner. If the chain lookup fails, it keeps serving the last record it resolved for a name for up to 24 hours, and its responses allow CDN caches to serve stale copies on error for the same time. Neither is marked as older. Section 8 has the details.</p>
+</div>
+
+<h2 id="s6-6"><span class="n">6.6</span> Downloads</h2>
+<p>A file the browser does not render, such as <code>.lgx</code>, <code>.zip</code>, <code>.dmg</code> or <code>.pdf</code>, or a link with a <code>download</code> attribute, is offered as a download. Nothing is saved without a click.</p>
+<ol>
+<li>The user clicks Save. The browser resolves the file's CID and pinned SHA-256 through the verified tree.</li>
+<li>A confirmation shows the checked filename, the CID and the pinned hash. Filenames with control or BiDi characters, a leading dot, or any of <code>/ \ : * ? " &lt; &gt; |</code> are refused.</li>
+<li>After the user confirms, the file is fetched into a private staging file in the cache folder.</li>
+<li>The core hashes the staging file. Only if it matches the pin is it moved into Downloads. Otherwise it is deleted and nothing reaches Downloads.</li>
+</ol>
+<div class="req">
+<p>A client <span class="kw">MUST</span> ask the user before saving a file, <span class="kw">MUST</span> refuse a download that has no pinned SHA-256, and <span class="kw">MUST NOT</span> place a file in the user's Downloads folder before its hash matches.</p>
+<span class="src"><code>prepareDownloadConfirmation</code> in <code>logic.mjs</code>; <code>finalize_staged_download_in_dir</code> and the direct save path in <code>lib.rs</code>.</span>
+</div>
+<p>At most 16 download buttons are shown for a page. The gateway sends downloads with the same hash check as any other file.</p>
+
+<h2 id="s6-7"><span class="n">6.7</span> What is refused</h2>
+<div class="tw"><table>
+<thead><tr><th>Case</th><th>Names Browser</th><th>Gateway</th></tr></thead>
+<tbody>
+<tr><td>Record has <code>cid</code> but no valid <code>cid.sha256</code></td><td>Error page, nothing fetched</td><td>502</td></tr>
+<tr><td>Bare <code>cid://</code> address</td><td>Error page, nothing fetched</td><td>Not applicable: gateway addresses are LNS names</td></tr>
+<tr><td>Root, list or page hash mismatch</td><td>Error page "SHA-256 mismatch"</td><td>502, no byte sent</td></tr>
+<tr><td>Entry without a SHA-256</td><td>"Unverified file skipped"</td><td>502</td></tr>
+<tr><td>Subresource unpinned or mismatched</td><td>Not drawn, counted as skipped</td><td>502 when requested</td></tr>
+<tr><td>Image or font with the wrong magic bytes</td><td>Not drawn, not cached</td><td>Hash-checked like any file; its Content-Type comes from an extension allowlist (section 8)</td></tr>
+<tr><td>Fetch over its size cap</td><td>Error or skipped</td><td>413</td></tr>
+<tr><td>Bad list (section 5)</td><td>Error page</td><td>502</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="s6-8"><span class="n">6.8</span> On-chain pages and avatars</h2>
+<p>Two kinds of content come straight from the record through the RPC, not from Storage. There is no pin above them, so there is nothing to check them against.</p>
+<ul>
+<li><strong>On-chain page.</strong> Used when the record has no <code>cid</code>. It is either one HTML page, shown only at <code>/</code> or <code>/index.html</code>, or a root list smaller than 10,240 bytes (section 5.8.2). The Names Browser's badge reads "✓ ON CHAIN". Files below an on-chain root list come from Storage and are checked as in section 6.2.3.</li>
+<li><strong>Avatar (name icon).</strong> The record's <code>avatar</code> entry, a <code>data:image/png</code>, <code>jpeg</code>, <code>gif</code> or <code>webp</code> base64 URL. The browser accepts at most 12 KiB, checks the base64, checks that the magic bytes match the declared type, and refuses images over 256 × 256. Anything else falls back to a letter tile.</li>
+</ul>
+<p>The browser hashes both locally. That hash is only a cache key. It is not a check, because it is computed from the same bytes the RPC sent.</p>
+<div class="req">
+<p>A client <span class="kw">MUST</span> refuse an on-chain root list of 10,240 bytes or more.</p>
+<span class="src"><code>Main.qml</code> (<code>MAX_ONCHAIN_LINKS_BYTES</code>); <code>loadSiteRoot</code> in <code>serve.mjs</code>. The gateway also refuses any on-chain page over 80 KiB (<code>MAX_ONCHAIN_PAGE_BYTES</code>).</span>
+</div>
+
+<h2 id="s6-9"><span class="n">6.9</span> Size caps while fetching</h2>
+<p>The Names Browser has two fetch paths with different caps. Both stop reading once a cap is passed.</p>
+<div class="tw"><table>
+<thead><tr><th>What is fetched</th><th>Basecamp Storage module path (hashed in QML)</th><th>External Storage node path (hashed in Rust)</th></tr></thead>
+<tbody>
+<tr><td>Folder list</td><td>2 MiB</td><td>10 MiB per fetch, then the list limit of 2 MiB applies</td></tr>
+<tr><td>Page (HTML root or file)</td><td>512 KiB</td><td>10 MiB per fetch</td></tr>
+<tr><td>Stylesheet</td><td>256 KiB</td><td>10 MiB per fetch</td></tr>
+<tr><td>SVG image</td><td>64 KiB, also when sniffed in the first chunk</td><td>10 MiB per fetch; SVG over 64 KiB is not drawn</td></tr>
+<tr><td>Other assets</td><td>4 MiB</td><td>10 MiB per fetch; images over 4 MiB are not drawn</td></tr>
+</tbody>
+</table></div>
+<p>On the Basecamp Storage module path, a root whose record sets <code>cid.type=links</code> gets the 2 MiB folder-list cap; without <code>cid.type=links</code>, the root starts under the 512 KiB page cap (<code>Main.qml</code>). Section 7 lists the rendering caps that apply after a file is verified.</p>
+
+
+<h2 id="s6-10"><span class="n">6.10</span> The gateway</h2>
+<p>The gateway applies the same pins before it sends a byte:</p>
+<ul>
+<li>Every fetch needs a 64-hex pinned SHA-256, or it answers 502 "Unverified content".</li>
+<li>It downloads the whole file, hashes it, and answers 502 if the hash differs. Only then does it start the response.</li>
+<li>When a JSON manifest also gives a size, the size must match too.</li>
+<li>It checks the pinned hash against its blocklist before fetching, and answers 451 for a blocked hash.</li>
+</ul>
+<p>Section 8 covers what the gateway does after verification: sanitizing, headers and caching.</p>
+
+<h2 id="s6-11"><span class="n">6.11</span> What is not verified</h2>
+<ul>
+<li><strong>The RPC's answer.</strong> Neither the browser nor the gateway checks that the record the LEZ RPC returned is the real one. A hostile RPC can point any LNS name at any content, and the client will show it as verified. Closing this needs light-client proofs or signed records.</li>
+<li><strong>The CID.</strong> Its multihash is not compared with the bytes (section 6.2.1).</li>
+<li><strong>On-chain pages and avatars.</strong> They come straight from the record through the RPC (section 6.8).</li>
+<li><strong>Availability.</strong> Logos Storage, including the browser's built-in seed peer, can withhold or slow files. It cannot change them.</li>
+<li><strong>The gateway itself, for its visitors.</strong> A gateway visitor trusts the gateway operator and the TLS endpoint in front of it. The visitor's browser does not repeat the hash checks.</li>
+</ul>
+<div class="note">
+<p><strong>True claim wording.</strong> "Every file from Logos Storage is checked against the SHA-256 pinned in the LNS record (or its folder list) returned by your LEZ RPC before it is shown or saved, and a mismatch is refused. Small on-chain pages and name icons come directly from the LNS record through the RPC."</p>
+<p>Use "returned by your LEZ RPC". Do not say a file is checked against "the on-chain record" without it.</p>
+</div>
+<p><a href="../security/">Section 10</a> covers the trust model in full.</p>
+
+<nav class="pn">
+<a href="../format/"><small>Previous</small>5. Site format</a>
+<a href="../profile/"><small>Next</small>7. Content profile</a>
+</nav>
+</main>
+</div>
+<footer class="foot">
+<p>lns://web · also served at web.lnsweb.online · Draft · 27 November 2026 · Report a site: nameswallet.app/abuse</p>
+</footer>
+</body>
+</html>

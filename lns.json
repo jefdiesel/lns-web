@@ -1,0 +1,9 @@
+{
+  "name": "web",
+  "folder": "site",
+  "title": "LNS web",
+  "storage": "http://127.0.0.1:18183/api/storage/v1",
+  "rpc": "https://lez.nameswallet.app/",
+  "registry": "6Yxj5k8AiuBSuMAYVQFGrYKjJGUSSaWWgoB9D9XXN3gA",
+  "names": "names-lez04"
+}

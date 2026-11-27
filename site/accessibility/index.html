@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Accessibility · LNS web</title>
+<meta name="description" content="How people who use screen readers, the keyboard, zoom, high contrast, dark mode or reading modes can read LNS sites: what the Names Browser and the gateway do today, what authors should do, and the plan to close the gaps.">
+<link rel="stylesheet" href="../style.css">
+<!--meta-->
+<meta name="keywords" content="LNS, LNS names, lns://, Logos, Logos Execution Zone, LEZ, Logos Storage, Names Browser, decentralized web, private names, content addressing, SHA-256, web accessibility, WCAG, specification">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://web.lnsweb.online/accessibility/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LNS web">
+<meta property="og:title" content="3. Accessibility · LNS web">
+<meta property="og:description" content="How people who use screen readers, the keyboard, zoom, high contrast, dark mode or reading modes can read LNS sites: what the Names Browser and the gateway do today, what authors should do, and the plan to close the gaps.">
+<meta property="og:url" content="https://web.lnsweb.online/accessibility/">
+<meta property="og:image" content="https://web.lnsweb.online/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LNS web: The lns:// protocol. How an LNS name points to a website, and how every file is stored, checked and shown. Private names, accessibility, hash-checked files, no page code.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="3. Accessibility · LNS web">
+<meta name="twitter:description" content="How people who use screen readers, the keyboard, zoom, high contrast, dark mode or reading modes can read LNS sites: what the Names Browser and the gateway do today, what authors should do, and the plan to close the gaps.">
+<meta name="twitter:image" content="https://web.lnsweb.online/og.png">
+<!--/meta-->
+</head>
+<body>
+<!--skip--><a class="skip" href="#main">Skip to content</a><!--/skip-->
+<header class="top">
+<div class="bar">
+<a class="brand" href="../">LNS web</a>
+<span class="ver">Draft · 27 November 2026</span>
+</div>
+</header>
+<div class="layout">
+<!--side--><nav class="side" aria-label="Sections">
+<a class="s1" href="../">Overview</a>
+<a class="s1" href="../privacy/">2. Privacy</a>
+<a class="s1 here" href="../accessibility/">3. Accessibility</a>
+<a class="s2" href="#s3-1">3.1 Goals</a>
+<a class="s2" href="#s3-2">3.2 Names Browser today</a>
+<a class="s2" href="#s3-3">3.3 The gateway</a>
+<a class="s2" href="#s3-4">3.4 Content profile and authoring</a>
+<a class="s2" href="#s3-5">3.5 Plan</a>
+<a class="s2" href="#s3-6">3.6 Known gaps</a>
+<a class="s1" href="../names/">4. Names and records</a>
+<a class="s1" href="../format/">5. Site format</a>
+<a class="s1" href="../verification/">6. Verification</a>
+<a class="s1" href="../profile/">7. Content profile</a>
+<a class="s1" href="../gateway/">8. Gateways</a>
+<a class="s1" href="../publishing/">9. Publishing</a>
+<a class="s1" href="../security/">10. Security</a>
+<a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../appendix/">Appendices</a>
+</nav>
+<details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">3. Accessibility</span></summary>
+<nav aria-label="Sections (mobile)">
+<a class="m1" href="../">Overview</a>
+<a class="m1" href="../privacy/">2. Privacy</a>
+<a class="m1 here" href="../accessibility/">3. Accessibility</a>
+<a class="m2" href="#s3-1">3.1 Goals</a>
+<a class="m2" href="#s3-2">3.2 Names Browser today</a>
+<a class="m2" href="#s3-3">3.3 The gateway</a>
+<a class="m2" href="#s3-4">3.4 Content profile and authoring</a>
+<a class="m2" href="#s3-5">3.5 Plan</a>
+<a class="m2" href="#s3-6">3.6 Known gaps</a>
+<a class="m1" href="../names/">4. Names and records</a>
+<a class="m1" href="../format/">5. Site format</a>
+<a class="m1" href="../verification/">6. Verification</a>
+<a class="m1" href="../profile/">7. Content profile</a>
+<a class="m1" href="../gateway/">8. Gateways</a>
+<a class="m1" href="../publishing/">9. Publishing</a>
+<a class="m1" href="../security/">10. Security</a>
+<a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../appendix/">Appendices</a>
+</nav></details><!--/side-->
+<main class="doc" id="main">
+<h1><span class="n">3.</span> Accessibility</h1>
+<p class="lede">LNS sites are for everyone, including people who use a screen reader, only a keyboard, magnification, high contrast or a reading mode. Accessibility is a core goal of LNS web, next to privacy. This section says what works today, what does not, and what we plan to build.</p>
+<p class="status">Describes Names Browser 0.4.6 with core 0.3.6, the gateway at <code>&lt;name&gt;.lnsweb.online</code> (round 3, live) and <code>lns publish</code>, as read in the code on 27 November 2026. Nothing here has yet been tested with a screen reader, or by keyboard alone in the running apps. This section makes no claim of conformance to any standard.</p>
+
+<h2 id="s3-1"><span class="n">3.1</span> Goals</h2>
+<p>People should be able to read and move around an LNS site whether they:</p>
+<ul>
+<li>use a screen reader;</li>
+<li>use only a keyboard;</li>
+<li>magnify or zoom the screen, or use larger text;</li>
+<li>use high contrast or dark mode;</li>
+<li>use a reading mode, such as Chrome's Reading mode;</li>
+<li>turn on reduced motion;</li>
+<li>have low vision or colour blindness.</li>
+</ul>
+<p>The benchmark is WCAG 2.2 at Level AA. It applies to sites, and to the parts that clients add around a site: the Names Browser's own controls and the gateway's banner.</p>
+<p>The design starts in a good place. Pages are plain HTML with no scripts (section 7.1), so there are no script widgets to break assistive tools. At the gateway, the visitor's own browser draws the page, so its usual accessibility features apply. The Names Browser is different: it draws pages itself, so it has to do this work itself, and today it mostly does not.</p>
+
+<h2 id="s3-2"><span class="n">3.2</span> Names Browser today</h2>
+<p>The Names Browser does not use a web engine for pages. The core turns the page into a render tree, and Qt Quick items draw it: <code>StaticPage.qml</code> for the scroll view, <code>StaticNode.qml</code> for each box, text run, image, table and disclosure (section 7.1). What a person with assistive technology gets depends on what those items expose.</p>
+
+<h3 id="s3-2-1"><span class="n">3.2.1</span> What works</h3>
+<div class="tw"><table>
+<thead><tr><th>Feature</th><th>What this client does</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Zoom</td><td>Ctrl + plus and Ctrl + minus change the zoom in 10% steps from 50% to 200%. Ctrl + 0 resets it. Zoom is kept per tab. It scales text, spacing and images, and text wraps to the window.</td><td><code>Main.qml:4054-4056</code>, <code>:944</code> <code>setZoom</code>; <code>logic.mjs:3411</code> <code>clampZoomPercent</code>; <code>StaticNode.qml:235</code></td></tr>
+<tr><td>Dark mode</td><td>Pages are drawn in Basecamp's light or dark theme. The core applies <code>@media (prefers-color-scheme: dark)</code> and <code>light</code> rules to match, and redraws the page when the theme changes (section 7.6). A page with no colours gets dark text on white (<code>#18202c</code> on <code>#ffffff</code>) or light text on navy (<code>#e6edf7</code> on <code>#0f172a</code>).</td><td><code>Main.qml:142</code>, <code>:254-257</code>, <code>:2669</code>; <code>static_render.rs:238-240</code>, <code>:2107-2109</code></td></tr>
+<tr><td>Interface text size</td><td>The browser's own controls scale their text by Basecamp's theme scale.</td><td><code>Main.qml:143</code> <code>px()</code></td></tr>
+<tr><td>Keyboard shortcuts</td><td>Ctrl + L (address bar), Ctrl + T and Ctrl + W (open and close a tab), Ctrl + R (reload), Ctrl + [ and Ctrl + ] (back and forward), Ctrl + F (find in page), Ctrl + Y (history), zoom as above, and Escape to close menus, bars and dialogs. Enter in the address bar opens the address.</td><td><code>Main.qml:4035-4070</code>, <code>:4371</code></td></tr>
+<tr><td>Find in page</td><td>Ctrl + F opens a find bar with a text field.</td><td><code>Main.qml:4042-4048</code>, <code>:4469</code></td></tr>
+<tr><td>Headings</td><td>The core keeps the tag of every heading (<code>h1</code> to <code>h6</code>) in the render tree, and gives headings larger or bolder default styles (for example <code>h1</code> 32 px, <code>h2</code> 24 px, <code>h3</code> 20 px).</td><td><code>static_render.rs:2389-2410</code>, <code>:4955-4970</code></td></tr>
+<tr><td>Missing images</td><td>When an image cannot be shown, its <code>alt</code> text is drawn in its place, if the box is at least 48 by 24 pixels. The text is grey on a dark box (<code>#94a3b8</code> on <code>#1e293b</code>, 5.7:1).</td><td><code>StaticNode.qml:908-926</code>, <code>:875-877</code></td></tr>
+<tr><td>Motion</td><td>Page CSS transitions and animations are not drawn (section 7.10.1), so pages do not move. The interface has two short animations (120 ms and 320 ms), and no others were found.</td><td><code>Main.qml:4337</code>, <code>:4446</code></td></tr>
+</tbody>
+</table></div>
+
+<h3 id="s3-2-2"><span class="n">3.2.2</span> What is missing</h3>
+<ul>
+<li><strong>No accessibility roles or names set.</strong> None of the four QML files sets any <code>Accessible</code> property (<code>Accessible.role</code>, <code>Accessible.name</code> and so on). The render tree knows which text is a heading, a link, a list item or a table cell (its <code>tag</code> field), but the QML never reads <code>tag</code>. So the code does nothing to tell a screen reader that a line is a heading, which level it is, or that some text is a link. Qt Quick may expose some text by default; we have not checked what VoiceOver or Orca actually reads.</li>
+<li><strong>No Tab path set.</strong> Page links are mouse areas, or links inside rich text handled by <code>onLinkActivated</code> (<code>StaticNode.qml:751-765</code>, <code>:821</code>, <code>:928</code>, <code>:971</code>). The browser's own buttons are drawn rectangles with mouse areas (for example Back, <code>Main.qml:4221-4232</code>). No item sets <code>activeFocusOnTab</code>, and the QML has no <code>KeyNavigation</code> or key handlers. As written, the code gives no way to reach a link, a <code>details</code> toggle (<code>StaticNode.qml:1037</code>) or a toolbar button from the keyboard, except through the shortcuts above.</li>
+<li><strong>No visible focus ring on links or buttons.</strong> Only text fields show focus, by changing their border colour: the address bar, the history search and the favourite fields (<code>Main.qml:4320</code>, <code>:5556</code>, <code>:6222</code>, <code>:6244</code>, <code>:6317</code>).</li>
+<li><strong>No keyboard scrolling.</strong> The page is a <code>Flickable</code> with a scroll bar (<code>StaticPage.qml:145-156</code>). The QML adds no handling for the arrow keys, Page Up, Page Down, Space, Home or End.</li>
+<li><strong>Text selection not set up.</strong> Page text is drawn with Qt <code>Text</code> items, not editable text items, and the QML sets no selection (<code>StaticNode.qml:772</code>). We expect that page text cannot be selected, so tools that read the selected text aloud, and copying, would not work on it. Not tested.</li>
+<li><strong>Page text ignores the system text size.</strong> Page text starts at the page's own size, 16 pixels if it sets none, times the zoom, and never below 9 pixels (<code>StaticNode.qml:235</code>). We have not checked whether Basecamp's theme scale follows the operating system's text size setting.</li>
+<li><strong>No high-contrast or reduced-motion queries.</strong> The core matches only <code>min-width</code>, <code>max-width</code> and <code>prefers-color-scheme</code>. A <code>prefers-contrast</code>, <code>forced-colors</code> or <code>prefers-reduced-motion</code> rule never applies (<code>eval_media_feature</code>, <code>static_render.rs:2094-2113</code>). Whether Basecamp's theme follows the system's dark mode or high-contrast setting was not checked.</li>
+<li><strong><code>lang</code> is ignored.</strong> The profile accepts <code>lang</code> on <code>html</code> (section 7.2.1), but the core never reads it.</li>
+<li><strong><code>aria-label</code> has almost no effect.</strong> It is read only on <code>svg</code>, where it becomes the image's <code>alt</code> in the render tree (<code>sanitize.rs:1189</code>; <code>static_render.rs:4534</code>). The SVG canvas does not draw it, and nothing else exposes it.</li>
+<li><strong>Some <code>alt</code> text is lost.</strong> When the core refuses an image (an outside URL, or a bad <code>data:</code> image), the whole image is dropped from the tree, <code>alt</code> included (<code>resolve_img_node</code>, <code>static_render.rs:4436-4485</code>). The fallback in 3.2.1 covers only an image that fails to load.</li>
+<li><strong>Tables lose structure.</strong> Every cell in a row gets the same width (<code>StaticNode.qml:1092</code>). Only rows inside <code>table</code>, <code>thead</code> and <code>tbody</code> are drawn, so a <code>&lt;caption&gt;</code>'s text is not shown (<code>collect_table_rows</code>, <code>static_render.rs:5058</code>). <code>th</code> cells are bold, but nothing links a cell to its header.</li>
+<li><strong>Hidden text is dropped.</strong> Text that CSS hides or moves off screen is removed, including the "visually hidden" text and skip links that sites write for screen reader users (section 7.2.3).</li>
+<li><strong>No reading view.</strong> There is no mode that shows the page's text in one column with the reader's own font, size and colours.</li>
+</ul>
+
+<h2 id="s3-3"><span class="n">3.3</span> The gateway</h2>
+<p>The gateway serves pages to ordinary web browsers (section 8). The visitor's own browser draws the HTML, so its zoom, text size, dark mode, high contrast, reading mode, keyboard navigation and screen reader support apply to the page as they would on any static site. How well they work then depends on the page. We have not tested them on gateway pages.</p>
+
+<h3 id="s3-3-1"><span class="n">3.3.1</span> What sanitising keeps</h3>
+<p>The gateway's HTML sanitiser removes attributes by a short block list, not an allow list. It removes <code>on*</code> handlers, the <code>popover</code> and <code>command</code> attributes that could cover its banner, <code>srcdoc</code>, <code>ping</code>, <code>formaction</code> and <code>action</code>, and <code>inert</code> or <code>hidden</code> on <code>html</code> and <code>body</code> (<code>isForbiddenAttr</code> and the attribute loop, <code>sanitize.mjs:89-100</code>, <code>:1673-1684</code>). Everything else passes through.</p>
+<p>A test page run through <code>sanitizeHtml</code> in subdomain mode on 27 November 2026 came out with all of these unchanged:</p>
+<div class="tw"><table>
+<thead><tr><th>Kept</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>Language</td><td><code>lang</code> and <code>dir</code> on <code>html</code> (carried to the page the gateway writes, <code>sanitize.mjs:1718</code>, <code>:1769</code>), <code>lang</code> on any element</td></tr>
+<tr><td>Images</td><td><code>alt</code>, <code>title</code></td></tr>
+<tr><td>ARIA</td><td><code>role</code>, <code>aria-label</code>, <code>aria-current</code>, <code>aria-hidden</code>, <code>aria-describedby</code>, <code>aria-expanded</code>, <code>aria-live</code></td></tr>
+<tr><td>Focus</td><td><code>tabindex</code></td></tr>
+<tr><td>Tables</td><td><code>&lt;caption&gt;</code>, <code>scope</code> on <code>th</code>, <code>headers</code> on <code>td</code></td></tr>
+<tr><td>Labels and landmarks</td><td><code>&lt;label for&gt;</code>, <code>nav</code>, <code>main</code>, skip links to <code>#id</code></td></tr>
+</tbody>
+</table></div>
+<p>Inline SVG keeps <code>role</code>, <code>tabindex</code>, <code>lang</code>, <code>title</code>, <code>desc</code> and every <code>aria-*</code> attribute (<code>SVG_ALLOWED_TAGS</code>, <code>SVG_ALLOWED_ATTRS</code>, <code>sanitize.mjs:876-909</code>, <code>:1152</code>). The gateway's own "No such page" page sets <code>lang="en"</code> and a <code>main</code> landmark (<code>sanitize.mjs:1786</code>, <code>:1795</code>).</p>
+<div class="note">
+<p>This is a property of how the sanitiser is written, not a tested promise. The gateway's tests (<code>test/sanitize.test.mjs</code>) do not check any accessibility attribute. Section 3.5 plans a rule and a test.</p>
+</div>
+
+<h3 id="s3-3-2"><span class="n">3.3.2</span> The banner</h3>
+<p>The gateway puts one banner at the top of every page: the name, whether it was verified, and the links Open in LNS Browser and Report abuse (<code>buildHeaderBar</code>, <code>sanitize.mjs:1288-1320</code>). For accessibility:</p>
+<ul>
+<li>It is the first thing in <code>body</code>, a <code>div</code> with <code>role="banner"</code>, so it is a landmark and comes first in Tab order.</li>
+<li>It holds two links and no <code>tabindex</code>, so it does not trap focus.</li>
+<li>Contrast is high. Text is <code>#e6edf3</code> on <code>#11161f</code> (15.3:1). The links are <code>#93c5fd</code> (10.1:1) and <code>#fca5a5</code> (9.6:1) on the same background.</li>
+<li>The spacer that pushes the page down is <code>aria-hidden</code>.</li>
+</ul>
+<p>Problems:</p>
+<ul>
+<li><strong>Focus ring, probably removed.</strong> Every banner element carries <code>all: initial !important</code> inline, so the page cannot restyle it (<code>sanitize.mjs:1241-1257</code>). By the CSS cascade this also resets <code>outline</code>, which would hide the browser's focus ring on the banner links. Not yet checked in a browser.</li>
+<li><strong>Fixed text size.</strong> The banner text is set at 12 pixels. It grows with browser zoom; a setting that changes only the default text size may leave it small. Not tested.</li>
+<li><strong>It can cover the page.</strong> The banner is fixed to the top and wraps onto more lines on a narrow or zoomed window, but the spacer under it is always 34 pixels. When it wraps, it covers the top of the page, and when scrolling it can cover a focused link.</li>
+<li><strong>Links are not underlined.</strong> They are told apart from the text by colour only.</li>
+<li><strong>A second banner landmark.</strong> A page with its own top-level <code>header</code> then has two.</li>
+</ul>
+
+<h2 id="s3-4"><span class="n">3.4</span> Content profile and authoring</h2>
+<p>The Static Profile (section 7) already includes most of the HTML that makes a page accessible:</p>
+<ul>
+<li>headings <code>h1</code> to <code>h6</code>, lists (<code>ul</code>, <code>ol</code>, <code>li</code>, <code>dl</code>), and tables with <code>th</code> header cells;</li>
+<li>landmark elements: <code>header</code>, <code>nav</code>, <code>main</code>, <code>section</code>, <code>article</code>, <code>aside</code>, <code>footer</code>;</li>
+<li><code>figure</code> and <code>figcaption</code>, and <code>details</code> and <code>summary</code> for content that opens and closes without a script;</li>
+<li><code>alt</code> on <code>img</code>, <code>lang</code> on <code>html</code>, and <code>aria-label</code> on any element (section 7.2.1).</li>
+</ul>
+<p>Missing from the profile: <code>role</code>, every <code>aria-*</code> attribute except <code>aria-label</code>, <code>&lt;caption&gt;</code>, <code>scope</code>, <code>headers</code> and <code>colspan</code>, and <code>tabindex</code>. <code>label</code> is ignored, with its text kept (section 7.2.2). Skip links do not work in the Names Browser for two reasons: hidden boxes are dropped (section 7.2.3), and a link to a fragment only, such as <code>#main</code>, is removed (section 7.10.2). All of these work at the gateway.</p>
+<p>So a page written for both clients can be accessible at the gateway today, and will gain in the Names Browser as the work in 3.5 lands, with no change to the page.</p>
+
+<h3 id="s3-4-1"><span class="n">3.4.1</span> What publishers should do</h3>
+<div class="req">
+<p>A publisher <span class="kw">SHOULD</span> give every <code>img</code> an <code>alt</code> that says what the image shows or does, and <code>alt=""</code> for an image that is only decoration. An <code>svg</code> that carries meaning <span class="kw">SHOULD</span> have an <code>aria-label</code>.</p>
+<p>A publisher <span class="kw">SHOULD</span> set <code>lang</code> on <code>html</code>.</p>
+<p>A publisher <span class="kw">SHOULD</span> use headings in order: one <code>h1</code>, then <code>h2</code>, then <code>h3</code>, without skipping a level, and <span class="kw">SHOULD NOT</span> pick a heading level for its size.</p>
+<p>Text <span class="kw">SHOULD</span> have a contrast of at least 4.5:1 with its background, and large text at least 3:1, in both the light and the dark colours.</p>
+<p>A publisher <span class="kw">SHOULD NOT</span> put text in images. Use real text styled with CSS.</p>
+<p>Link text <span class="kw">SHOULD</span> make sense on its own, such as "Opening hours", not "Click here".</p>
+<p>A data table <span class="kw">SHOULD</span> have header cells (<code>th</code>), and <span class="kw">SHOULD NOT</span> be used for layout.</p>
+<span class="src">Advice only. No client checks these today. The thresholds are WCAG 2.2 Level AA's.</span>
+</div>
+<p>Also: do not rely on colour alone to show meaning; keep the page readable when zoomed to 200%; and test the page with <code>prefers-color-scheme: dark</code>, because both clients use it (section 7.10.2).</p>
+
+<h2 id="s3-5"><span class="n">3.5</span> Plan</h2>
+<div class="note">
+<p><strong>Planned, not normative.</strong> None of this is built. The MUSTs below are what we intend to require once code enforces them. The list is ordered by impact: the first item blocks the most people today.</p>
+</div>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Change</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>Keyboard.</strong> A client MUST let the user reach every link, <code>summary</code> and control with Tab and Shift + Tab, in reading order, and activate it with Enter (Space for a control). Focus MUST show a clear focus ring that the page cannot hide. The page MUST scroll with the arrow keys, Page Up, Page Down, Space, Home and End.</td><td>Names Browser</td></tr>
+<tr><td>2</td><td><strong>Accessibility tree.</strong> A client MUST expose page content to the operating system's accessibility API: text, headings with their level, links with their text, images with their <code>alt</code>, lists, tables with header cells, and the page language. In Qt this means setting <code>Accessible.role</code> and <code>Accessible.name</code> from the render tree's <code>tag</code>, <code>alt</code> and <code>aria-label</code>. Visually hidden text would then go into this tree instead of being dropped.</td><td>Names Browser</td></tr>
+<tr><td>3</td><td><strong>Low vision.</strong> A client MUST follow the system text size and the system's high-contrast and reduced-motion settings, and MUST answer <code>prefers-contrast</code> and <code>prefers-reduced-motion</code> queries. It SHOULD allow zoom past 200%, remember zoom per site, and let the user select and copy page text. Alt text SHOULD be drawn for every image that is not shown, including refused ones.</td><td>Names Browser</td></tr>
+<tr><td>4</td><td><strong>Reading view.</strong> A client SHOULD offer a reading view: the page's headings, text, lists, images and links in one column, with the reader's own font, size, spacing and colours, and the page's styles turned off.</td><td>Names Browser</td></tr>
+<tr><td>5</td><td><strong>Gateway rules.</strong> The gateway MUST keep <code>alt</code>, <code>lang</code>, <code>title</code>, <code>role</code>, <code>tabindex</code>, <code>aria-*</code>, <code>label</code>, <code>caption</code>, <code>scope</code> and <code>headers</code>, with a test for each. Its banner MUST stay accessible: a visible focus ring, text that grows with the user's settings, a spacer as tall as the banner, underlined links, and a labelled region rather than a second banner landmark.</td><td>Gateway</td></tr>
+<tr><td>6</td><td><strong>Publisher warnings.</strong> <code>lns publish</code> SHOULD warn about an <code>img</code> with no <code>alt</code>, a page with no <code>lang</code>, no <code>h1</code> or a skipped heading level, a link with no text, and low text contrast where it can tell. It already warns about content the browser strips, and <code>--strict</code> turns warnings into errors (<code>inspectContentForBrowserWarnings</code> and <code>checkSiteFolder</code> in <code>single-publish.mjs</code>).</td><td><code>lns publish</code></td></tr>
+<tr><td>7</td><td><strong>Profile extensions.</strong> Add <code>role</code>, <code>aria-labelledby</code>, <code>aria-describedby</code>, <code>aria-hidden</code> and <code>aria-current</code>, <code>&lt;caption&gt;</code>, <code>scope</code>, <code>headers</code> and <code>colspan</code>, and same-page links so that skip links work. Each one only once the Names Browser uses it.</td><td>Profile (section 7)</td></tr>
+<tr><td>8</td><td><strong>Testing.</strong> Each release: an automated accessibility check of the gateway's output and of this specification's own pages; a keyboard-only pass of the Names Browser and the gateway; a screen reader pass with VoiceOver on macOS and Orca on Linux; and a low-vision pass at 200% zoom, in dark mode and in Chrome's Reading mode. Results go in section 11.</td><td>All</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="s3-6"><span class="n">3.6</span> Known gaps</h2>
+<div class="gap">
+<p><strong>The Names Browser does not yet support screen readers or keyboard-only use.</strong> Its QML sets no accessibility roles or names, and gives no Tab path to links or buttons, no focus ring on them, and no keyboard scrolling (3.2.2). Its zoom and dark mode help people with low vision, but page text ignores the system text size and there is no reading view.</p>
+</div>
+<div class="gap">
+<p><strong>Use the gateway for now.</strong> At <code>&lt;name&gt;.lnsweb.online</code> the visitor's own browser and assistive technology do the work, and the sanitiser keeps the page's accessibility markup. The banner probably hides the focus ring on its links and can cover the top of the page when it wraps (3.3.2).</p>
+</div>
+<div class="gap">
+<p><strong>Not tested.</strong> Everything in this section comes from reading the code and from one sanitiser run. No screen reader, keyboard-only or reading-mode test has been done in the running apps. No accessibility check runs in any test suite, and <code>lns publish</code> does not check accessibility.</p>
+</div>
+<div class="gap">
+<p><strong>Accessibility depends on the page.</strong> No client can add alt text, headings or contrast that a publisher left out. The advice in 3.4.1 is not checked by any tool yet.</p>
+</div>
+<nav class="pn">
+<a href="../privacy/"><small>Previous</small>2. Privacy</a>
+<a href="../names/"><small>Next</small>4. Names and records</a>
+</nav>
+</main>
+</div>
+<footer class="foot">
+<p>lns://web · also served at web.lnsweb.online · Draft · 27 November 2026 · Report a site: nameswallet.app/abuse</p>
+</footer>
+</body>
+</html>

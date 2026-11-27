@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. Gateways · LNS web</title>
+<meta name="description" content="How an HTTPS gateway maps a hostname to an LNS name, verifies the site, and serves it to ordinary browsers without running page code.">
+<link rel="stylesheet" href="../style.css">
+<!--meta-->
+<meta name="keywords" content="LNS, LNS names, lns://, Logos, Logos Execution Zone, LEZ, Logos Storage, Names Browser, decentralized web, private names, content addressing, SHA-256, web accessibility, WCAG, specification">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://web.lnsweb.online/gateway/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LNS web">
+<meta property="og:title" content="8. Gateways · LNS web">
+<meta property="og:description" content="How an HTTPS gateway maps a hostname to an LNS name, verifies the site, and serves it to ordinary browsers without running page code.">
+<meta property="og:url" content="https://web.lnsweb.online/gateway/">
+<meta property="og:image" content="https://web.lnsweb.online/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LNS web: The lns:// protocol. How an LNS name points to a website, and how every file is stored, checked and shown. Private names, accessibility, hash-checked files, no page code.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="8. Gateways · LNS web">
+<meta name="twitter:description" content="How an HTTPS gateway maps a hostname to an LNS name, verifies the site, and serves it to ordinary browsers without running page code.">
+<meta name="twitter:image" content="https://web.lnsweb.online/og.png">
+<!--/meta-->
+</head>
+<body>
+<!--skip--><a class="skip" href="#main">Skip to content</a><!--/skip-->
+<header class="top">
+<div class="bar">
+<a class="brand" href="../">LNS web</a>
+<span class="ver">Draft · 27 November 2026</span>
+</div>
+</header>
+<div class="layout">
+<!--side--><nav class="side" aria-label="Sections">
+<a class="s1" href="../">Overview</a>
+<a class="s1" href="../privacy/">2. Privacy</a>
+<a class="s1" href="../accessibility/">3. Accessibility</a>
+<a class="s1" href="../names/">4. Names and records</a>
+<a class="s1" href="../format/">5. Site format</a>
+<a class="s1" href="../verification/">6. Verification</a>
+<a class="s1" href="../profile/">7. Content profile</a>
+<a class="s1 here" href="../gateway/">8. Gateways</a>
+<a class="s2" href="#s8-1">8.1 What a gateway is</a>
+<a class="s2" href="#s8-2">8.2 Host to name</a>
+<a class="s2" href="#s8-3">8.3 Requests</a>
+<a class="s2" href="#s8-4">8.4 Checks</a>
+<a class="s2" href="#s8-5">8.5 What it sends</a>
+<a class="s2" href="#s8-6">8.6 Caching</a>
+<a class="s2" href="#s8-7">8.7 Owner settings</a>
+<a class="s2" href="#s8-8">8.8 Takedowns and abuse</a>
+<a class="s2" href="#s8-9">8.9 Load limits</a>
+<a class="s2" href="#s8-10">8.10 Deployment and cost</a>
+<a class="s2" href="#s8-11">8.11 Shared domain</a>
+<a class="s2" href="#s8-12">8.12 Trust</a>
+<a class="s1" href="../publishing/">9. Publishing</a>
+<a class="s1" href="../security/">10. Security</a>
+<a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../appendix/">Appendices</a>
+</nav>
+<details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">8. Gateways</span></summary>
+<nav aria-label="Sections (mobile)">
+<a class="m1" href="../">Overview</a>
+<a class="m1" href="../privacy/">2. Privacy</a>
+<a class="m1" href="../accessibility/">3. Accessibility</a>
+<a class="m1" href="../names/">4. Names and records</a>
+<a class="m1" href="../format/">5. Site format</a>
+<a class="m1" href="../verification/">6. Verification</a>
+<a class="m1" href="../profile/">7. Content profile</a>
+<a class="m1 here" href="../gateway/">8. Gateways</a>
+<a class="m2" href="#s8-1">8.1 What a gateway is</a>
+<a class="m2" href="#s8-2">8.2 Host to name</a>
+<a class="m2" href="#s8-3">8.3 Requests</a>
+<a class="m2" href="#s8-4">8.4 Checks</a>
+<a class="m2" href="#s8-5">8.5 What it sends</a>
+<a class="m2" href="#s8-6">8.6 Caching</a>
+<a class="m2" href="#s8-7">8.7 Owner settings</a>
+<a class="m2" href="#s8-8">8.8 Takedowns and abuse</a>
+<a class="m2" href="#s8-9">8.9 Load limits</a>
+<a class="m2" href="#s8-10">8.10 Deployment and cost</a>
+<a class="m2" href="#s8-11">8.11 Shared domain</a>
+<a class="m2" href="#s8-12">8.12 Trust</a>
+<a class="m1" href="../publishing/">9. Publishing</a>
+<a class="m1" href="../security/">10. Security</a>
+<a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../appendix/">Appendices</a>
+</nav></details><!--/side-->
+<main class="doc" id="main">
+<h1><span class="n">8.</span> Gateways</h1>
+<p class="lede">A gateway is an HTTP view of LNS sites for ordinary web browsers. It resolves an LNS name, checks every byte against the hashes the record pins, and serves the result with no page code and a banner that says it is a user site.</p>
+<p class="status">Describes the gateway at <code>&lt;name&gt;.lnsweb.online</code>, round 3 (<code>serve.mjs</code> with sanitizer revision <code>s3</code>, <code>reserved.mjs</code>, <code>gateway-config.mjs</code>), live. Numbers are this gateway's defaults. Only the requirements marked in boxes apply to every gateway.</p>
+
+<h2 id="s8-1"><span class="n">8.1</span> What a gateway is</h2>
+<p>A web browser cannot resolve <code>lns://</code> addresses or check a Logos Storage hash. A gateway does both on the browser's behalf and answers over HTTPS. Anyone can run one. This page specifies what every gateway must do, then describes the one at <code>lnsweb.online</code>.</p>
+<p>A gateway visitor gets less than a Names Browser user. The visitor cannot check the gateway's work: they trust the gateway operator, its RPC and the TLS front end not to change what is served (section 8.12). For full checks, open the same address in the Names Browser.</p>
+<div class="req">
+<p>A gateway <span class="kw">MUST</span> verify every root, folder list and file against the SHA-256 pinned above it (sections 5 and 6) before it sends any byte of it, and <span class="kw">MUST</span> refuse an entry that pins no SHA-256.</p>
+<p>A gateway <span class="kw">MUST NOT</span> run a site's scripts or let them run in the visitor's browser.</p>
+<p>A gateway <span class="kw">MUST</span> show, on every HTML page it serves, that the page is a user site and which LNS name it came from, in a way the page cannot hide.</p>
+<span class="src">This gateway: <code>serve.mjs</code> <code>fetchVerifiedBlob</code> and <code>downloadVerified</code> (whole blob hashed before the response starts), <code>resolveLinksTree</code> with <code>requireSha256: true</code>; scripts removed in <code>sanitize.mjs</code> and blocked by the CSP <code>script-src 'none'</code>; banner from <code>buildHeaderBar</code>.</span>
+</div>
+
+<h2 id="s8-2"><span class="n">8.2</span> Host to name</h2>
+<p>This gateway serves each site on its own hostname, <code>&lt;name&gt;.&lt;domain&gt;</code>, where the domain is the setting <code>GATEWAY_DOMAIN</code> (now <code>lnsweb.online</code>). So <code>lns://alice/docs/intro.html</code> is served at:</p>
+<pre><code>https://alice.lnsweb.online/docs/intro.html</code></pre>
+<p>It reads the name from the <code>Host</code> header like this:</p>
+<ol>
+<li>Drop a port, if any (1 to 65535). Lower-case the rest. Refuse a host with control characters, spaces or any of <code>/ \ ? # @ [ ]</code>, or longer than 260 characters.</li>
+<li>Refuse the apex (<code>lnsweb.online</code> itself) and any host outside the domain.</li>
+<li>What is left before <code>.&lt;domain&gt;</code> must be exactly one label. <code>a.b.lnsweb.online</code> is refused.</li>
+<li>Refuse a label that starts with <code>xn--</code> (Punycode), so a browser never shows it as a look-alike Unicode name. An LNS name such as <code>xn--abc</code> is valid, but this gateway does not serve it.</li>
+<li>The label must be a valid LNS name: 1 to 32 characters of <code>a-z</code>, <code>0-9</code> and <code>-</code>, not starting or ending with <code>-</code> (section 4.1).</li>
+<li>Refuse a reserved label (below).</li>
+</ol>
+<p>Every refusal is the same short 404, "No LNS site is served at this host."</p>
+<p><strong>Reserved labels.</strong> This gateway reserves 101 labels, so that no site can appear at a hostname that looks like part of the service. They fall in three groups:</p>
+<ul>
+<li>Infrastructure: <code>www</code>, <code>mail</code>, <code>api</code>, <code>rpc</code>, <code>cdn</code>, <code>static</code>, <code>gateway</code>, <code>status</code>, <code>admin</code>, <code>mta-sts</code> and others (38).</li>
+<li>Trust, account and abuse words: <code>abuse</code>, <code>report</code>, <code>legal</code>, <code>terms</code>, <code>privacy</code>, <code>security</code>, <code>support</code>, <code>login</code>, <code>auth</code>, <code>account</code>, <code>verify</code>, <code>official</code> and others (21).</li>
+<li>Common phishing lures: <code>claim</code>, <code>airdrop</code>, <code>reward</code>, <code>refund</code>, <code>download</code>, <code>recovery</code>, <code>seed</code>, <code>connect</code>, <code>walletconnect</code>, <code>kyc</code>, <code>update</code>, <code>release</code>, <code>storage</code>, <code>docs</code>, <code>beta</code> and others (41).</li>
+</ul>
+<p>The last one is <code>lez</code>, the chain RPC host. Other words the main site uses, such as <code>wallet</code> or <code>explorer</code>, are not reserved here: they are locked LNS names, so no one else can hold them. A name that is reserved on the gateway still works in the Names Browser.</p>
+<div class="note">
+<p>The full list is <code>RESERVED_LABELS</code> in <code>reserved.mjs</code>. Another gateway may reserve different labels. Reserving is not part of the protocol: it is how one operator keeps its own hostnames from being used for phishing.</p>
+</div>
+<div class="note">
+<p><strong>Subdomains and future subnames (non-normative).</strong> One label per host matches today's registry: LNS names have no dots, so subnames such as <code>blog.alice</code> do not exist yet (section 4.1; planned in section 4.10). Multi-level hosts such as <code>blog.alice.lnsweb.online</code> are refused. If LNS adds subnames later, a two-level wildcard certificate (<code>*.*.lnsweb.online</code>) is a paid Cloudflare feature (Advanced Certificate Manager), whereas Cloudflare's free Universal SSL covers only one level (<code>*.lnsweb.online</code>). Encoding a subname into one label with a dash form such as <code>blog--alice.lnsweb.online</code> is the cheaper option for a gateway.</p>
+<p><strong>Planned host form.</strong> With the planned subnames of the 0.4 registry (section 4.10), the gateway would serve <code>blog.alice</code> at <code>https://blog--alice.lnsweb.online/</code>, under the existing one-level wildcard. <code>lns://blog.alice</code> stays the real address. The new registry will ban <code>--</code> in new names, so the form cannot clash with a name. Not built yet.</p>
+</div>
+
+<h2 id="s8-3"><span class="n">8.3</span> Requests</h2>
+<ul>
+<li><strong>Methods.</strong> GET and HEAD only. Anything else gets 405 with <code>Allow: GET, HEAD</code>. The one exception is an operator call, <code>POST /_admin/invalidate</code>, accepted only from the same machine with a token (section 8.6).</li>
+<li><strong>Query and fragment.</strong> Ignored. They play no part in resolution (section 5.7).</li>
+<li><strong>One spelling per file.</strong> The path must be in canonical form: no empty segments except a trailing <code>/</code>, no <code>.</code> or <code>..</code>, no encoded <code>/</code>, and each segment percent-encoded exactly as the gateway itself would encode it. Any other spelling, such as <code>%62rowser</code> for <code>browser</code>, is a 404. This keeps one CDN cache entry per file.</li>
+<li><strong>Resolution.</strong> A canonical path is resolved through the lists as in section 5.7, so <code>/docs</code> and <code>/docs/</code> both serve the folder's index.</li>
+<li><strong>Hashed asset paths.</strong> <code>/_imm/&lt;sha256&gt;/&lt;filename&gt;</code> serves one file of the current site by its hash. The hash must be 64 lower-case hex digits, and the filename must be that file's own name. The gateway writes these URLs itself when it rewrites a page's stylesheets, images and fonts (section 8.5), and only for files it has already seen in a verified list of the site.</li>
+</ul>
+
+<h2 id="s8-4"><span class="n">8.4</span> Checks</h2>
+<p>For each request this gateway works in this order. It stops at the first failure.</p>
+<ol class="steps">
+<li><strong>Host and path</strong> (8.2, 8.3). Failure: 404.</li>
+<li><strong>Blocklist by name</strong>, before any work on the name (8.8). Failure: 451.</li>
+<li><strong>Record.</strong> Derive the name's accounts and read the record from the LEZ sequencer (section 4.2). No record: 404, "LNS name … was not found."</li>
+<li><strong>Owner switch.</strong> <code>gateway=off</code> in the record: 404 (8.7).</li>
+<li><strong>Root.</strong> If the record has a <code>cid</code>, it must also have a valid <code>cid.sha256</code>, or the answer is 502. A blocked root hash is 451. The root is fetched from Logos Storage (at most 2 MiB for a list or manifest) and hashed. If there is no <code>cid</code>, the on-chain page is read instead: at most 80 KiB, and under 10,240 bytes if it is a root list. No site at all: 404, "does not have a published website yet."</li>
+<li><strong>Root form</strong> (section 5.9). A list must parse. A single-file root must be HTML or plain text, or the answer is 415. Plain text is shown inside a minimal HTML page.</li>
+<li><strong>Walk.</strong> Each folder list on the path is fetched, hashed against the entry above it, and parsed. An entry with no SHA-256 is refused with 502. A missing path is 404.</li>
+<li><strong>File.</strong> Fetched, size-checked and hashed against its entry. A mismatch is 502, "Content SHA-256 did not match its pinned hash." A blocked file or folder hash is 451.</li>
+<li><strong>Render</strong> (8.5) and send.</li>
+</ol>
+<p>The whole file is read and hashed before the response starts, so a bad file never sends a partial body. Storage timeouts are 504, and a CID that just timed out gets 504 at once for 30 seconds instead of another wait.</p>
+
+<h2 id="s8-5"><span class="n">8.5</span> What it sends</h2>
+<h3 id="s8-5-1"><span class="n">8.5.1</span> Content types</h3>
+<p>This gateway chooses the <code>Content-Type</code> of every file in a site from the file's extension only. It never uses a manifest's <code>contentType</code>, a Storage header or content sniffing for them. (A single-file root, section 5.9, is checked by sniffing or by its on-chain content type, but only to decide whether it is HTML or plain text; it is then always sent as HTML.)</p>
+<div class="tw"><table>
+<thead><tr><th>Extension</th><th>Sent as</th></tr></thead>
+<tbody>
+<tr><td><code>.html</code> <code>.htm</code></td><td><code>text/html; charset=utf-8</code>, sanitized (8.5.2)</td></tr>
+<tr><td><code>.css</code></td><td><code>text/css; charset=utf-8</code>, sanitized</td></tr>
+<tr><td><code>.svg</code></td><td><code>image/svg+xml; charset=utf-8</code>, sanitized</td></tr>
+<tr><td><code>.png</code> <code>.jpg</code> <code>.jpeg</code> <code>.gif</code> <code>.webp</code> <code>.avif</code> <code>.ico</code></td><td>the matching <code>image/</code> type</td></tr>
+<tr><td><code>.woff</code> <code>.woff2</code> <code>.ttf</code> <code>.otf</code></td><td>the matching <code>font/</code> type</td></tr>
+<tr><td><code>.mp3</code> <code>.ogg</code> <code>.wav</code> <code>.mp4</code> <code>.webm</code></td><td>the matching <code>audio/</code> or <code>video/</code> type</td></tr>
+<tr><td><code>.txt</code> <code>.md</code></td><td><code>text/plain; charset=utf-8</code></td></tr>
+<tr><td><code>.json</code></td><td><code>application/json; charset=utf-8</code></td></tr>
+<tr><td><code>.js</code> <code>.mjs</code></td><td><code>text/plain; charset=utf-8</code> as a download (<code>Content-Disposition: attachment</code>), so the source can never load as a script</td></tr>
+<tr><td><code>.lgx</code> <code>.wasm</code> <code>.zip</code> <code>.tar</code> <code>.gz</code> <code>.pdf</code> <code>.dmg</code> <code>.exe</code> <code>.apk</code> and other archives and installers</td><td>a download</td></tr>
+<tr><td><code>.xhtml</code> <code>.xht</code> <code>.xml</code> <code>.xsl</code> <code>.xslt</code> <code>.shtml</code> <code>.svgz</code> <code>.mhtml</code> <code>.mht</code></td><td>refused with 415</td></tr>
+<tr><td>anything else</td><td><code>application/octet-stream</code> as a download</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="s8-5-2"><span class="n">8.5.2</span> Pages</h3>
+<p>HTML, CSS and SVG are sanitized to enforce the same script-free, self-contained rules as the Names Browser (section 7.1.1), while letting ordinary browsers draw standard HTML and CSS outside the Names Browser's rendering subset (section 7.10.1). In short: scripts, event handlers, frames, objects, meta refreshes and outside subresources are removed, and the CSP stops forms from submitting. Links are rewritten:</p>
+<ul>
+<li><code>lns://bob/x</code> becomes <code>https://bob.lnsweb.online/x</code>; a link to the same name stays a local path.</li>
+<li>A local stylesheet, image or font becomes its <code>/_imm/&lt;sha256&gt;/&lt;filename&gt;</code> URL when the gateway already holds its verified folder list, and stays a plain path otherwise.</li>
+<li><code>https://</code> links that pass the profile's checks stay as they are. Other schemes are dropped.</li>
+</ul>
+<p>The gateway writes the page frame itself: its own <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code> and <code>&lt;body&gt;</code>, a protecting stylesheet first in the head, then a CSP meta tag, then the page's own head content. The banner is the first child of <code>&lt;body&gt;</code>, so no page element can wrap it. It reads:</p>
+<pre><code>User site: lns://alice · verified 46e9b7064d5f · from CID      Open in LNS Browser   Report abuse</code></pre>
+<p>The hash is the first 12 hex digits of the root's SHA-256 (the full hash is in its tooltip). "from chain" replaces "from CID" for an on-chain root. The banner's look is set by inline <code>!important</code> styles, which outrank any page stylesheet. The protecting stylesheet blocks transforms, filters, clips and similar tricks on <code>&lt;html&gt;</code> and <code>&lt;body&gt;</code>. Page <code>z-index</code> values are clamped below the banner's, and attributes that would open the top layer, such as <code>popover</code>, are removed.</p>
+
+<h3 id="s8-5-3"><span class="n">8.5.3</span> Headers</h3>
+<div class="tw"><table>
+<thead><tr><th>Header</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td><code>Content-Security-Policy</code> (HTML)</td><td><code>default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; script-src 'none'; connect-src 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'; sandbox allow-downloads</code></td></tr>
+<tr><td><code>Content-Security-Policy</code> (SVG)</td><td><code>default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none'; frame-ancestors 'none'; sandbox</code></td></tr>
+<tr><td><code>Content-Security-Policy</code> (other files)</td><td><code>default-src 'none'; frame-ancestors 'none'; sandbox</code></td></tr>
+<tr><td><code>X-Content-Type-Options</code></td><td><code>nosniff</code></td></tr>
+<tr><td><code>Strict-Transport-Security</code></td><td><code>max-age=31536000; includeSubDomains</code> (no <code>preload</code>), on every response. Cloudflare sends the same header on the apex <code>lnsweb.online</code> and on every host of that zone.</td></tr>
+<tr><td><code>Referrer-Policy</code></td><td><code>no-referrer</code></td></tr>
+<tr><td><code>X-Frame-Options</code></td><td><code>DENY</code></td></tr>
+<tr><td><code>Cross-Origin-Opener-Policy</code></td><td><code>same-origin</code></td></tr>
+<tr><td><code>Permissions-Policy</code></td><td>camera, microphone, geolocation, payment, USB and motion sensors all off</td></tr>
+<tr><td><code>X-Robots-Tag</code></td><td><code>noindex, nofollow</code>, unless the owner sets <code>gateway.index=on</code> (8.7)</td></tr>
+<tr><td><code>Access-Control-Allow-Origin</code></td><td><code>*</code> on CSS, images, fonts and media only; never on HTML, JSON or scripts</td></tr>
+</tbody>
+</table></div>
+<p>The <code>sandbox</code> directive gives every page an opaque origin, with no scripts and no form submission. This gateway never sends <code>Set-Cookie</code>, and the profile removes <code>&lt;meta http-equiv&gt;</code>, so a page cannot set one either.</p>
+
+<h2 id="s8-6"><span class="n">8.6</span> Caching</h2>
+<p>This gateway sits behind a CDN and tells it what to keep with <code>Cache-Control</code>:</p>
+<div class="tw"><table>
+<thead><tr><th>Response</th><th><code>Cache-Control</code></th></tr></thead>
+<tbody>
+<tr><td>Pages and files at their normal path</td><td><code>public, max-age=60, s-maxage=120, stale-while-revalidate=300, stale-if-error=86400</code></td></tr>
+<tr><td><code>/_imm/&lt;sha256&gt;/…</code></td><td><code>public, max-age=31536000, immutable</code></td></tr>
+<tr><td>404 and other "not here" answers</td><td><code>public, max-age=300, s-maxage=300</code></td></tr>
+<tr><td>451 (removed)</td><td><code>public, max-age=300, s-maxage=3600</code></td></tr>
+<tr><td>405, 5xx, busy, and a 404 under <code>/_imm/</code></td><td><code>no-store</code></td></tr>
+</tbody>
+</table></div>
+<p>Each 200 response has an <code>ETag</code>, and a matching <code>If-None-Match</code> gets 304. A file's ETag comes from its SHA-256 (for HTML, from the root's and the page's). For HTML, CSS and SVG it also carries the sanitizer revision (<code>-s3</code>), so an upgraded sanitizer is never answered with a stale 304.</p>
+<p>Inside the process, this gateway keeps a name's record for 60 seconds. If the RPC fails it keeps using the last record for up to 24 hours. Verified lists, files and rendered pages are kept in memory caches with byte limits.</p>
+<p><strong>When a change shows.</strong> After a publish, the gateway sees the new record within 60 seconds and the CDN drops HTML within 120 seconds, so a change usually shows within about three minutes. A <code>/_imm/</code> URL names one exact file, so it never goes stale. When a new root appears, the old root's <code>/_imm/</code> files stay available for 10 minutes, so a page already loading can finish.</p>
+<p><strong>Purge after publish.</strong> This is an operator feature. When <code>lns publish</code> runs with the gateway's CDN purge token and admin token (section 9.3), it purges the CDN for the URLs it changed. It first calls the gateway's <code>POST /_admin/invalidate</code>, so the gateway forgets the old record before the CDN asks again. That call is accepted only from the same machine, only with a bearer token, and only when the operator has set one. An ordinary publisher has neither token, so the purge does nothing and the timings above apply.</p>
+
+<h2 id="s8-7"><span class="n">8.7</span> Owner settings</h2>
+<p>This gateway serves every valid, unreserved LNS name that has a site, with no sign-up. An owner controls it with two text entries in the record:</p>
+<div class="tw"><table>
+<thead><tr><th>Entry</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>gateway=off</code></td><td>The gateway answers 404, "The owner of lns://… disabled the HTTPS gateway." The site still works in the Names Browser.</td></tr>
+<tr><td><code>gateway.index=on</code></td><td>The gateway leaves out <code>X-Robots-Tag: noindex, nofollow</code>, so search engines may index the site.</td></tr>
+</tbody>
+</table></div>
+<p>Set them with the <code>names</code> CLI, for example <code>names profile alice --set gateway=off</code>. Values are compared without case and surrounding spaces. Changes take effect within the 60-second record cache and 120-second CDN cache (about three minutes), or at once if the operator purges the cache.</p>
+
+<h2 id="s8-8"><span class="n">8.8</span> Takedowns and abuse</h2>
+<p><strong>Site owner removal.</strong> A name owner can take their own site off the gateway at any time by setting <code>gateway=off</code> in the record (section 8.7) or clearing the record's <code>cid</code> and on-chain page. The change reaches visitors within about three minutes (section 8.6). If an owner needs an urgent cache purge or operator block, they can use the abuse page below.</p>
+<p><strong>Reporting abuse.</strong> Every page's banner and every error page has a "Report abuse" link to <code>https://nameswallet.app/abuse</code>, with the name (and on pages, the short root hash) filled in. That page is a static page with plain reporting instructions and no backend form; include the LNS name, the URL and the root SHA-256. The operator can point the link elsewhere with <code>GATEWAY_ABUSE_URL</code>.</p>
+<p><strong>Blocklist.</strong> The operator keeps a blocklist file (JSON or line-based text) with three parts:</p>
+<ul>
+<li><code>names</code>: LNS names. Checked first, before the record is read.</li>
+<li><code>roots</code> and <code>blobs</code>: SHA-256 hashes. A blocked root removes the whole site. A blocked file or folder list removes that file, or everything under that folder.</li>
+</ul>
+<p>A blocked request gets 451 "Site removed". The file is reloaded within about a second of a change, or at once on <code>SIGHUP</code>; if the file is briefly missing or invalid while being edited, the gateway keeps its last valid list during a 10-second grace window before clearing it. When an entry is added, the gateway drops what it has cached for the affected sites and, if a purge token is set, asks the CDN to purge the affected URLs. Blocking by hash means a takedown follows the content: it holds even if the owner points another name at the same bytes.</p>
+<div class="note">
+<p>A takedown only stops this gateway from serving the content (and lets the operator delete locally held illegal material from their own Storage node). The site stays on chain and on any other Logos Storage node that still holds it, and the Names Browser keeps showing it. A gateway cannot change what an LNS name points to.</p>
+</div>
+
+<h2 id="s8-9"><span class="n">8.9</span> Load limits</h2>
+<p>A request for a new name costs one Argon2id derivation (64 MiB of memory), and every file costs a Storage fetch. This gateway limits both at the origin. All numbers are defaults that the operator can change.</p>
+<div class="tw"><table>
+<thead><tr><th>Limit</th><th>Default</th></tr></thead>
+<tbody>
+<tr><td>Names that already resolved</td><td>kept in a known-names index on disk when <code>GATEWAY_KNOWN_NAMES_FILE</code> is set (this deployment sets it), so they skip the derivation after a restart</td></tr>
+<tr><td>Derivations for unknown names</td><td>at most 2 at once, 16 waiting; beyond that, 503 "Gateway busy" with <code>Retry-After</code></td></tr>
+<tr><td>RPC lookups for unknown names</td><td>20 a second; 5 s timeout per RPC call</td></tr>
+<tr><td>Names known not to exist</td><td>remembered for 5 minutes, up to 50,000</td></tr>
+<tr><td>Storage downloads</td><td>8 at once, at most 2 per site; queues of 256, at most 16 per site, served in turn</td></tr>
+<tr><td>One file shown inline (HTML, CSS, SVG, images, fonts, media)</td><td>10 MiB</td></tr>
+<tr><td>One download</td><td>25 MiB</td></tr>
+<tr><td>Root or folder list</td><td>2 MiB</td></tr>
+<tr><td>On-chain page</td><td>80 KiB</td></tr>
+<tr><td>Storage fetch timeout</td><td>2 s local check, then 10 s network fetch; then 504, and 30 s before the same CID is tried again</td></tr>
+<tr><td>Whole request</td><td>30 s; at most 256 concurrent HTTP connections</td></tr>
+<tr><td>Process memory caches</td><td>4,096 site records, 4,096 derived keys, 2,000 folder lists (16 MiB), 64 MiB blobs, 4,096 rendered pages (32 MiB)</td></tr>
+</tbody>
+</table></div>
+<p>A file over a size limit gets 413, "Open it in LNS Browser instead." Two requests for the same file share one download.</p>
+<p>In front of the origin, the CDN serves cached answers and ignores the query string, so <code>?x=1</code> cannot bypass the cache. An edge firewall rule drops requests that are not GET or HEAD, Punycode and nested hosts, reserved labels, and common scanner paths.</p>
+<div class="gap">
+<p><strong>Not yet protected.</strong> There is no edge rate limit on site hostnames (finding G35, open). A flood costs nothing at the CDN, but requests that miss the cache use the origin's bandwidth and CPU, held back only by the limits above.</p>
+</div>
+
+<h2 id="s8-10"><span class="n">8.10</span> Deployment and cost</h2>
+<p>The live gateway at <code>*.lnsweb.online</code> is deployed behind Cloudflare with no per-request compute tier:</p>
+<ul>
+<li><strong>A domain of its own.</strong> <code>lnsweb.online</code> is a separate registrable domain used only by the gateway. A proxied wildcard DNS record (<code>*.lnsweb.online</code>) points to the gateway's Cloudflare Tunnel. The apex <code>lnsweb.online</code> redirects to this specification at <code>web.lnsweb.online</code>. The Names Wallet site stays on <code>nameswallet.app</code>, with its abuse page (<code>nameswallet.app/abuse</code>), the browser download (<code>nameswallet.app/browser</code>) and the RPC (<code>lez.nameswallet.app</code>), so user sites never share a domain, hosting or build artifacts with the main site.</li>
+<li><strong>Moved on 27 November 2026.</strong> Until then the gateway served <code>&lt;name&gt;.nameswallet.app</code>. Those addresses now redirect permanently (301) to <code>&lt;name&gt;.lnsweb.online</code>, keeping the path and query, so old links keep working. <code>lez.nameswallet.app</code> (the RPC) and <code>www.nameswallet.app</code> are not redirected. The gateway's setting is now <code>GATEWAY_DOMAIN=lnsweb.online</code>; nothing else in the gateway changed.</li>
+<li><strong>Edge TLS, cache and WAF.</strong> Cloudflare's edge terminates TLS using free Universal SSL (Full (strict), Always Use HTTPS). A free Cache Rule makes HTML eligible for CDN caching, honours the origin's <code>Cache-Control</code> headers (section 8.6) and ignores query strings. A free WAF rule drops non-GET/HEAD methods, malformed, Punycode or multi-level hosts, hosts longer than 46 characters (a 32-character name plus <code>.lnsweb.online</code>), reserved labels and common scanner paths at the edge before they reach the origin. The new zone has the same TLS, HSTS, cache and firewall settings as the old one.</li>
+<li><strong>Outbound-only tunnel to origin.</strong> Cache misses travel over a Cloudflare Tunnel (<code>cloudflared</code>) to the Node 24 gateway process (<code>serve.mjs</code>, zero npm dependencies) running on a machine we run next to a local Logos Storage node. The tunnel is outbound-only, so the host needs no open inbound port. The gateway checks its local loopback Storage node first (2 s timeout) before falling back to the wider Storage network (10 s).</li>
+<li><strong>No Cloudflare Worker, by design.</strong> Cloudflare Workers bill per request, including responses served from cache, so a traffic flood can run up a bill. Edge redirects, CDN cache hits, edge-blocked WAF requests and Cloudflare Tunnel traffic carry zero marginal cost. Even under a flood, Cloudflare does not bill for the traffic; requests that miss the cache hit only the bounded origin limits in section 8.9.</li>
+</ul>
+<p><strong>Trust and cost trade-off.</strong> Putting Cloudflare in front keeps the public gateway at zero marginal hosting cost, at the price of trusting Cloudflare with TLS termination and in-transit content (section 8.12). Anyone who does not want Cloudflare in the path can open the site directly in the Names Browser or run their own gateway.</p>
+
+<h2 id="s8-11"><span class="n">8.11</span> Shared domain</h2>
+<p>Every site on this gateway is a subdomain of <code>lnsweb.online</code>, a domain used only by the gateway. The main Names Wallet site is on a different registrable domain, <code>nameswallet.app</code>, so browsers no longer treat a user site as part of it. <code>lnsweb.online</code> is not on the Public Suffix List yet: a request is planned but not yet submitted. Until an entry is accepted, browsers treat all <code>*.lnsweb.online</code> sites as one registrable domain ("same site") among themselves. In practice:</p>
+<ul>
+<li>A cookie set for the whole domain would reach every user site. This gateway never sets cookies, and the CSP sandbox and the profile stop pages from setting them.</li>
+<li>Browser features that trust "same site" requests treat one user site as the same site as another.</li>
+<li>A bad site can hurt <code>lnsweb.online</code>'s reputation with browser safe-browsing lists, and so every other user site on it, but no longer the wallet site. The banner, reserved labels and blocklist are there to limit this.</li>
+</ul>
+<div class="gap">
+<p><strong>Reduced, not closed</strong> (finding G7). This belongs to this deployment, not to the protocol. The move to <code>lnsweb.online</code> on 27 November 2026 removed the risk between user sites and the wallet site. The risk between user sites stays until <code>lnsweb.online</code> is listed in the Public Suffix List. Until then, this gateway runs no page scripts, sends a sandbox CSP, and never sends <code>Set-Cookie</code> on any response (tested in <code>test/subdomains.test.mjs</code>). Section 10.5.3 has more.</p>
+</div>
+
+<h2 id="s8-12"><span class="n">8.12</span> Trust</h2>
+<p>The gateway checks every byte against the record, but it cannot check the record. It trusts its RPC (here <code>lez.nameswallet.app</code>) to return a name's real record, just as the Names Browser trusts its own RPC (section 6.11).</p>
+<div class="gap">
+<p><strong>Not yet protected.</strong> A dishonest or broken RPC could point a name at other content, and the gateway would serve that content with "verified" in the banner. "Verified" here means "matches the record the gateway's RPC returned" (section 10.4).</p>
+</div>
+<p>A visitor also trusts the gateway operator and the TLS front end (here Cloudflare), which could change any page. The banner's hash lets a visitor compare the root with what the Names Browser shows for the same name. For the full checks, open <code>lns://&lt;name&gt;</code> in the Names Browser with your own RPC. Section 10.3.2 lists everything a gateway visitor trusts.</p>
+
+<nav class="pn">
+<a href="../profile/"><small>Previous</small>7. Content profile</a>
+<a href="../publishing/"><small>Next</small>9. Publishing</a>
+</nav>
+</main>
+</div>
+<footer class="foot">
+<p>lns://web · also served at web.lnsweb.online · Draft · 27 November 2026 · Report a site: nameswallet.app/abuse</p>
+</footer>
+</body>
+</html>

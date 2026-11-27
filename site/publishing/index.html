@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9. Publishing · LNS web</title>
+<meta name="description" content="How lns publish turns a folder into lns-links/1 lists, uploads it to Logos Storage, and points an LNS name at it, alone or together with an https:// site.">
+<link rel="stylesheet" href="../style.css">
+<!--meta-->
+<meta name="keywords" content="LNS, LNS names, lns://, Logos, Logos Execution Zone, LEZ, Logos Storage, Names Browser, decentralized web, private names, content addressing, SHA-256, web accessibility, WCAG, specification">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://web.lnsweb.online/publishing/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LNS web">
+<meta property="og:title" content="9. Publishing · LNS web">
+<meta property="og:description" content="How lns publish turns a folder into lns-links/1 lists, uploads it to Logos Storage, and points an LNS name at it, alone or together with an https:// site.">
+<meta property="og:url" content="https://web.lnsweb.online/publishing/">
+<meta property="og:image" content="https://web.lnsweb.online/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LNS web: The lns:// protocol. How an LNS name points to a website, and how every file is stored, checked and shown. Private names, accessibility, hash-checked files, no page code.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="9. Publishing · LNS web">
+<meta name="twitter:description" content="How lns publish turns a folder into lns-links/1 lists, uploads it to Logos Storage, and points an LNS name at it, alone or together with an https:// site.">
+<meta name="twitter:image" content="https://web.lnsweb.online/og.png">
+<!--/meta-->
+</head>
+<body>
+<!--skip--><a class="skip" href="#main">Skip to content</a><!--/skip-->
+<header class="top">
+<div class="bar">
+<a class="brand" href="../">LNS web</a>
+<span class="ver">Draft · 27 November 2026</span>
+</div>
+</header>
+<div class="layout">
+<!--side--><nav class="side" aria-label="Sections">
+<a class="s1" href="../">Overview</a>
+<a class="s1" href="../privacy/">2. Privacy</a>
+<a class="s1" href="../accessibility/">3. Accessibility</a>
+<a class="s1" href="../names/">4. Names and records</a>
+<a class="s1" href="../format/">5. Site format</a>
+<a class="s1" href="../verification/">6. Verification</a>
+<a class="s1" href="../profile/">7. Content profile</a>
+<a class="s1" href="../gateway/">8. Gateways</a>
+<a class="s1 here" href="../publishing/">9. Publishing</a>
+<a class="s2" href="#s9-1">9.1 Overview</a>
+<a class="s2" href="#s9-2">9.2 lns.json</a>
+<a class="s2" href="#s9-3">9.3 The six steps</a>
+<a class="s2" href="#s9-4">9.4 Flags</a>
+<a class="s2" href="#s9-5">9.5 Icon and avatar</a>
+<a class="s2" href="#s9-6">9.6 Costs</a>
+<a class="s2" href="#s9-7">9.7 Re-runs and failures</a>
+<a class="s2" href="#s9-8">9.8 Script pages</a>
+<a class="s2" href="#s9-9">9.9 Examples</a>
+<a class="s2" href="#s9-10">9.10 Safety</a>
+<a class="s1" href="../security/">10. Security</a>
+<a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../appendix/">Appendices</a>
+</nav>
+<details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">9. Publishing</span></summary>
+<nav aria-label="Sections (mobile)">
+<a class="m1" href="../">Overview</a>
+<a class="m1" href="../privacy/">2. Privacy</a>
+<a class="m1" href="../accessibility/">3. Accessibility</a>
+<a class="m1" href="../names/">4. Names and records</a>
+<a class="m1" href="../format/">5. Site format</a>
+<a class="m1" href="../verification/">6. Verification</a>
+<a class="m1" href="../profile/">7. Content profile</a>
+<a class="m1" href="../gateway/">8. Gateways</a>
+<a class="m1 here" href="../publishing/">9. Publishing</a>
+<a class="m2" href="#s9-1">9.1 Overview</a>
+<a class="m2" href="#s9-2">9.2 lns.json</a>
+<a class="m2" href="#s9-3">9.3 The six steps</a>
+<a class="m2" href="#s9-4">9.4 Flags</a>
+<a class="m2" href="#s9-5">9.5 Icon and avatar</a>
+<a class="m2" href="#s9-6">9.6 Costs</a>
+<a class="m2" href="#s9-7">9.7 Re-runs and failures</a>
+<a class="m2" href="#s9-8">9.8 Script pages</a>
+<a class="m2" href="#s9-9">9.9 Examples</a>
+<a class="m2" href="#s9-10">9.10 Safety</a>
+<a class="m1" href="../security/">10. Security</a>
+<a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../appendix/">Appendices</a>
+</nav></details><!--/side-->
+<main class="doc" id="main">
+<h1><span class="n">9.</span> Publishing</h1>
+<p class="lede">A publisher turns a folder into <code>lns-links/1</code> lists, uploads the files and lists to Logos Storage, and points the LNS name's record at the root list. <code>lns publish</code> does this in one command, and can deploy the same folder to an <code>https://</code> host in the same run.</p>
+<p class="status">Describes <code>lns publish</code> from the same source as the gateway, round 3 (<code>single-publish.mjs</code>, <code>publish.mjs</code>, <code>icon.mjs</code>), with the <code>names</code> CLI for LEZ 0.4. Other publishers may work differently; only the boxed requirements apply to all of them.</p>
+
+<h2 id="s9-1"><span class="n">9.1</span> Overview</h2>
+<p><code>lns publish</code> runs from the root of a site's repository, where a file called <code>lns.json</code> says what to publish and where. It needs Node 24 or newer, a Logos Storage node to upload to, and the <code>names</code> CLI with the wallet that owns the name. It has no npm dependencies.</p>
+<pre><code>node /path/to/lns-gateway/lns.mjs publish [--dry-run] [--lns-only] [--https-only] [--yes] [--strict] [--no-avatar]</code></pre>
+<p>It never signs anything itself. The record update is done by your own <code>names</code> CLI, which uses your own wallet. <code>lns publish</code> never reads, prints or passes private keys or passwords. Because Logos Storage has no storage rent or marketplace yet, files stay reachable only while a Storage node keeps them (section 5.11). If the name is held privately, signing the record update also requires a local proof that takes minutes (section 4.9).</p>
+<div class="req">
+<p>A publisher <span class="kw">MUST</span> compute the SHA-256 of every file and list from the bytes on its own machine, write it on every list entry, and set <code>cid.sha256</code> to the root list's SHA-256 in the same record update that sets <code>cid</code>.</p>
+<span class="src"><code>publish.mjs</code> hashes each file and each list locally (<code>sha256Hex(bytes)</code>, <code>sha256Hex(listBytes)</code>); <code>buildNamesProfileArgs</code> in <code>single-publish.mjs</code> puts <code>--cid</code>, <code>--set cid.sha256=…</code> and <code>--set cid.type=links</code> in one <code>names profile</code> call.</span>
+</div>
+<div class="req">
+<p>A publisher <span class="kw">SHOULD</span> finish uploading every file and list before it updates the record, so the record never points at content that is not there yet.</p>
+<span class="src"><code>lns publish</code> uploads in step 2 and signs in step 5, and stops before signing if the upload fails.</span>
+</div>
+
+<h2 id="s9-2"><span class="n">9.2</span> <code>lns.json</code></h2>
+<div class="tw"><table>
+<thead><tr><th>Field</th><th>Required</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td>yes</td><td>The LNS name to publish to, bare (<code>alice</code>).</td></tr>
+<tr><td><code>folder</code></td><td>yes</td><td>The site folder, relative to <code>lns.json</code>.</td></tr>
+<tr><td><code>title</code></td><td>no</td><td>Written as <code># title</code> on the root list (section 5.4).</td></tr>
+<tr><td><code>exclude</code></td><td>no</td><td>Glob patterns (<code>*</code>, <code>**</code>, <code>?</code>) left out of the LNS tree but kept for <code>https://</code>, for example <code>["_headers"]</code>. A pattern ending in <code>/</code> matches folders only.</td></tr>
+<tr><td><code>icon</code></td><td>no</td><td>A PNG, JPEG, GIF or WebP inside <code>folder</code>, used as the <code>https://</code> favicon and the LNS avatar (9.5).</td></tr>
+<tr><td><code>storage</code></td><td>for LNS</td><td>The Logos Storage REST API URL. <code>/api/storage/v1</code> is added if missing. Falls back to <code>LOGOS_STORAGE_API</code>.</td></tr>
+<tr><td><code>rpc</code></td><td>no</td><td>LEZ sequencer JSON-RPC URL. Default <code>https://lez.nameswallet.app/</code>, or <code>LNS_SEQUENCER_URL</code>.</td></tr>
+<tr><td><code>registry</code></td><td>no</td><td>LNS registry program ID. Default <code>6Yxj5k8AiuBSuMAYVQFGrYKjJGUSSaWWgoB9D9XXN3gA</code>, or <code>LNS_REGISTRY</code>.</td></tr>
+<tr><td><code>names</code></td><td>no</td><td>The <code>names</code> CLI command or path. Default <code>names</code>.</td></tr>
+<tr><td><code>https.url</code></td><td>unless <code>--lns-only</code></td><td>The public <code>https://</code> base URL of the same site.</td></tr>
+<tr><td><code>https.command</code></td><td>unless <code>--lns-only</code></td><td>Your deploy command. It runs in the repository root through a shell, with <code>LNS_ROOT_CID</code> and <code>LNS_ROOT_SHA256</code> set. Its exit code decides success.</td></tr>
+<tr><td><code>lns.replace</code></td><td>no</td><td>Map of site paths to <code>{ "command", "output" }</code>: a static file that replaces that path in the LNS tree only (9.8). <code>command</code> is optional when <code>output</code> already exists.</td></tr>
+<tr><td><code>lns.excludeScripts</code></td><td>no</td><td><code>true</code> leaves <code>.js</code> and <code>.mjs</code> files and <code>&lt;script&gt;</code> tags out of the LNS tree only. Default <code>false</code>.</td></tr>
+<tr><td><code>maxFiles</code>, <code>maxBytes</code>, <code>maxFileBytes</code></td><td>no</td><td>Size limits checked before upload. Defaults 2,000 files, 200 MiB in all, 100 MiB per file.</td></tr>
+</tbody>
+</table></div>
+<p>Dotfiles and dot-folders, including <code>.well-known/</code>, never enter the LNS tree. Empty folders are skipped. Symbolic links are refused, so a tree is never published with parts silently missing.</p>
+
+<h2 id="s9-3"><span class="n">9.3</span> The six steps</h2>
+<ol class="steps">
+<li><strong>Check.</strong> The folder exists, every name in it is a valid <code>lns-links/1</code> name (section 5.5), there are no symbolic links, and the sizes are within limits. The icon is checked. Anything the content profile (section 7) would remove or block is reported as a warning, and so is every page with a <code>&lt;script&gt;</code> tag and no <code>lns.replace</code> entry ("shows without its scripts on LNS"). Warnings do not stop the run unless <code>--strict</code> is set. Nothing has been sent yet.</li>
+<li><strong>LNS upload.</strong> If <code>icon</code> is set, a <code>&lt;link rel="icon"&gt;</code> is added to pages that have none. <code>lns.replace</code> commands run. Then the lists are built bottom-up in canonical form (section 5.6), compared with the tree the name points to now, and only new or changed files and the lists above them are uploaded.</li>
+<li><strong>Proof.</strong> <code>&lt;folder&gt;/.well-known/lns.json</code> is written for the <code>https://</code> copy: a JSON object with the fields <code>version</code> (1), <code>name</code>, <code>rootCid</code>, <code>rootSha256</code> and <code>publishedAt</code>. It is left alone if it already matches.</li>
+<li><strong>https.</strong> <code>https.command</code> runs. It is skipped when nothing changed and <code>&lt;https.url&gt;/.well-known/lns.json</code> already shows the same root.</li>
+<li><strong>Sign.</strong> The exact record update and its expected fee are shown, you confirm (unless <code>--yes</code>), and your <code>names</code> CLI runs it:
+<pre><code>names profile &lt;name&gt; --cid &lt;rootCid&gt; --set cid.sha256=&lt;rootSha256&gt; --set cid.type=links [--avatar &lt;icon&gt;]</code></pre>
+This sets <code>cid</code>, <code>cid.sha256</code>, <code>cid.type</code> and, with an icon, <code>avatar</code> in one transaction. It is skipped when the record already has that root and avatar. Without a terminal and without <code>--yes</code>, <code>lns publish</code> refuses to sign. After a successful update, if the gateway operator's purge settings are present, it purges the gateway's CDN for the changed URLs (section 8.6). Without them, nothing is purged and the gateway catches up within a few minutes.</li>
+<li><strong>Verify.</strong> It fetches <code>&lt;https.url&gt;/.well-known/lns.json</code> and one page, resolves the name on chain, and reports either <code>https and lns:// both serve root &lt;cid&gt;</code> or which side is behind.</li>
+</ol>
+<p>The order is chosen so the chain never gets ahead of the <code>https://</code> copy by accident: if the deploy fails, <code>lns publish</code> stops before signing.</p>
+
+<h2 id="s9-4"><span class="n">9.4</span> Flags</h2>
+<div class="tw"><table>
+<thead><tr><th>Flag</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>--dry-run</code></td><td>Prints every step and command. Uploads nothing, adds no favicons, runs no replacement commands, writes no proof, deploys nothing and signs nothing.</td></tr>
+<tr><td><code>--lns-only</code></td><td>Check, LNS upload, sign and the LNS half of verify. No favicons, proof or <code>https.command</code>.</td></tr>
+<tr><td><code>--https-only</code></td><td>Check, favicons, proof, <code>https.command</code> and the <code>https</code> half of verify. No upload and no signing.</td></tr>
+<tr><td><code>--yes</code>, <code>-y</code></td><td>Signs without asking.</td></tr>
+<tr><td><code>--strict</code></td><td>Any content-profile warning stops the run at step 1.</td></tr>
+<tr><td><code>--no-avatar</code></td><td>Leaves <code>--avatar</code> out. An avatar already on chain is kept.</td></tr>
+<tr><td><code>--icon</code>, <code>--config</code>, <code>--storage</code>, <code>--rpc</code>, <code>--registry</code>, <code>--names</code>, <code>--json</code></td><td>Override the matching setting, or print JSON.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="s9-5"><span class="n">9.5</span> Icon and avatar</h2>
+<p>One <code>icon</code> serves both copies. On <code>https://</code> it becomes the favicon of every page that has no icon link of its own. On LNS it becomes the record's <code>avatar</code> (section 4.6), which the Names Browser shows on tiles, history and tabs.</p>
+<ul>
+<li>Format: PNG, JPEG, GIF or WebP, read from the file's own header. <code>.ico</code> and <code>.svg</code> are refused, because SVG can carry script.</li>
+<li>Size: <code>lns publish</code> (<code>icon.mjs</code>) caps the raw image file at 12 KiB (12,288 bytes), the size of a whole sealed record. Because the Names Browser caps the base64 <code>data:</code> URL string at 12,288 bytes, keep raw icons under about 9 KiB so they fit after base64 encoding. The registry library also caps each text value at 512 bytes; see the open question in <a href="../names/#s4-6">section 4.6</a>.</li>
+<li>Dimensions: at most 256 by 256 pixels.</li>
+</ul>
+<p>If a configured icon fails, <code>lns publish</code> stops before anything is sent, with a plain reason such as <code>assets/icon.png is 31 KB; the avatar limit is 12 KB: use a 64x64 PNG</code>. With no <code>icon</code> set, it tries the <code>&lt;link rel="icon"&gt;</code> of the root <code>index.html</code>, then <code>favicon.png</code> at the site root. If that file is unusable, it warns and goes on without an avatar.</p>
+
+<h2 id="s9-6"><span class="n">9.6</span> Costs</h2>
+<div class="tw"><table>
+<thead><tr><th>Action</th><th>Cost on the LEZ 0.4 testnet</th></tr></thead>
+<tbody>
+<tr><td>Record update (<code>names profile</code>, step 5)</td><td>about 250,000 LEZ, whatever the size of the site</td></tr>
+<tr><td>Uploading files and lists to Logos Storage</td><td>no LEZ: <code>lns publish</code> pays only for the record update</td></tr>
+<tr><td>A re-run where the root and avatar are unchanged</td><td>nothing: no transaction is sent</td></tr>
+<tr><td>An on-chain page instead (section 4.5)</td><td>roughly 185 to 220 LEZ per byte, paid again on every change</td></tr>
+</tbody>
+</table></div>
+<p>The 250,000 figure is the estimate <code>lns publish</code> shows before you confirm. The <code>names</code> CLI and the chain decide the real fee.</p>
+
+<h2 id="s9-7"><span class="n">9.7</span> Re-runs and failures</h2>
+<p>Running <code>lns publish</code> again is always safe. Unchanged files and folders are reused by hash and not uploaded again (it reads up to 50,000 files and 50,000 folders of the old tree to compare). An unchanged proof file is left as it is, an up-to-date <code>https://</code> host is not redeployed, and an unchanged record gets no transaction.</p>
+<p>When a step fails, the message says which copy is ahead and how to finish:</p>
+<div class="tw"><table>
+<thead><tr><th>Failure</th><th>State</th><th>To finish</th></tr></thead>
+<tbody>
+<tr><td>Check, icon, <code>--strict</code> or a replacement command</td><td>Nothing was changed.</td><td>Fix it and run again.</td></tr>
+<tr><td>Upload</td><td>Neither <code>https://</code> nor the record was changed.</td><td>Check the Storage node and run again.</td></tr>
+<tr><td><code>https.command</code></td><td>LNS Storage is ahead; the record was not changed.</td><td>Fix the deploy and run again.</td></tr>
+<tr><td>Signing declined or the <code>names</code> CLI failed</td><td><code>https://</code> is ahead; the record still points at the old root.</td><td>Run the printed <code>names profile …</code> command, or run again.</td></tr>
+<tr><td>Verify</td><td>One side is still serving the old root, for example during CDN or chain lag.</td><td>Wait, or run again with <code>--https-only</code> or <code>--lns-only</code>.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="s9-8"><span class="n">9.8</span> Script pages</h2>
+<p>LNS clients run no page code (section 7), so a page that builds itself with JavaScript shows empty on LNS. There are two tools for this:</p>
+<ul>
+<li><code>lns.replace</code> maps a site path to a command and an output file. The command runs in the repository root before upload, with <code>LNS_NAME</code> and <code>LNS_RPC</code> set, and its output takes that path's place in the LNS tree only. A non-zero exit or a missing output stops the run before anything is uploaded.</li>
+<li><code>lns.excludeScripts: true</code> leaves <code>.js</code> and <code>.mjs</code> files and <code>&lt;script&gt;</code> tags out of the LNS tree, which keeps it smaller. The <code>https://</code> copy keeps its scripts.</li>
+</ul>
+<p>Step 1 lists every page that still has a <code>&lt;script&gt;</code> tag and no replacement, so you can see what will show without its scripts.</p>
+
+<h2 id="s9-9"><span class="n">9.9</span> Examples</h2>
+<h3 id="s9-9-1"><span class="n">9.9.1</span> LNS only</h3>
+<p>The site in Appendix C: three files for <code>alice</code>, with this <code>lns.json</code>:</p>
+<pre><code>{
+  "name": "alice",
+  "folder": "site",
+  "title": "Alice",
+  "storage": "http://127.0.0.1:8183"
+}</code></pre>
+<p>Preview, then publish:</p>
+<pre><code>node /path/to/lns-gateway/lns.mjs publish --lns-only --dry-run
+node /path/to/lns-gateway/lns.mjs publish --lns-only</code></pre>
+<p>The first run uploads five blobs (three files, two lists) and asks to run:</p>
+<pre><code>names profile alice --cid CIDrootlist \
+  --set cid.sha256=46e9b7064d5ff69a69d2cd6a40235c933f35955d254d5fefd47f00c5b12a07f8 \
+  --set cid.type=links</code></pre>
+<p>Here <code>CIDrootlist</code> stands for the real root CID that Storage returned. After it lands, <code>lns://alice/</code> works in the Names Browser and <code>https://alice.lnsweb.online/</code> on the gateway. Change only <code>docs/intro.html</code> and run again: it uploads the new file, the <code>docs</code> list and the root list, reuses <code>index.html</code> and <code>style.css</code>, and sends one more record update.</p>
+
+<h3 id="s9-9-2"><span class="n">9.9.2</span> <code>https://</code> and LNS together</h3>
+<pre><code>{
+  "name": "nameswallet",
+  "folder": "site",
+  "icon": "assets/icon.png",
+  "exclude": ["_headers"],
+  "lns": {
+    "replace": {
+      "apps/index.html": {
+        "command": "node apps-src/static.mjs",
+        "output": "build/lns/apps/index.html"
+      }
+    },
+    "excludeScripts": true
+  },
+  "storage": "http://127.0.0.1:18183",
+  "https": {
+    "url": "https://nameswallet.app",
+    "command": "npx cf deploy"
+  }
+}</code></pre>
+<p>One run builds a static <code>apps/index.html</code> for LNS, uploads what changed, writes the proof, deploys with <code>npx cf deploy</code>, updates the record with the new root and the icon as avatar, and checks that both copies serve the same root. If nothing changed, it uploads nothing, deploys nothing and sends no transaction.</p>
+<p>This document is published the LNS-only way. Its <code>lns.json</code> is in Appendix C.5.</p>
+
+<h2 id="s9-10"><span class="n">9.10</span> Safety</h2>
+<ul>
+<li><strong>Keys.</strong> <code>lns publish</code> never reads, prints or passes keys or passwords. Signing happens in your <code>names</code> CLI, which is started directly, not through a shell.</li>
+<li><strong>Hashes.</strong> Every SHA-256 is computed on your machine. The Storage node cannot change your site, because the record pins the root's hash and each list pins what is below it. It can lose or withhold files.</li>
+<li><strong>Your own <code>lns.json</code>.</strong> <code>https.command</code> and every <code>lns.replace</code> command run through a shell with your user's rights. Only run <code>lns publish</code> on a <code>lns.json</code> you wrote or trust, as you would a <code>Makefile</code>.</li>
+<li><strong>Check first.</strong> <code>--dry-run</code> shows every command, including the record update, before anything happens.</li>
+</ul>
+<div class="req">
+<p>A publisher <span class="kw">SHOULD</span> show the exact record update and ask for confirmation before it signs.</p>
+<span class="src"><code>single-publish.mjs</code> step 5 prints the <code>names profile</code> command and fee, asks unless <code>--yes</code>, and refuses without a terminal.</span>
+</div>
+
+<nav class="pn">
+<a href="../gateway/"><small>Previous</small>8. Gateways</a>
+<a href="../security/"><small>Next</small>10. Security considerations</a>
+</nav>
+</main>
+</div>
+<footer class="foot">
+<p>lns://web · also served at web.lnsweb.online · Draft · 27 November 2026 · Report a site: nameswallet.app/abuse</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Names and records · LNS web</title>
+<meta name="description" content="LNS names, the record fields a site uses, on-chain pages, avatars, addresses and how a change takes effect.">
+<link rel="stylesheet" href="../style.css">
+<!--meta-->
+<meta name="keywords" content="LNS, LNS names, lns://, Logos, Logos Execution Zone, LEZ, Logos Storage, Names Browser, decentralized web, private names, content addressing, SHA-256, web accessibility, WCAG, specification">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://web.lnsweb.online/names/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LNS web">
+<meta property="og:title" content="4. Names and records · LNS web">
+<meta property="og:description" content="LNS names, the record fields a site uses, on-chain pages, avatars, addresses and how a change takes effect.">
+<meta property="og:url" content="https://web.lnsweb.online/names/">
+<meta property="og:image" content="https://web.lnsweb.online/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LNS web: The lns:// protocol. How an LNS name points to a website, and how every file is stored, checked and shown. Private names, accessibility, hash-checked files, no page code.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="4. Names and records · LNS web">
+<meta name="twitter:description" content="LNS names, the record fields a site uses, on-chain pages, avatars, addresses and how a change takes effect.">
+<meta name="twitter:image" content="https://web.lnsweb.online/og.png">
+<!--/meta-->
+</head>
+<body>
+<!--skip--><a class="skip" href="#main">Skip to content</a><!--/skip-->
+<header class="top">
+<div class="bar">
+<a class="brand" href="../">LNS web</a>
+<span class="ver">Draft · 27 November 2026</span>
+</div>
+</header>
+<div class="layout">
+<!--side--><nav class="side" aria-label="Sections">
+<a class="s1" href="../">Overview</a>
+<a class="s1" href="../privacy/">2. Privacy</a>
+<a class="s1" href="../accessibility/">3. Accessibility</a>
+<a class="s1 here" href="../names/">4. Names and records</a>
+<a class="s2" href="#s4-1">4.1 LNS names</a>
+<a class="s2" href="#s4-2">4.2 From name to record</a>
+<a class="s2" href="#s4-3">4.3 The record</a>
+<a class="s2" href="#s4-4">4.4 Site fields</a>
+<a class="s2" href="#s4-5">4.5 Storage site or on-chain page</a>
+<a class="s2" href="#s4-6">4.6 Avatar</a>
+<a class="s2" href="#s4-7">4.7 Addresses</a>
+<a class="s2" href="#s4-8">4.8 When a change takes effect</a>
+<a class="s2" href="#s4-9">4.9 Getting and holding a name</a>
+<a class="s2" href="#s4-10">4.10 Planned: subnames and prices</a>
+<a class="s1" href="../format/">5. Site format</a>
+<a class="s1" href="../verification/">6. Verification</a>
+<a class="s1" href="../profile/">7. Content profile</a>
+<a class="s1" href="../gateway/">8. Gateways</a>
+<a class="s1" href="../publishing/">9. Publishing</a>
+<a class="s1" href="../security/">10. Security</a>
+<a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../appendix/">Appendices</a>
+</nav>
+<details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">4. Names and records</span></summary>
+<nav aria-label="Sections (mobile)">
+<a class="m1" href="../">Overview</a>
+<a class="m1" href="../privacy/">2. Privacy</a>
+<a class="m1" href="../accessibility/">3. Accessibility</a>
+<a class="m1 here" href="../names/">4. Names and records</a>
+<a class="m2" href="#s4-1">4.1 LNS names</a>
+<a class="m2" href="#s4-2">4.2 From name to record</a>
+<a class="m2" href="#s4-3">4.3 The record</a>
+<a class="m2" href="#s4-4">4.4 Site fields</a>
+<a class="m2" href="#s4-5">4.5 Storage site or on-chain page</a>
+<a class="m2" href="#s4-6">4.6 Avatar</a>
+<a class="m2" href="#s4-7">4.7 Addresses</a>
+<a class="m2" href="#s4-8">4.8 When a change takes effect</a>
+<a class="m2" href="#s4-9">4.9 Getting and holding a name</a>
+<a class="m2" href="#s4-10">4.10 Planned: subnames and prices</a>
+<a class="m1" href="../format/">5. Site format</a>
+<a class="m1" href="../verification/">6. Verification</a>
+<a class="m1" href="../profile/">7. Content profile</a>
+<a class="m1" href="../gateway/">8. Gateways</a>
+<a class="m1" href="../publishing/">9. Publishing</a>
+<a class="m1" href="../security/">10. Security</a>
+<a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../appendix/">Appendices</a>
+</nav></details><!--/side-->
+<main class="doc" id="main">
+<h1><span class="n">4.</span> Names and records</h1>
+<p class="lede">A site lives under an LNS name. This section covers what a name is, how a client finds its record, which record fields make a site, and when a change shows up.</p>
+<p class="status">Describes the LNS registry on the LEZ 0.4 testnet line (rc3, moving to released LEZ 0.4.0 in a new deployment), as specified in the Logos Names specification (version 2, draft) and implemented in its <code>core</code> and <code>seal</code> crates, and as read by Names Browser 0.4.6 and the gateway.</p>
+
+<h2 id="s4-1"><span class="n">4.1</span> LNS names</h2>
+<ul>
+<li>A name is 1 to 32 characters of <code>a-z</code>, <code>0-9</code> and <code>-</code>, and does not start or end with <code>-</code>.</li>
+<li>A name is written bare: <code>alice</code>. LNS is the service, not part of the name.</li>
+<li><strong>No subnames yet.</strong> A name has no dots, so <code>blog.alice</code> is not a valid LNS name today and does not resolve. One-level subnames are planned for the 0.4 registry (section 4.10).</li>
+</ul>
+<p><strong>Normalising input.</strong> Before using typed or pasted input as a name, a client trims surrounding whitespace, lowers ASCII case, then removes one leading <code>lns://</code> or <code>lns:</code>, one leading <code>@</code>, and one trailing <code>.lez</code> (an old suffix, still accepted when typed). <code>Alice</code>, <code>@alice</code>, <code>lns:alice</code> and <code>lns://alice</code> all become <code>alice</code>.</p>
+<div class="req">
+<p>A client <span class="kw">MUST</span> normalise names exactly as above and refuse anything that is not then a valid name. Two clients that normalise differently would read different records for the same input.</p>
+<span class="src">Required by the Logos Names specification, section 2. Implemented in <code>links.rs</code> <code>is_valid_lns_name</code> and <code>parse_url</code>, and in <code>logic.mjs</code> <code>normalizeName</code> and <code>isValidName</code>, which the gateway imports.</span>
+</div>
+<div class="note">
+<p><strong>Subnames (non-normative).</strong> Until the planned registry subnames exist (section 4.10), folders already work: publish under <code>alice/blog</code> (<code>lns://alice/blog</code> and <code>https://alice.lnsweb.online/blog/</code>) using normal <code>lns-links/1</code> folders.</p>
+</div>
+
+<h2 id="s4-2"><span class="n">4.2</span> From name to record</h2>
+<p>The chain never sees a name. A client derives two values from it:</p>
+<pre><code>master = Argon2id(password = name, salt = "logos-names/v5",
+                  version 0x13, memory 64 MiB, passes 3,
+                  lanes 1, length 32 bytes)
+id     = SHA-256("logos-names/v5/id"  ‖ master)
+key    = SHA-256("logos-names/v5/key" ‖ master)</code></pre>
+<p><code>id</code> is public: the chain knows the name by it. <code>key</code> never leaves the client: it opens what the name resolves to. Each name has two accounts in the registry program, found from <code>id</code>:</p>
+<div class="tw"><table>
+<thead><tr><th>Account</th><th>Address</th></tr></thead>
+<tbody>
+<tr><td>Record</td><td><code>PDA(registry, SHA-256("logos-names/v5/name/" ‖ id))</code></td></tr>
+<tr><td>Page</td><td><code>PDA(registry, SHA-256("logos-names/v5/page/" ‖ id))</code></td></tr>
+</tbody>
+</table></div>
+<p>A client reads each with the sequencer's <code>getAccountView</code> call. The derivation needs 64 MiB of memory and about 70 to 140 ms in native code, so a client <span class="kw">SHOULD</span> derive once per name and keep the result (Logos Names specification, section 3). The gateway keeps an index of names it already knows and runs at most two derivations at once (section 8.9).</p>
+
+<h2 id="s4-3"><span class="n">4.3</span> The record</h2>
+<p>The record account holds a version, an owner tag (not an account), an expiry time, a <code>claimed</code> flag, and <code>sealed</code>: the profile encrypted with AES-256-GCM under <code>key</code>. <code>sealed</code> is at most 12,288 bytes. The profile inside holds:</p>
+<ul>
+<li>the name itself, so a reader can confirm the record is this name's;</li>
+<li>payment fields (a public account and private receiving keys), which a site does not use;</li>
+<li>up to <strong>16 text entries</strong>. A text key is 1 to 32 characters of <code>a-z</code>, <code>0-9</code>, <code>-</code>, <code>_</code> and <code>.</code>. A text value is at most <strong>512 bytes</strong> under the registry's client library (see 4.6 for the avatar).</li>
+</ul>
+<p>The plaintext is padded with zeros to a multiple of 256 bytes, so its length says little about what it holds. In deposit mode (section 4.9), <code>expires</code> is <code>u64::MAX</code> and the name never lapses; in fee mode, <code>expires</code> is a Unix timestamp in milliseconds with a 30-day grace period.</p>
+<div class="req">
+<p>A client <span class="kw">MUST</span> treat a name as having nothing set if <code>sealed</code> does not open with the name's key, or opens to a profile whose name is not the name asked for.</p>
+<p>A client <span class="kw">MUST</span> treat a fee-mode name as unregistered once 30 days have passed after its expiry.</p>
+<span class="src">Logos Names specification, sections 5 and 6. The gateway does both in <code>derive.mjs</code> (<code>resolveNameWithDerived</code>, <code>readRecord</code>). The Names Browser reads records through Basecamp's Names module.</span>
+</div>
+<div class="req">
+<p>A client <span class="kw">MUST</span> bind a record to the name the user asked for, never to a name supplied in the RPC's answer.</p>
+<span class="src">Enforced in <code>logic.mjs</code> <code>extractSiteInfo</code> (a round-3 fix): the site, its avatar and its "older version" are filed under the requested name.</span>
+</div>
+
+<h2 id="s4-4"><span class="n">4.4</span> Site fields</h2>
+<p>A site is set through ordinary text entries. These are the ones LNS web reads:</p>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>Value</th><th>Read by</th></tr></thead>
+<tbody>
+<tr><td><code>cid</code></td><td>CID of the site's root: 8 to 128 ASCII letters and digits. A leading <code>cid=</code>, <code>cid:</code> or <code>cid://</code> is removed.</td><td>browser, gateway, publisher</td></tr>
+<tr><td><code>cid.sha256</code></td><td>SHA-256 of the root's bytes: 64 hex digits, compared in lower case.</td><td>browser, gateway, publisher</td></tr>
+<tr><td><code>cid.type</code></td><td><code>links</code> for an <code>lns-links/1</code> root, which is what <code>lns publish</code> writes. Older values: <code>single</code>, <code>manifest</code> (section 5.9).</td><td>browser, gateway</td></tr>
+<tr><td><code>avatar</code></td><td>A small image as a <code>data:</code> URL (section 4.6).</td><td>browser, publisher</td></tr>
+<tr><td><code>display</code></td><td>Display name, shown in the browser. BiDi and control characters are removed; at most 200 characters.</td><td>browser</td></tr>
+<tr><td><code>bio</code></td><td>Short text, shown in the browser. Cleaned the same way; at most 500 characters.</td><td>browser</td></tr>
+<tr><td><code>gateway</code></td><td><code>off</code> stops the HTTPS gateway serving the site.</td><td>gateway</td></tr>
+<tr><td><code>gateway.index</code></td><td><code>on</code> lets search engines index the gateway copy.</td><td>gateway</td></tr>
+</tbody>
+</table></div>
+<p>Set <code>cid.type=links</code> on every <code>lns-links/1</code> site: in the Names Browser's Basecamp Storage path, a root without <code>cid.type=links</code> starts under the 512 KiB single-page fetch cap instead of the 2 MiB list cap (section 6.9).</p>
+<div class="note">
+<p><strong>Other LNS text records.</strong> The Logos Names specification defines other standard text entries (such as <code>forward</code>, <code>color</code>, <code>theme</code>, <code>font</code>, <code>chat</code>, <code>inbox</code>, <code>agent</code>, <code>logos.account</code>, <code>blockchain</code> and <code>app.&lt;module&gt;</code>). LNS web reads only the eight keys in the table above. In particular, neither the Names Browser nor the gateway follows <code>forward</code> when loading a website.</p>
+</div>
+<div class="req">
+<p>A publisher <span class="kw">MUST</span> set <code>cid.sha256</code> whenever it sets <code>cid</code>.</p>
+<p>A client <span class="kw">MUST NOT</span> show or serve a Storage site whose record has a <code>cid</code> but no valid <code>cid.sha256</code>.</p>
+<span class="src">The Names Browser stops with "Unverified file skipped — LNS record for … has no pinned cid.sha256 hash" (<code>Main.qml</code> <code>loadNativeStaticNavigation</code>). The gateway answers 502 "Unverified site root" (<code>serve.mjs</code> <code>loadSiteRoot</code>). <code>lns publish</code> always sets both in one transaction (<code>publish.mjs</code> <code>buildNamesProfileCommand</code>).</span>
+</div>
+
+<h2 id="s4-5"><span class="n">4.5</span> Storage site or on-chain page</h2>
+<p>A name can carry a site in two places.</p>
+<dl>
+<dt>Storage site</dt>
+<dd>The record's <code>cid</code> names the root (usually an <code>lns-links/1</code> root list) in Logos Storage. There is no size limit beyond the list limits in section 5.10. This is what <code>lns publish</code> makes, and it is the right choice for every normal site.</dd>
+<dt>On-chain page</dt>
+<dd>The name's page account holds the content itself, encrypted under the same key with the associated data <code>logos-names/v5/page</code>. The plaintext is a content type (1 to 64 bytes) and a body. Although LEZ caps actor data at 100 KiB, a 96 KiB write fails the wallet's default gas limit, so the registry caps a sealed page at <strong>80 KiB</strong> (81,920 bytes, <code>MAX_SEALED_PAGE_LEN</code>), giving a practical maximum of about <strong>78 KB</strong> of HTML.</dd>
+</dl>
+<div class="req">
+<p>When a record has a valid <code>cid</code>, a client <span class="kw">MUST</span> use the Storage site and not read the on-chain page. It reads the page only when there is no <code>cid</code>.</p>
+<span class="src">Both clients agree: <code>Main.qml</code> <code>loadNativeStaticNavigation</code> and <code>serve.mjs</code> <code>loadSiteRoot</code> read the page only as a fallback.</span>
+</div>
+<p>An on-chain page body is one of:</p>
+<ul>
+<li><strong>HTML</strong> (or plain text): a one-page site. The Names Browser shows it at <code>/</code> and <code>/index.html</code> only; any other path is "not found". The gateway accepts only HTML or plain text (else 415) and caps the body at 80 KiB.</li>
+<li><strong>An <code>lns-links/1</code> root list</strong>, under 10,240 bytes, with the content type <code>text/vnd.logos.lns-links; version=1</code>. Its folders and files still come from Logos Storage (section 5.8.2).</li>
+</ul>
+<p>On-chain pages come straight from the LEZ RPC (<code>getAccountView</code>) with no Storage fetch and no separate hash pin. They are as trustworthy as the RPC's answer for the record (sections 6.8 and 10.4). The gateway computes the body's SHA-256 only to show in the banner and to check its blocklist.</p>
+<h3 id="s4-5-1"><span class="n">4.5.1</span> Cost and when to use one</h3>
+<p>Writing an on-chain page costs in proportion to its size — about <strong>185 LEZ per byte per write</strong> (roughly 185 to 220 LEZ per byte across these measured sizes on the LEZ 0.4 testnet on 25 November 2026, in testnet LEZ):</p>
+<div class="tw"><table>
+<thead><tr><th>Page size</th><th>Fee per write</th></tr></thead>
+<tbody>
+<tr><td>5 KB</td><td>about 1.1 million</td></tr>
+<tr><td>23 KB</td><td>about 4.2 million</td></tr>
+<tr><td>46 KB</td><td>about 8.7 million</td></tr>
+<tr><td>78 KB (the real cap)</td><td>about 14.5 million</td></tr>
+</tbody>
+</table></div>
+<p>That fee is paid again on every edit. A record update pointing at a Storage site costs about 250,000 LEZ whatever the site's size (section 9.6). Use an on-chain page only for a tiny single-page site (or a small root list under 10 KiB) when you have no Logos Storage node; use a Storage site for everything else.</p>
+
+<h2 id="s4-6"><span class="n">4.6</span> Avatar</h2>
+<p>The <code>avatar</code> text entry is the name's icon, shown on tiles, in history and on tabs. Its value is a <code>data:image/png</code>, <code>jpeg</code>, <code>gif</code> or <code>webp</code> base64 URL. Showing it fetches nothing.</p>
+<ul>
+<li><strong>On chain:</strong> the registry program caps the whole sealed record at 12,288 bytes (<code>MAX_SEALED_RECORD_LEN</code>) and cannot inspect individual text values because the record is encrypted.</li>
+<li><strong>Names Browser:</strong> accepts an <code>avatar</code> <strong><code>data:</code> URL string</strong> of at most 12 KiB (12,288 bytes) and decodes it only if the image is at most 256 by 256 pixels and its magic bytes match the declared type (<code>logic.mjs</code> <code>MAX_AVATAR_DATA_URL_BYTES</code>, <code>cache.rs</code> <code>MAX_AVATAR_BYTES</code> and <code>MAX_AVATAR_DIM</code>). Because base64 expands bytes by about one third, 12 KiB of <code>data:</code> URL holds at most about 9 KiB of raw image bytes — and less in practice, because the sealed record also holds the name, <code>cid</code>, <code>cid.sha256</code>, <code>cid.type</code> and any other entries.</li>
+<li><strong><code>lns publish</code>:</strong> refuses icons that are not PNG, JPEG, GIF or WebP, are over 256 by 256 pixels, or whose <strong>raw image file</strong> is over 12 KiB (<code>icon.mjs</code> <code>MAX_AVATAR_BYTES</code>). <code>.ico</code> and <code>.svg</code> are refused, because SVG can carry script (section 9.5). Note that checking raw bytes rather than the longer base64 URL means a file between about 9 KiB and 12 KiB passes <code>lns publish</code> but produces a <code>data:</code> URL over 12 KiB that the Names Browser rejects and that cannot fit in a sealed record.</li>
+</ul>
+<div class="gap">
+<p><strong>Open contradiction.</strong> The Logos Names specification (section 5) and its <code>seal</code> crate cap every text value at <strong>512 bytes</strong> (<code>validate_profile</code>), while section 7 of the same specification, the Names Browser and <code>lns publish</code> allow a <strong>12 KiB</strong> <code>avatar</code> value. A <code>data:</code> URL longer than 512 bytes fails <code>validate_profile</code> in the <code>seal</code> source. Until this is settled, keep icons tiny (or pass <code>--no-avatar</code>) and never exceed about 8 KiB raw even if <code>avatar</code> is exempted from the 512-byte check.</p>
+</div>
+
+<h2 id="s4-7"><span class="n">4.7</span> Addresses</h2>
+<p>The address of a page is:</p>
+<pre><code>lns://&lt;name&gt;[/&lt;site path&gt;][?&lt;query&gt;][#&lt;fragment&gt;]</code></pre>
+<ul>
+<li><code>lns://alice</code> is the site's home: the root folder's index file.</li>
+<li><code>lns://alice/docs/intro.html</code> is one file. <code>lns://alice/docs/</code> is a folder's index (section 5.7).</li>
+<li><strong>Shareable form:</strong> <code>alice/docs/intro.html</code>, with no scheme, is accepted in the address bar and is the short way to write an address in text.</li>
+<li>Also accepted as input: <code>lns:alice</code> and <code>@alice</code>. Case is lowered.</li>
+<li>The query is ignored when resolving. The fragment is kept with the address.</li>
+<li>On the gateway the same page is at <code>alice.lnsweb.online</code> with the same path, <code>/docs/intro.html</code> (section 8).</li>
+</ul>
+<div class="req">
+<p>A client <span class="kw">MUST</span> refuse an address longer than 2,048 bytes, or one containing control or BiDi characters.</p>
+<span class="src">Enforced in <code>links.rs</code> <code>parse_url</code> (<code>MAX_URL_BYTES</code>, round-3 BiDi fix) and <code>logic.mjs</code> <code>parseUrl</code>.</span>
+</div>
+<p><strong><code>cid://</code> addresses.</strong> Both URL parsers (<code>parse_url</code> in <code>links.rs</code> and <code>parseUrl</code> in <code>logic.mjs</code>) accept the syntax <code>cid://&lt;cid&gt;[/&lt;path&gt;][?&lt;query&gt;][#&lt;fragment&gt;]</code>, and HTML links to <code>cid://…</code> are preserved by <code>resolve_safe_link</code> (<code>sanitize.rs</code>). However, <strong>Names Browser 0.4.6 refuses to open a bare <code>cid://</code> address</strong> from the address bar or a link: it stops with an error ("Unverified file skipped — direct cid:// URLs have no pinned SHA-256 hash") and fetches nothing (<code>Main.qml</code> <code>loadNativeStaticNavigation</code>; <code>lib.rs</code> <code>fetch_static_site</code>). That is because a bare CID has no record-pinned SHA-256, and the browser does not check the CID's multihash against the bytes (section 6.2.1, section 6.2.2). Inside a page's HTML or CSS (<code>&lt;img&gt;</code>, <code>&lt;link&gt;</code>, <code>@font-face</code>), <code>cid://</code> references are likewise never fetched by the Names Browser; the gateway resolves one only if that CID appears with a pinned SHA-256 in the site's verified lists (section 6.4). (<code>STATIC-PROFILE.md</code> still says <code>cid://</code> addresses navigate and load; the code wins.)</p>
+
+<h2 id="s4-8"><span class="n">4.8</span> When a change takes effect</h2>
+<p><strong>Making a change.</strong> The holder rewrites the record with one <code>SetRecord</code> transaction carrying the whole new sealed profile. <code>lns publish</code> does this through the <code>names profile</code> command, which sets <code>cid</code>, <code>cid.sha256</code>, <code>cid.type</code> and, if given, <code>avatar</code> in one transaction and keeps the other entries. LEZ includes failed transactions in blocks.</p>
+<div class="req">
+<p>A publisher <span class="kw">MUST</span> confirm a change by reading the record back, not by seeing its transaction included.</p>
+<span class="src">Logos Names specification, section 8. <code>lns publish</code> step 6 resolves <code>lns://name</code> again and reports which side is behind (<code>single-publish.mjs</code>).</span>
+</div>
+<p><strong>In the Names Browser.</strong> The browser asks the RPC for the record on every page load and link click, so a new root is used on the next load. While the new version loads, it may show the last version it verified for that name, marked as older (section 6.5).</p>
+<p><strong>On the gateway.</strong> The gateway keeps a name's record for 60 seconds, and the CDN keeps HTML for up to 120 seconds. A change usually shows within about three minutes, sooner if the publisher purges the CDN (section 8.6). Files under <code>/_imm/</code> are addressed by hash, so they never go stale.</p>
+<p><strong>Transfer, release and expiry.</strong> A transfer or release empties the profile and the page, so the site is gone at once. A fee-mode name 30 days past its expiry reads as unregistered, so its site is gone too, whatever the record still holds. Deposit-held names do not expire (section 4.9).</p>
+
+<h2 id="s4-9"><span class="n">4.9</span> Getting and holding a name</h2>
+<p>Publishing a site requires holding an LNS name. The Logos Names specification (section 8) defines the full transactions; this section summarises what affects site owners.</p>
+<ul>
+<li><strong>Commit-reveal (why: front-running).</strong> Registering a name takes two transactions: first a commitment that hides the name, its identifier and its future holder, then a reveal (<code>Register</code>) bound to the committed holder's owner tag. Nobody watching pending transactions can register the name first or replay a pending reveal for another account. A commitment stays usable for <strong>24 hours</strong> (<code>MAX_COMMIT_AGE_MS</code>).</li>
+<li><strong>The waits (by deployment).</strong> The registry program (<code>core</code>) defines two paths:
+<ul>
+<li><strong>Private path (<code>Commit</code>):</strong> 10-minute clock window (<code>TIME_WINDOW_MS</code>, leaving room to generate a private proof) and a <strong>15-minute</strong> minimum wait before reveal (<code>MIN_COMMIT_AGE_MS</code>; at least 5 real minutes pass).</li>
+<li><strong>Public path (<code>CommitPublic</code>):</strong> 1-minute clock window (<code>PUBLIC_TIME_WINDOW_MS</code>) and a <strong>5-minute</strong> minimum wait before reveal (<code>PUBLIC_MIN_COMMIT_AGE_MS</code>; at least 4 real minutes pass).</li>
+</ul>
+On the <strong>current</strong> LEZ 0.4 rc3 deployment (<code>6Yxj5k8A…XXN3gA</code>), both public and private registrations use the <strong>15-minute</strong> wait. On the <strong>next</strong> registry deployment on released LEZ 0.4.0, public registrations use the <strong>5-minute</strong> wait while private registrations stay at 15 minutes.</li>
+<li><strong>Deposits and transfers.</strong> In deposit mode (<code>MODE_DEPOSIT = 1</code>), registering a normal name locks a refundable deposit in the name's own deposit account (a PDA only the registry can spend from). A deposit-held name never expires (<code>expires = u64::MAX</code>) and needs no renewal. Releasing the name (<code>Release</code>) empties its record and page and refunds the full deposit to whoever holds it. Names are transferable (not soulbound): <code>Transfer</code> hands the name to a new holder, empties its profile and page, and keeps the deposit with the name. (Fee mode, <code>MODE_FEE = 0</code>, with 30-day, 1-year and 5-year terms and a 30-day grace period, also exists in the program.)</li>
+<li><strong>Locked and reserved names.</strong> Every 1 to 4 character name (1,823,508 names) plus 21,718 reserved names (common nouns, first names, web3 projects, brands, wallet and app names) — <strong>1,845,226</strong> names in all — are locked behind a Merkle root compiled into the registry (<code>SHORTLIST_ROOT</code>). Only the registry's admin may register a locked name (with no deposit) and transfer it to its holder. Normal 5 to 32 character names not on the list are open to anyone via commit-reveal with a non-membership proof computed locally from the fixed 61 MB <code>shortlist.bin</code> list.</li>
+<li><strong>Private vs public holders (effect on running a site).</strong> A record stores only an owner tag, never an account address, but public and private holders behave differently:
+<ul>
+<li><strong>Public holder:</strong> signs updates from a public LEZ account. Record updates confirm quickly (normally one block), and on the next registry public registration waits 5 minutes. Anyone who knows the name can test public accounts seen on chain against the owner tag and find the holder.</li>
+<li><strong>Private holder:</strong> holds the name under a LEZ private account and submits privacy-preserving transactions proven on the holder's own machine. The chain never sees which account owns or updates the name. For a website owner, the cost is time: <strong>every publish or record change takes a local proof of minutes</strong> (the Names module runs CLI jobs in the background with a 45-minute timeout), and registration uses the 15-minute wait. (Per the Logos Names specification, section 8, the private-holder path has not yet been run on LEZ 0.4.)</li>
+</ul>
+</li>
+</ul>
+<h2 id="s4-10"><span class="n">4.10</span> Planned: subnames and prices</h2>
+<div class="note">
+<p><strong>Planned, not built (non-normative).</strong> These are decisions for the new registry on LEZ 0.4.0, made on 27 November 2026. Nothing here runs yet, and the details can change before it is deployed.</p>
+</div>
+<p><strong>Subnames.</strong></p>
+<ul>
+<li>One level only: <code>label.parent</code>, such as <code>blog.alice</code>.</li>
+<li>For each subname, the parent's holder chooses <strong>revocable</strong> (the parent can take it back) or <strong>permanent</strong> (its holder keeps it for good). The record shows which.</li>
+<li>When the parent changes hands or is released, permanent subnames stay with their holders. Revocable ones follow the parent: the new holder controls them, and releasing the parent releases them.</li>
+<li>Creating a subname costs the transaction fee only, with no deposit.</li>
+<li>The parent can sell subnames at one price that it sets. Anyone may then claim an unclaimed <code>label.alice</code> by paying that price, the payment goes to the parent in the same transaction, and a sold subname is always permanent. Sales can be switched off.</li>
+<li><code>--</code> will be banned in new names, so the gateway form <code>blog--alice.lnsweb.online</code> (section 8.2) is never ambiguous.</li>
+</ul>
+<p><strong>Prices.</strong> Names will be charged for, in place of the refundable deposit of section 4.9.</p>
+<ul>
+<li>Terms of 30 days, 1 year or 5 years, which can be renewed, or a one-time permanent purchase that never expires.</li>
+<li>Prices by length: 5 characters, 6 to 7 characters, and 8 or more. Names of 1 to 4 characters stay locked and assigned by the admin.</li>
+<li>Prices are in LEZ, from a table the admin can change at any time as the token's value moves. A change applies to new purchases and renewals only.</li>
+</ul>
+<nav class="pn">
+<a href="../accessibility/"><small>Previous</small>3. Accessibility</a>
+<a href="../format/"><small>Next</small>5. Site format</a>
+</nav>
+</main>
+</div>
+<footer class="foot">
+<p>lns://web · also served at web.lnsweb.online · Draft · 27 November 2026 · Report a site: nameswallet.app/abuse</p>
+</footer>
+</body>
+</html>

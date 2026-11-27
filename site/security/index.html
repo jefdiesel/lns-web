@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. Security considerations · LNS web</title>
+<meta name="description" content="Threats to LNS web, what the Names Browser, the gateway and lns publish enforce, what each role trusts, and the known limits.">
+<link rel="stylesheet" href="../style.css">
+<!--meta-->
+<meta name="keywords" content="LNS, LNS names, lns://, Logos, Logos Execution Zone, LEZ, Logos Storage, Names Browser, decentralized web, private names, content addressing, SHA-256, web accessibility, WCAG, specification">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://web.lnsweb.online/security/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LNS web">
+<meta property="og:title" content="10. Security considerations · LNS web">
+<meta property="og:description" content="Threats to LNS web, what the Names Browser, the gateway and lns publish enforce, what each role trusts, and the known limits.">
+<meta property="og:url" content="https://web.lnsweb.online/security/">
+<meta property="og:image" content="https://web.lnsweb.online/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LNS web: The lns:// protocol. How an LNS name points to a website, and how every file is stored, checked and shown. Private names, accessibility, hash-checked files, no page code.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="10. Security considerations · LNS web">
+<meta name="twitter:description" content="Threats to LNS web, what the Names Browser, the gateway and lns publish enforce, what each role trusts, and the known limits.">
+<meta name="twitter:image" content="https://web.lnsweb.online/og.png">
+<!--/meta-->
+</head>
+<body>
+<!--skip--><a class="skip" href="#main">Skip to content</a><!--/skip-->
+<header class="top">
+<div class="bar">
+<a class="brand" href="../">LNS web</a>
+<span class="ver">Draft · 27 November 2026</span>
+</div>
+</header>
+<div class="layout">
+<!--side--><nav class="side" aria-label="Sections">
+<a class="s1" href="../">Overview</a>
+<a class="s1" href="../privacy/">2. Privacy</a>
+<a class="s1" href="../accessibility/">3. Accessibility</a>
+<a class="s1" href="../names/">4. Names and records</a>
+<a class="s1" href="../format/">5. Site format</a>
+<a class="s1" href="../verification/">6. Verification</a>
+<a class="s1" href="../profile/">7. Content profile</a>
+<a class="s1" href="../gateway/">8. Gateways</a>
+<a class="s1" href="../publishing/">9. Publishing</a>
+<a class="s1 here" href="../security/">10. Security</a>
+<a class="s2" href="#s10-1">10.1 Threats</a>
+<a class="s2" href="#s10-2">10.2 What is enforced</a>
+<a class="s2" href="#s10-3">10.3 Who you trust</a>
+<a class="s2" href="#s10-4">10.4 RPC forgery</a>
+<a class="s2" href="#s10-5">10.5 Other known limits</a>
+<a class="s2" href="#s10-6">10.6 Claims</a>
+<a class="s2" href="#s10-7">10.7 Next</a>
+<a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../appendix/">Appendices</a>
+</nav>
+<details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">10. Security</span></summary>
+<nav aria-label="Sections (mobile)">
+<a class="m1" href="../">Overview</a>
+<a class="m1" href="../privacy/">2. Privacy</a>
+<a class="m1" href="../accessibility/">3. Accessibility</a>
+<a class="m1" href="../names/">4. Names and records</a>
+<a class="m1" href="../format/">5. Site format</a>
+<a class="m1" href="../verification/">6. Verification</a>
+<a class="m1" href="../profile/">7. Content profile</a>
+<a class="m1" href="../gateway/">8. Gateways</a>
+<a class="m1" href="../publishing/">9. Publishing</a>
+<a class="m1 here" href="../security/">10. Security</a>
+<a class="m2" href="#s10-1">10.1 Threats</a>
+<a class="m2" href="#s10-2">10.2 What is enforced</a>
+<a class="m2" href="#s10-3">10.3 Who you trust</a>
+<a class="m2" href="#s10-4">10.4 RPC forgery</a>
+<a class="m2" href="#s10-5">10.5 Other known limits</a>
+<a class="m2" href="#s10-6">10.6 Claims</a>
+<a class="m2" href="#s10-7">10.7 Next</a>
+<a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../appendix/">Appendices</a>
+</nav></details><!--/side-->
+<main class="doc" id="main">
+<h1><span class="n">10.</span> Security considerations</h1>
+<p class="lede">What can attack an LNS site or its visitors, what each part checks, what each role still has to trust, and the limits that are known and not yet fixed.</p>
+<p class="status">Describes Names Browser 0.4.6 with core 0.3.6, the gateway at <code>&lt;name&gt;.lnsweb.online</code> (round 3, live) and <code>lns publish</code>, as checked on 27 November 2026. Finding IDs such as X1 or G7 are row labels in the consolidated security report of 27 November 2026, which is not yet published; section 11 summarises it. No professional audit has been done.</p>
+
+<h2 id="s10-1"><span class="n">10.1</span> Threats</h2>
+<p>The design assumes each of these may be hostile:</p>
+<div class="tw"><table>
+<thead><tr><th>Threat</th><th>What it can try</th></tr></thead>
+<tbody>
+<tr><td>A hostile site</td><td>Run code, load outside resources, track the visitor, hang or exhaust the client with crafted HTML, CSS, SVG, fonts or images, spoof the browser's interface, poison another site's cached files, or trick the visitor into saving a file.</td></tr>
+<tr><td>A hostile LEZ RPC</td><td>Return a false record or on-chain page for any name, hide a name, return huge or slow answers, or redirect the client elsewhere.</td></tr>
+<tr><td>A hostile or withholding Storage peer</td><td>Send wrong bytes for a CID, send nothing, or send slowly. Watch which CIDs a client asks for.</td></tr>
+<tr><td>A hostile gateway operator or CDN</td><td>Serve anything under any name to web visitors, or read and change pages in transit. Cloudflare ends TLS for the gateway.</td></tr>
+<tr><td>Phishing through names</td><td>Register a name that looks official, such as a word like <code>claim</code> or <code>support</code>, or one close to a real project's name, and make its page look like a trusted site.</td></tr>
+</tbody>
+</table></div>
+<p>Out of scope: a compromised user machine, a compromised wallet, and attacks on the LEZ chain's own consensus.</p>
+
+<h2 id="s10-2"><span class="n">10.2</span> What is enforced</h2>
+<p>These hold for the builds named above. Sections 6 to 9 give the full rules.</p>
+
+<h3 id="s10-2-1"><span class="n">10.2.1</span> Integrity of files</h3>
+<div class="req">
+<p>A client <span class="kw">MUST</span> refuse any file or list from Logos Storage whose SHA-256 differs from the hash pinned in the record or in its parent list, and <span class="kw">MUST NOT</span> show or save unpinned Storage bytes.</p>
+<span class="src">Names Browser: <code>Main.qml</code> and <code>logic.mjs</code>; downloads move to Downloads only after <code>finalize_staged_download</code> in <code>lib.rs</code> matches the hash. Gateway: <code>serve.mjs</code> resolves with <code>requireSha256: true</code> and checks the hash before sending any byte.</span>
+</div>
+<p>So a Storage peer cannot change what a visitor sees. It can only withhold or delay it. Small on-chain pages, on-chain root lists and name icons are not fetched from Storage: they come with the record through the RPC, and are only as trustworthy as the record (section 10.4).</p>
+<div class="req">
+<p>The Names Browser <span class="kw">MUST</span> key its file caches by SHA-256, not by CID, and <span class="kw">MUST</span> re-hash bytes read back from disk, so that one site cannot poison another's files.</p>
+<span class="src"><code>cache.rs</code> stores only verified bytes under <code>&lt;sha256&gt;.&lt;ext&gt;</code> (<code>put_verified</code>) (finding B10). The gateway's long-lived asset URLs carry the file's hash, <code>/_imm/&lt;sha256&gt;/&lt;name&gt;</code>, and accept only the lowercase hash and exact file name (<code>serve.mjs</code>, G5).</span>
+</div>
+
+<h3 id="s10-2-2"><span class="n">10.2.2</span> No page code</h3>
+<div class="req">
+<p>A client <span class="kw">MUST NOT</span> run scripts from a site, and a page <span class="kw">MUST NOT</span> be able to make the client fetch anything outside its own pinned site.</p>
+<span class="src">Names Browser: no web engine for pages; the Rust renderer (<code>static_render.rs</code>, <code>sanitize.rs</code>) draws a fixed profile, page text is shown as plain text (B1), unpinned subresources are refused (B11). Gateway: scripts removed by <code>sanitize.mjs</code>, and every page carries a CSP with <code>script-src 'none'</code>, <code>connect-src 'none'</code>, <code>form-action 'none'</code> and <code>sandbox</code> (<code>GATEWAY_HTTP_CSP</code> in <code>sanitize.mjs</code>, set by <code>applySecurityHeaders</code> in <code>serve.mjs</code>). <code>.js</code> files are sent as plain-text attachments (G16).</span>
+</div>
+
+<h3 id="s10-2-3"><span class="n">10.2.3</span> Resource limits</h3>
+<p>Crafted content is bounded by caps, so that one page or file cannot hang or exhaust a client. The browser caps CSS expansion, selector parts, nesting depth, SVG operations, image size (4096 px and 16 MP per image, 64 MP per page), URL length (2048 bytes) and folder depth (32). The gateway uses linear-time CSS and SVG cleaning, size-bounded caches, byte caps on what it reads (1 MiB from the RPC, 2 MiB for a list, 80 KiB for an on-chain page, 10 MiB inline or 25 MiB for a download on the gateway, with a 100 MiB ceiling in <code>storage.mjs</code>; <code>derive.mjs</code>, <code>serve.mjs</code>, <code>storage.mjs</code>), per-request timeouts, and a Storage download limiter of 8 at once with at most 2 per site (<code>DownloadLimiter</code> in <code>serve.mjs</code>). Appendix B lists every limit. Some of the gateway's fixes are so far checked only by their own tests (section 11.1).</p>
+
+<h3 id="s10-2-4"><span class="n">10.2.4</span> The interface</h3>
+<ul>
+<li>The Names Browser strips direction-changing (BiDi) and control characters from titles, file names, tabs, Favorites, History and the record's bio (<code>clean_display_text</code> in <code>links.rs</code>, <code>sanitizeDisplayText</code> in <code>logic.mjs</code>).</li>
+<li>The "verified" badge resets on every navigation, Stop and error (B7). An older cached version is shown only under its own name (<code>extractSiteInfo</code> in <code>logic.mjs</code>, B20).</li>
+<li>A download needs a click, shows the file name, CID and hash, and lands only after its hash matches (B6, B13). An outside link needs confirmation, and only HTTPS links open (B8).</li>
+<li>Site fonts cannot replace the interface fonts or generic families (B12).</li>
+<li>On the gateway, a "user site" banner is the first element of every HTML page, and the gateway writes the page frame itself, so page markup and CSS cannot hide it (<code>sanitize.mjs</code>, G19 to G21).</li>
+</ul>
+
+<h3 id="s10-2-5"><span class="n">10.2.5</span> The RPC connection</h3>
+<div class="req">
+<p>The gateway <span class="kw">MUST</span> talk only to its one configured RPC, refuse redirects, and cap response bodies.</p>
+<span class="src"><code>validateSequencerUrl</code> in <code>gateway-config.mjs</code>; <code>redirect: "error"</code> and capped reads in <code>derive.mjs</code> (G4).</span>
+</div>
+<p>This stops a hostile RPC from turning the gateway against other hosts or exhausting its memory. It does not stop a false answer (section 10.4).</p>
+
+<h2 id="s10-3"><span class="n">10.3</span> Who you trust</h2>
+<h3 id="s10-3-1"><span class="n">10.3.1</span> Names Browser user</h3>
+<ul>
+<li><strong>Your LEZ RPC</strong>, fully, for what a name points to. It can point a name at other content, hide a name, and see which names you open (section 10.4 and section 2.6).</li>
+<li><strong>Logos Storage, including the built-in seed peer</strong>, only to deliver files. It cannot change them. It can withhold or slow them.</li>
+<li><strong>Cloudflare</strong>, only if your RPC is behind it. The default RPC, <code>lez.nameswallet.app</code>, is.</li>
+</ul>
+<h3 id="s10-3-2"><span class="n">10.3.2</span> Gateway visitor</h3>
+<ul>
+<li><strong>Cloudflare</strong>, which ends TLS and could read or change any page (sections 8.10 and 8.12).</li>
+<li><strong>The gateway operator</strong>, who could serve anything under any name.</li>
+<li><strong>The gateway's RPC</strong>, with the same limit as above.</li>
+<li><strong>The gateway's Storage node</strong>, only to deliver bytes, which the gateway checks before sending.</li>
+</ul>
+<p>The Names Browser takes the gateway operator and Cloudflare out of delivering and checking files. It does not take them out of the record path while it uses the default RPC, which the same operator runs behind Cloudflare. A user who needs that should set an RPC they trust.</p>
+<h3 id="s10-3-3"><span class="n">10.3.3</span> Publisher</h3>
+<ul>
+<li><strong>Your wallet and <code>names</code> tool</strong>, which sign the record update. <code>lns publish</code> never reads your keys.</li>
+<li><strong>The Storage node you upload to</strong>, only to keep and serve the files. Every hash is computed on your machine (<code>publish.mjs</code>) and pinned in the record, so the node cannot forge your site. It can lose or withhold it.</li>
+<li><strong>Your RPC</strong>, for the check after publishing.</li>
+<li><strong>Your own <code>lns.json</code></strong>. Its <code>https.command</code> runs through a shell (<code>single-publish.mjs</code>), so run <code>lns publish</code> only in a folder you trust.</li>
+</ul>
+
+<h2 id="s10-4"><span class="n">10.4</span> RPC forgery</h2>
+<p>This is the main unresolved limit (finding X1, an accepted limit for now).</p>
+<p>A client finds a name's record by deriving the record account and its key from the public name (<code>derive.mjs</code>), then asking the RPC for that account. Anyone who knows the name can derive the same key. The client checks that the sealed record opens and belongs to the name, but it has no proof that the account really holds those bytes on chain, and the record carries no owner signature.</p>
+<p>So a hostile RPC can return a record of its own making for any name. It can point the name at any site, with hashes that match that site. The Names Browser will show it as verified, the gateway will serve it, and the browser will remember it as that name's last verified version. Every hash check after the record still holds; they just check the wrong site.</p>
+<p>What limits the damage today:</p>
+<ul>
+<li>The gateway uses one fixed HTTPS RPC, refuses redirects and caps bodies (section 10.2.5).</li>
+<li>The Names Browser uses the RPC that Basecamp's Names module is set to, so a user can choose one they trust.</li>
+<li>An older cached version is shown only under its own name, so a false record cannot show one name's site under another (B20).</li>
+</ul>
+<div class="gap">
+<p><strong>Not yet protected.</strong> Neither client can tell a false record from a real one. Until this is fixed, "verified" means "matches the record your LEZ RPC returned", and this document uses that wording throughout.</p>
+<p><strong>What would fix it:</strong> checking each record against an LEZ state proof (a light client), or having owners sign their records so that a client can check the signature against the name's owner. Either would need to be added to both the browser and the gateway.</p>
+</div>
+
+<h2 id="s10-5"><span class="n">10.5</span> Other known limits</h2>
+
+<h3 id="s10-5-1"><span class="n">10.5.1</span> CIDs are not checked against their bytes</h3>
+<p>A client checks only the format of a CID (<code>is_valid_cid</code> in <code>storage.rs</code>), not its multihash (X2, open by design). The pinned SHA-256 is the real check, so wrong bytes are still refused. The CID is only a way to find bytes. Combined with section 10.4, nothing ties the CID itself to the owner.</p>
+
+<h3 id="s10-5-2"><span class="n">10.5.2</span> Denial of service</h3>
+<ul>
+<li>A Storage peer, or the RPC, can always withhold. The client then shows an error or the last verified version, never unverified bytes.</li>
+<li>The gateway has origin limits (download limiter, Argon2id and RPC rate limits in <code>flood.mjs</code>, timeouts), but no Cloudflare rate-limit rule on <code>*.lnsweb.online</code> (G35, open). Because the gateway uses no Cloudflare Worker, a flood costs nothing on Cloudflare (section 8.10), but cache misses use the origin's bandwidth and CPU.</li>
+<li>In the Names Browser, the per-page image budget can be counted up to about twice its 64 MP limit when cached images load before the page attaches (B27, partly fixed). Each image is still capped at 16 MP and decoded at no more than 2048 px, so the effect is bounded. A full fix would share one budget between the Rust renderer and the interface.</li>
+</ul>
+
+<h3 id="s10-5-3"><span class="n">10.5.3</span> One shared domain</h3>
+<p>Every gateway site is a subdomain of <code>lnsweb.online</code>, a domain used only by the gateway. Since 27 November 2026 user sites no longer share a registrable domain with the Names Wallet site on <code>nameswallet.app</code>. <code>lnsweb.online</code> is not yet on the Public Suffix List (a request is planned, not yet submitted), so until it is, browsers treat all user sites as the same registrable domain among themselves (G7, reduced, not closed). Against that risk between user sites, the gateway relies on these:</p>
+<ul>
+<li>No scripts run: the CSP has <code>script-src 'none'</code> and <code>sandbox</code>, which also gives each page a null origin.</li>
+<li>The gateway never sends <code>Set-Cookie</code>.</li>
+<li>The banner on every page, and reserved labels.</li>
+</ul>
+<p>A gateway that let sites run scripts would need its own registrable domain per site, or a Public Suffix List entry.</p>
+
+<h3 id="s10-5-4"><span class="n">10.5.4</span> Look-alike names and phishing</h3>
+<p>The gateway refuses to serve sites at reserved labels: infrastructure and trust words (<code>support</code>, <code>login</code>, <code>verify</code>, <code>official</code> and others), 41 phishing lure words (<code>claim</code>, <code>airdrop</code>, <code>recovery</code>, <code>update</code>, <code>docs</code>, <code>beta</code> and others), and every Punycode label (<code>xn--</code>) (<code>isReservedLabel</code> in <code>reserved.mjs</code>, G8). LNS names are limited to <code>a-z</code>, <code>0-9</code> and <code>-</code> (section 4.1), which rules out look-alike Unicode letters.</p>
+<p>No client can stop a site from looking official inside its own page area, or a name such as <code>alice-wallet</code> from imitating a project called <code>alice</code>. The banner and the address bar show the real name; users have to read them. Abusive sites can be reported at nameswallet.app/abuse and blocked at the gateway (section 8.8).</p>
+
+<h3 id="s10-5-5"><span class="n">10.5.5</span> Publisher</h3>
+<ul>
+<li>The HTTPS check in <code>lns publish</code> follows redirects and reads whole bodies with no cap (P6, open). It is your own tool reading your own site, so the risk is small. The fix is <code>redirect: "error"</code> and a byte cap, as the gateway already does.</li>
+<li>The <code>https.command</code> in <code>lns.json</code> runs through a shell (section 10.3.3).</li>
+</ul>
+
+<h3 id="s10-5-6"><span class="n">10.5.6</span> Builds and testing</h3>
+<ul>
+<li>The public GitHub repository <code>LNS_Browser</code> still holds the old WebKit 0.3.0 line, which runs sandboxed page JavaScript and a loopback server (X4, open). Anyone building from it gets the round-1 design, not 0.4.6. Only the 0.4.6 package from nameswallet.app/browser is covered here.</li>
+<li>The core 0.3.6 binary is tied to its source by one string, not by a reproducible build.</li>
+<li>No round-3 behaviour has been tried inside a running Basecamp (B31, open). The browser findings rest on reading the code and on its JavaScript tests.</li>
+</ul>
+
+<h2 id="s10-6"><span class="n">10.6</span> Claims</h2>
+<p>Statements about LNS web should use wording that stays true under section 10.4. For 0.4.6:</p>
+<div class="tw"><table>
+<thead><tr><th>Say</th><th>Not</th></tr></thead>
+<tbody>
+<tr><td>Names Browser has no web engine: no WebKit, no Chromium, and no JavaScript engine for pages.</td><td>"No JavaScript engine." Qt Quick runs its own interface code.</td></tr>
+<tr><td>A page's scripts are never run.</td><td></td></tr>
+<tr><td>Every file from Logos Storage is checked against the SHA-256 pinned in the LNS record (or its folder list) returned by your LEZ RPC before it is shown or saved, and a mismatch is refused. Small on-chain pages and name icons come directly from the LNS record through the RPC.</td><td>"Checked against the name's on-chain record", with no mention of the RPC.</td></tr>
+<tr><td>Pages cannot make internet requests, load trackers, or fetch arbitrary files. The browser itself asks your LEZ RPC for the name and fetches the site's files privately from Logos Storage, including the built-in seed peer unless you turn it off.</td><td>"Zero external network leaks."</td></tr>
+<tr><td>When the last version this browser verified is still in its cache, it shows that version, marked as older, while it fetches the new one.</td><td>A promise that the last verified version is always shown.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="s10-7"><span class="n">10.7</span> Next</h2>
+<ol>
+<li>Close the RPC gap: state proofs or owner-signed records, in both clients (section 10.4).</li>
+<li>Publish the 0.4.6 source, and label or archive the WebKit line on GitHub (X4). Commit the live gateway source to a public repository.</li>
+<li>Confirm the one-time Cloudflare purge of files cleaned by the older sanitizer (G36, partly), and add a rate-limit rule for <code>*.lnsweb.online</code> (G35).</li>
+<li>Get an independent re-check of the 14 gateway fixes so far checked only by the fixer's tests.</li>
+<li>Run 0.4.6 inside Basecamp against the round-3 cases (B31), and add a second seed-peer operator (section 2.7.1).</li>
+</ol>
+<nav class="pn">
+<a href="../publishing/"><small>Previous</small>9. Publishing</a>
+<a href="../reviews/"><small>Next</small>11. Reviews</a>
+</nav>
+</main>
+</div>
+<footer class="foot">
+<p>lns://web · also served at web.lnsweb.online · Draft · 27 November 2026 · Report a site: nameswallet.app/abuse</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,599 @@
+# LNS web: sources for every number, limit and rule
+
+Fact-check list for the pages in `site/`. Each line names the source read on 2026-11-27.
+Where sources disagreed, the code wins and the disagreement is listed under "Contradictions".
+
+Path keys:
+
+- **B** = `Names Browser source (commit 4a3c32a)` at `4a3c32a` (Names Browser 0.4.6 / core 0.3.6). `B/rs/` = `basecamp-module/rust-lib/src/`, `B/qml/` = `basecamp/qml/`.
+- **G** = `LNS gateway source (round 3, as deployed) ` (live gateway round 3 and `lns publish`; temporary folder, no repo).
+- **S** = `logos-names (branch public-wait-5)` at `766595d` (Logos Names `SPEC.md`, `core/`, `seal/`, `cli/`). The `lez-0.4` branch of `logos-names` has the same `seal` limits.
+- **R** = `LNS web security report (2026-11-27)` (2026-11-27).
+- **M** = `design decision (2026-11-27)` notes (`lns-sites-design.md`, `lns-gateway-subdomains.md`, `lns-browser-capabilities-plan.md`).
+- **W** = `this repository` (this repo; `lns.json`, the previous `site/index.html` at `8455e71`).
+
+## index.html (Overview, §1)
+
+| Fact | Source |
+|---|---|
+| Builds: Names Browser 0.4.6 / core 0.3.6; gateway round 3 live; sanitizer revision `s3` | R §1, §2; G `sanitize.mjs` `SANITIZER_REVISION = "s3"` |
+| Registry `6Yxj5k8AiuBSuMAYVQFGrYKjJGUSSaWWgoB9D9XXN3gA`, LEZ 0.4 rc3 | W `lns.json`; B `README.md`; G `README.md` (`registry` default) |
+| Default RPC `https://lez.nameswallet.app/` | G `README.md` `rpc` field; G `GATEWAY.md` `LNS_SEQUENCER_URL` |
+| "no web engine for pages: no WebKit, no Chromium, no JavaScript engine for pages" | R §9 claim 1 (true wording) |
+| Life of a request steps | B `qml/Main.qml:1753` `loadNativeStaticNavigation`, `:1876` `fetchCidPageNative`; B `rs/links.rs:502` `resolve_links_tree`; S `SPEC.md` §3, §4, §6 |
+| Example hashes (`46e9b706…`, `46340f14…`, `8986a160…`) | computed by `examples/gen.mjs` with B `formatLinksList`; checked with `publishSite` dry run (same file hashes) |
+| One record update, fee independent of size | M `lns-sites-design.md` ("profile update ≈250k"); G `README.md` step 5 ("~250,000 LEZ") |
+| Capabilities "planned, not built" | M `lns-browser-capabilities-plan.md` |
+| Record not checked by hash (RPC) | R §4d X1, §7 |
+
+## names/ (§4)
+
+| Fact | Source |
+|---|---|
+| Name: 1–32 of `a-z 0-9 -`, no leading/trailing `-`; bare; normalisation (trim, lower, `lns:`, `@`, `.lez`) and MUST | S `SPEC.md:64-85` (§2); B `rs/links.rs:101` `is_valid_lns_name`, `:252` `parse_url`; B `qml/logic.mjs:429` `normalizeName` |
+| No subnames (no dots) | M `lns-sites-design.md`; G `reserved.mjs` `parseGatewayHost` (`multi_level`) |
+| Argon2id params, `id`, `key` | S `SPEC.md:87-114` (§3); G `derive.mjs:18-31` |
+| Record/page PDA seeds | S `SPEC.md:116-140` (§4); S `core/src/lib.rs:77-78` |
+| 70–140 ms, 64 MiB, SHOULD derive once | S `SPEC.md` §3 |
+| Gateway at most 2 derivations at once | G `GATEWAY.md` `GATEWAY_ARGON2_CONCURRENCY` default 2 |
+| Sealed record ≤ 12,288 bytes | S `SPEC.md:168`; S `core/src/lib.rs:72` `MAX_SEALED_RECORD_LEN` |
+| ≤ 16 texts, key 1–32 `[a-z0-9-_.]`, value ≤ 512 bytes | S `SPEC.md:205-216`; S `seal/src/lib.rs:35-37`, `:125` `validate_profile` |
+| Padding to 256 | S `SPEC.md` §5; S `seal/src/lib.rs` `PROFILE_PADDING` |
+| Profile name mismatch → nothing set; 30-day grace | S `SPEC.md` §5, `:243`; G `derive.mjs` `readRecord`, `resolveNameWithDerived` |
+| Bind record to requested name | B `qml/logic.mjs:625` `extractSiteInfo` (Round 3 Finding 1) |
+| `cid` 8–128 alnum; prefix `cid=`/`cid:`/`cid://` stripped | B `qml/logic.mjs:625-640`; B `rs/storage.rs:46` `is_valid_cid` |
+| `display` 200 / `bio` 500, BiDi stripped | B `qml/logic.mjs:625-660` (`sanitizeDisplayText(…, 200/500)`), `:5265` |
+| `cid.type` values `links`/`manifest`/`single` | G `publish.mjs:357` (`cid.type=links`); B `qml/logic.mjs:3079` `normalizeVerifiedSiteRecord`; B `DESIGN.md` (old values) |
+| `gateway=off`, `gateway.index=on` | G `serve.mjs` (texts.gateway, texts["gateway.index"]); G `GATEWAY.md` §2 |
+| Refuse `cid` without `cid.sha256` | B `qml/Main.qml:1792`; G `serve.mjs:1071` (502 "Unverified site root") |
+| `cid` takes precedence over page | B `qml/Main.qml:1801` ("Fallback: on-chain SetPage"); G `serve.mjs:1171` |
+| Page: content type 1–64, sealed ≤ 81,920, AD `logos-names/v5/page` | S `SPEC.md:170`, `:218-224`; S `core/src/lib.rs:75`; S `seal/src/lib.rs:40` |
+| Keep HTML ≤ 78 KB | B `AGENT.md` §1; B `README.md` |
+| On-chain HTML only at `/` and `/index.html` | B `qml/Main.qml` (single-page on-chain branch after `:1830`) |
+| On-chain links list < 10,240 bytes, content type `; version=1` | B `qml/Main.qml:1806-1810`; G `serve.mjs:1241`; G `publish.mjs:366` `buildNamesSetPageCommand`, `:544` |
+| Gateway hashes on-chain page for banner/blocklist | G `serve.mjs` `loadSiteRoot` (`sha256Hex(page.body)`) |
+| Page costs 5 KB 1.1M / 23 KB 4.2M / 46 KB 8.7M / 78 KB 14.5M, measured 2026-11-25; profile update ≈250k | M `lns-sites-design.md` |
+| "185 to 220 LEZ per byte" | derived: 14.5M/78,000 ≈ 186; 1.1M/5,000 = 220 |
+| Avatar `data:` URL ≤ 12 KiB, ≤ 256×256, no fetch | B `qml/logic.mjs:42`, `:617`; B `rs/cache.rs:33-34`, `:615`; S `SPEC.md:290` |
+| Icon rules in `lns publish` (PNG/JPEG/GIF/WebP, 12 KiB, 256×256, no `.ico`/`.svg`) | G `README.md` "Site icon" |
+| Avatar vs 512-byte text limit (open question) | S `seal/src/lib.rs:37`, `:134`; S `cli/src/main.rs:1902` (`validate_profile` before sealing), `:4323` (`--avatar` → `image_data_url`, no size cap) |
+| URL ≤ 2,048 bytes, BiDi/control refused | B `rs/links.rs:23`, `:252-262`; B `qml/logic.mjs:560` |
+| Shareable `name/path`, `lns:`, `@` | B `rs/links.rs:252` `parse_url`; M `lns-sites-design.md` |
+| `cid://` not rendered; not fetched as a subresource | B `qml/Main.qml:1763-1769`; B `rs/lib.rs:1282` `resolve_asset_target`; G `sanitize.mjs` `rewriteHref`/`rewriteLocalAssetUrl` (`resolveCidUrl`) |
+| SetRecord whole profile; confirm by reading back | S `SPEC.md` §8 (`:455`) |
+| Browser resolves on every load/click | R §4d X3 (`Main.qml:1489`) |
+| Gateway record cache 60 s; HTML `s-maxage=120` | G `gateway-config.mjs:220`; G `serve.mjs:73` `CACHE_CONTROL_SHORT` |
+| Transfer/release empty profile and page | S `SPEC.md` §8 rules |
+
+## format/ (§5)
+
+| Fact | Source |
+|---|---|
+| Header `# lns-links/1`, media type `text/vnd.logos.lns-links` | B `rs/links.rs:17-18`; B `qml/logic.mjs:14-15` |
+| ≤ 2 MiB, ≤ 10,000 entries, depth 32 | B `rs/links.rs:19-22`; B `qml/logic.mjs:16-19` |
+| Control chars other than TAB/CR/LF rejected | B `rs/links.rs:336` `parse_links_list`; B `qml/logic.mjs:1342` |
+| Lines split on LF, CR stripped, trimmed, blank ignored | same functions |
+| `# index` (default `index.html`, one only, valid name), `# title` (200 chars, cleaned), other `#` = comment | B `rs/links.rs` `parse_links_list` (index/title branch); B `rs/links.rs:134` `clean_display_text` |
+| Entry 2 or 3 fields; name rules; CID 8–128 alnum; SHA 64 hex lowered; duplicates reject | B `rs/links.rs:163` `is_valid_segment_name`, `:113` `is_valid_sha256`, `parse_links_list`; B `qml/logic.mjs:901` `isValidSegmentName` |
+| BiDi set (U+061C, 200B–200F, 2028, 2029, 202A–202E, 2066–2069, FEFF) | B `rs/links.rs:117` `is_bidi_or_control` |
+| Entries without hash not fetched | B `qml/Main.qml:2759`, `:2776`; G `serve.mjs:1787` (`requireSha256: true`); G `links.mjs` `resolveLinksTree` |
+| Publisher always writes hash | G `publish.mjs:453` `publishDir` |
+| Canonical form (title, index, sorted by UTF-8 bytes, LF) | B `qml/logic.mjs:1446` `formatLinksList`, `:1324` `cmpCodePoint`; B `rs/links.rs:445` `format_links_list`; G `publish.mjs` `publishDir` (title root only; index only if `index.html` exists) |
+| Parsers sort, don't require order | B `qml/logic.mjs` `parseLinksList` (`entries.sort`); B `rs/links.rs` (`BTreeMap`) |
+| Lists uploaded as `text/plain`, `lns-links.txt` | G `publish.mjs` `publishDir` (`client.upload(listBytes, { filename: "lns-links.txt", contentType: "text/plain" })`) |
+| Path normalisation | B `rs/links.rs:208` `normalize_links_path`; B `qml/logic.mjs:505` `normalizePath` |
+| Walk algorithm, `/docs` = `/docs/` | B `rs/links.rs:502` `resolve_links_tree`; B `qml/logic.mjs:1510` `stepLinksResolve` |
+| Gateway: canonical percent-encoding only | G `serve.mjs` `isCanonicalRequestPath` |
+| Pinning root: `cid`, `cid.sha256`, `cid.type=links` | G `publish.mjs:357` `buildNamesProfileCommand` |
+| On-chain root needs Basecamp Storage module | B `qml/Main.qml:1806-1830` |
+| Legacy single file (HTML/plain only at gateway) and JSON manifest fields | G `serve.mjs` `loadSiteRoot` (415 "Single-file CID root must be HTML or plain text"); B `DESIGN.md` §2 manifest schema; B `qml/logic.mjs:889` `tryParseManifestJson` |
+| Gateway ignores manifest `contentType` | G `serve.mjs` (Route 4 comment) |
+| Publisher defaults 2,000 files / 200 MiB / 100 MiB | G `single-publish.mjs:50-52`; G `README.md` `maxFiles` row |
+| Diff reads ≤ 50,000 files and folders | G `publish.mjs:339` |
+| Parsers "kept in step and tested" | W old `site/index.html` (round 4 summary: "made to agree byte for byte"); B `rs/links.rs:1-9` ("Mirrors logic.mjs verbatim") |
+
+## appendix/
+
+| Fact | Source |
+|---|---|
+| Grammar | B `rs/links.rs` `parse_links_list`, `is_valid_segment_name`, `is_bidi_or_control`; B `storage.rs:46`; B `qml/logic.mjs` `parseLinksList` |
+| B.1 limits | S `core/src/lib.rs:64`, `:72`, `:75`, `:126`; S `seal/src/lib.rs:35-40`; B `rs/links.rs:23` |
+| B.2 limits | B `rs/links.rs:17-24`, `:163`; B `rs/storage.rs:46` |
+| Browser cache 200 MiB, 16 MiB per file, oldest first | B `rs/cache.rs:1-13`, `:27-28` |
+| Folder-list cache 64 | B `rs/links.rs:24` `MAX_FOLDER_CACHE_ENTRIES` |
+| Last verified versions 256 | B `qml/logic.mjs:3111` |
+| Downloads per page 16 | B `rs/static_render.rs:47`, `rs/sanitize.rs:33`; B `qml/logic.mjs:35` |
+| Gateway 10 MiB inline / 25 MiB download; on-chain body 80 KiB; list 2 MiB | G `GATEWAY.md` §2; G `serve.mjs:64-65` |
+| Gateway folder cache bounded | W old page (round 2 "Caches capped by size"); G `serve.mjs:621` `folderCache = new ByteBoundedLruCache` |
+| B.4 rendering caps (512 KiB, 256 KiB, 6,000, 64, 4,096, 16, 16, 8, 200) | B `rs/static_render.rs:28-50`; B `STATIC-PROFILE.md` §1 |
+| SVG 64 KiB, 256 ops each, 1,024 per page | B `rs/sanitize.rs:26-31`; B `qml/logic.mjs:22`, `:29` |
+| Image 4 MiB, 4,096 px, 16 MP, 64 MP/page; font 4 MiB | B `rs/cache.rs:30-32`; B `rs/lib.rs:935`, `:1130`; B `STATIC-PROFILE.md` §1 |
+| Example files, lists, sizes, hashes | `examples/` (`gen.mjs`, `pub.mjs` output) |
+| This site's `lns.json` | W `lns.json` (title changed to "LNS web" in this commit) |
+| References | RFC numbers/titles/dates: standard citations; Logos Names spec version: S `SPEC.md:1-6`; source names/commit: R §2 |
+
+## LNS web: sources for §6 Verification and §7 Content profile
+
+Fact-check list for `site/verification/index.html` and `site/profile/index.html`. Read on 2026-11-27.
+Where sources disagreed, the code wins and the disagreement is listed under "Contradictions".
+
+Path keys (same as `SOURCES.md`):
+
+- **B** = `Names Browser source (commit 4a3c32a)` at `4a3c32a` (clean tree). `B/rs/` = `basecamp-module/rust-lib/src/`, `B/qml/` = `basecamp/qml/`.
+- **G** = `LNS gateway source (round 3, as deployed) ` (round-3 gateway).
+- **R** = `LNS web security report (2026-11-27)`.
+
+### verification/ (§6)
+
+| Fact | Source |
+|---|---|
+| Hash compared after fetch, Storage module path (QML) | B `qml/Main.qml:3071` `finishBasecampDownloadBytes`, compare at `:3091` |
+| Hash compared after fetch, HTTP path (Rust) | B `rs/storage.rs:242` `download`, compare `:281-289` |
+| Gateway hash check before any byte is sent | G `serve.mjs:865` `downloadVerified`, `:895-896`; G `storage.mjs:352-360`; G `serve.mjs:10` (header comment) |
+| CID form 8–128 ASCII alphanumerics | B `qml/logic.mjs:6` `CID_RE`; B `rs/storage.rs:46-48` `is_valid_cid` |
+| SHA-256 64 hex, compared lower case | B `qml/logic.mjs:7` `SHA256_RE`; B `rs/cache.rs:1157` |
+| CID multihash never checked against bytes | grep for `multihash`/`multibase` in B `rs/`, B `qml/` and G: no hits |
+| `cid=`/`cid:`/`cid://` prefix stripped; invalid CID = no site | B `qml/logic.mjs:627-631` `extractSiteInfo` |
+| Record bound to the typed name, not RPC `record.name` | B `qml/logic.mjs:642-648`; B `qml/Main.qml:1780-1782` |
+| `cid` without valid `cid.sha256` refused (browser) | B `qml/Main.qml:1786-1794` |
+| Same, gateway 502 "Unverified site root" | G `serve.mjs:1066-1072` `loadSiteRoot` |
+| Bare `cid://` address refused | B `qml/Main.qml:1762-1771` |
+| Folder list hashed before parse; unpinned entry refused | B `qml/logic.mjs:1596` `resolveLinksSync`, `:1638-1673`; B `rs/lib.rs:1286-1317`; B `qml/Main.qml:2759`, `:2776` |
+| Gateway `requireSha256: true` | G `serve.mjs:1787` |
+| Fetch caps, Storage module path: list 2 MiB, page 512 KiB, CSS 256 KiB, SVG 64 KiB, other 4 MiB | B `qml/Main.qml:2825-2835` |
+| SVG sniffed in first chunk, cap 64 KiB | B `qml/Main.qml:452-459` |
+| Fetch cap, HTTP path: 10 MiB | B `rs/storage.rs:21` `MAX_DOWNLOAD_BYTES` |
+| HTTP path: raster image over 4 MiB / SVG over 64 KiB not drawn | B `rs/lib.rs:1346-1347`, `:1397`, `:1503-1505` |
+| `cid://` subresource never fetched by browser; unpinned path skipped and counted | B `rs/lib.rs:1273` `resolve_asset_target`, `:1282-1285`, `:1318-1325`; `skipped_unverified` at `:1376`, `:1495-1499` |
+| Gateway resolves only listed `cid://` references | G `serve.mjs:1342` |
+| Image magic bytes PNG/JPEG/GIF/WebP checked after hash | B `rs/cache.rs:1166-1172` `put_verified`, `:471` `sniff_image_extension` |
+| Font magic bytes; private family name from hash | B `rs/cache.rs:340` `sanitize_and_isolate_font`, `:95` `private_font_family_for_sha` |
+| Disk cache `<sha256>.<ext>`, 200 MiB total, 16 MiB per file, oldest evicted | B `rs/cache.rs:1-13` (module doc), `:27-28`, `:1589` `enforce_size_cap` |
+| Every read re-hashes, delete on mismatch; symlinks refused | B `rs/cache.rs:1255` `get_verified`, `:1286-1291`, `:1361-1374` |
+| Memory caches: core 64 entries / 16 MiB; folder cache 64; QML caches 128 | B `rs/cache.rs:37-38`; B `rs/links.rs:24` `MAX_FOLDER_CACHE_ENTRIES`; B `qml/logic.mjs:41` |
+| Caches keyed by SHA-256, never by CID | B `qml/logic.mjs:998-1039`; B `rs/cache.rs:1141-1144` (doc), `:1253-1254` |
+| Gateway blob cache keyed by SHA-256 | G `serve.mjs:626`, `:897` `blobCache.set(expSha, blob)` |
+| Gateway blocklist checked before fetch, 451 | G `serve.mjs:908-914` |
+| Last verified site recorded per name, up to 256 names; not for on-chain pages | B `qml/Main.qml:1184-1197`; B `qml/logic.mjs:3108-3113` |
+| Stale shown when record pins a different root | B `qml/logic.mjs:3115-3120` `hasDifferentVerifiedRoot`; B `qml/Main.qml:1866-1931` |
+| Storage module path skips stale when new root already in disk cache | B `qml/Main.qml:1913-1925` |
+| Older version uses cached verified files only, no network | B `qml/Main.qml:2078-2080` (Round 3 Finding 2 comment) |
+| Badge "older version", `verified: false`; banner texts | B `qml/logic.mjs:3213-3218` `formatBadgeState`, `:3134-3148` `formatStaleVersionBanner`, `:3150` `staleVersionTabState` |
+| New version replaces stale under fresh navSeq; failure keeps stale | B `qml/Main.qml:1940-1945`, `:1986-1990`; B `qml/logic.mjs:3174-3209` |
+| Clear history drops stored versions | B `qml/logic.mjs:5350-5352` |
+| Claim 6 wording | R §9 row 6 |
+| Gateway: 24 h stale-if-error name cache; 60 s TTL; CDN `stale-if-error=86400` | G `serve.mjs:1053-1056`; G `gateway-config.mjs:218-226`; G `serve.mjs:73` |
+| Download extensions (lgx, zip, dmg, pdf, …) | B `rs/links.rs:651-676` `is_binary_download_path` |
+| Download confirmation with filename, CID, hash; unpinned refused | B `qml/logic.mjs:1274-1303` `prepareDownloadConfirmation`; B `qml/Main.qml:1011-1018`, `:1020` |
+| Filename rules (BiDi/control, leading dot, `/ \ : * ? " < > \|`) | B `qml/logic.mjs:911-930` `validateSaveFilename` |
+| Staged in cache, re-hashed, moved to Downloads only on match | B `rs/lib.rs:3436-3480` (direct path), `:3563-3600` `finalize_staged_download_in_dir`; B `qml/Main.qml:497-512` |
+| At most 16 download buttons | B `qml/logic.mjs:35`; B `rs/static_render.rs:47` |
+| On-chain page: HTML only at `/` or `/index.html`; "✓ ON CHAIN" | B `qml/Main.qml:1838-1855`; B `qml/logic.mjs:3230-3231` |
+| On-chain root list hashed locally (cache key only) | B `qml/Main.qml:1830` `sha256HexUtf8(pg.text)` |
+| On-chain list < 10,240 bytes | B `qml/Main.qml:1808`; B `qml/logic.mjs:16`; G `serve.mjs:1240` |
+| Gateway on-chain page ≤ 80 KiB | G `serve.mjs:64`, `:1213` |
+| Avatar: ≤ 12 KiB, png/jpeg/gif/webp, base64 checked, magic matches, ≤ 256×256; letter tile on failure | B `rs/cache.rs:33-34`, `:615-700`; B `qml/logic.mjs:617-623`; B `qml/Main.qml:1274-1293` |
+| Avatar hash computed from its own bytes | B `rs/cache.rs:1244-1247` |
+| RPC answer not verified; claim 4 wording | R §1, §7, §9 row 4 |
+| Storage and seed peer can withhold, not change | R §7 |
+
+### profile/ (§7)
+
+| Fact | Source |
+|---|---|
+| Profile name, Qt Quick, no web engine, ignored = never run or fetched | B `STATIC-PROFILE.md` intro; R §9 claim 1 |
+| Allowed elements (49 + `details`, `summary`, `svg`) | B `rs/static_render.rs:54-61` |
+| Removed with content (20 tags incl. `button`) | B `rs/static_render.rs:65-69`, `:1336` |
+| Unknown tags ignored, content kept | B `rs/static_render.rs:1461-1464` |
+| Attributes, `meta charset` only, `link rel=stylesheet` | B `STATIC-PROFILE.md` §2 |
+| Title 200 chars | B `rs/static_render.rs:50` |
+| Hidden content dropped; `position` etc. read only for this | B `rs/static_render.rs:4394-4433` `is_visually_hidden_or_offscreen`, `:3030-3100`; no positioning code in B `qml/StaticNode.qml` |
+| Links: `lns://`, `cid://`, relative, safe `https://`; other schemes and `#…` removed; 1,024-byte href | B `rs/sanitize.rs:25`, `:563-585` `resolve_safe_link`; B `rs/static_render.rs:4755`, `:4828` |
+| `cid://` link refused on open | B `qml/Main.qml:1762-1771` |
+| URL 2,048 bytes | B `rs/links.rs:23`, `:257` |
+| `data:` image ≤ 256 KiB in `img` | B `rs/static_render.rs:51`, `:4452-4460` |
+| Raster 4 MiB; 4,096 px; 16 MP; 64 MP per page | B `rs/lib.rs:1346`; B `rs/cache.rs:30-32` |
+| N1 page budget partly fixed (~2×) | R §5 |
+| SVG subset: `svg defs g path use rect circle polygon`, stroke attributes, translate | B `rs/sanitize.rs:1565-1800` (tag handling), `:38-56` (`SvgOp` fields) |
+| SVG rejection strings | B `rs/sanitize.rs:1104-1122`; xmlns allowance `:1042` |
+| SVG caps: 64 KiB, 256 ops, 64 `use`, 64 KiB path, 2,048 px canvas, 100:1 viewBox | B `rs/sanitize.rs:26-30`, `:35`, `:1541`, `:1669` |
+| Page SVG caps: 1,024 ops, 128 KiB path | B `rs/static_render.rs:48-49`, `:4506` |
+| Selectors, specificity, cascade, inheritance, `var()` depth 8 | B `STATIC-PROFILE.md` §3; B `rs/static_render.rs:9-12` (doc), `:39`, `:2748` |
+| Selector caps 64 per rule, 16 parts (over = never matches) | B `rs/static_render.rs:34-35`, `:1725`, `:2159-2163` |
+| `@media` features | B `rs/static_render.rs:1691`, `:2101-2107` |
+| `@font-face`; data font ≤ 512 KiB; 16 fonts; 4 MiB per font | B `rs/static_render.rs:38`, `:52`, `:1706-1707`, `:1915`; B `rs/lib.rs:1130-1131` |
+| `@import` and other statement at-rules ignored | B `rs/static_render.rs:1674` |
+| Declaration dropped if value has `expression(`, `javascript:`, `http://`, `https://`, `@import`, or `url(` outside `@font-face` | B `rs/static_render.rs:1826-1836` |
+| Property list | B `STATIC-PROFILE.md` §3 table; cross-checked with the `match` arms in B `rs/static_render.rs:2950-3640` |
+| `list-style`, `list-style-type` values | B `rs/static_render.rs:3012-3029` |
+| HTML 512 KiB, 6,000 nodes, depth 64, CSS 256 KiB, 4,096 rules, 16,384 decls, 16 sheets | B `rs/static_render.rs:28-37`, `:829-862`, `:849-851`, `:1258`, `:1382` |
+| Gateway CSP (meta and HTTP) | G `sanitize.mjs:7-35` |
+| Gateway drops (`script`, `iframe`, … `fencedframe`; `embed`, `base`, …) | G `sanitize.mjs:59-73` |
+| Gateway `meta` name allowlist, no `http-equiv` | G `sanitize.mjs:76-87` |
+| Gateway SVG allowlist and drop list | G `sanitize.mjs:876-918` |
+| Gateway `@import` kept only for local path | G `sanitize.mjs:611-632` |
+| Gateway CSS is a denylist, not the profile | G `sanitize.mjs:331-333`, `:603-609` |
+| Gateway external links get `noopener noreferrer` | G `sanitize.mjs:1199-1201` |
+| Gateway banner page cannot hide | R §7 ("A 'user site' banner the page cannot hide") |
+| This site's stylesheet: two declarations outside the profile | W `site/style.css:1-5` |
+
+### Contradictions (code wins)
+
+1. **`button`**: `STATIC-PROFILE.md` §2 says ignored safely; B `rs/static_render.rs:65-69` removes it with content.
+2. **SVG ops**: `STATIC-PROFILE.md` §1 says "max 512 draw ops"; B `rs/sanitize.rs:27` `MAX_SVG_OPS = 256`.
+3. **`cid://`**: `STATIC-PROFILE.md` §1 says `cid://` links navigate and `cid://` subresources load. B `qml/Main.qml:1762-1771` refuses `cid://` navigation; B `rs/lib.rs:1282-1285` never fetches a `cid://` subresource.
+4. **"verified by its CID"**: `STATIC-PROFILE.md` intro and §1.4. Only SHA-256 is checked; no multihash code exists.
+5. **CSS `url()`**: `STATIC-PROFILE.md` says site-local `url()` is allowed in general; B `rs/static_render.rs:1833` drops any declaration with `url(` outside `@font-face`.
+6. **`list-style`**: handled by code (B `rs/static_render.rs:3012`), not listed in `STATIC-PROFILE.md`.
+7. **`sanitize.rs` constants**: depth 32 and 128 KiB data images there belong to the RichText/Markdown path, not the static renderer (B `rs/sanitize.rs:1`, `:23`, `:36`); §7 uses `static_render.rs` values.
+8. **README.md / DESIGN.md**: describe the older loopback/iframe/manifest build (`<iframe sandbox>`, CSP in the browser, "≤ 78 KB" pages). Nothing normative is taken from them.
+9. **`site/style.css` header** says the Names Browser ignores `overflow-x`; the core does parse `overflow-x`, but only for the hidden-content test (B `rs/static_render.rs:3083`, `:4406`). The statement holds for layout.
+
+### Not confirmed
+
+- Gateway handling of an image with wrong magic bytes: stated only as "hash-checked; Content-Type from an extension allowlist" (R §7). Not traced in G.
+- "The text is kept, without a link" for a removed fragment-only link: inferred from B `rs/static_render.rs:4755` (link dropped when `resolve_safe_link` returns `None`); not run.
+- No Rust or QML was run for these pages.
+
+## Sources for §8 Gateways and §9 Publishing
+
+Checked 2026-11-27 against the round-3 gateway source in
+`LNS gateway round-3 fix notes `.
+Paths below are relative to that folder (`lns-gateway/…`, `lns-browser/…`). Line numbers are from `grep -n` on that copy.
+
+Other sources: `gateway deployment notes` (live Cloudflare setup), `LNS web security report (2026-11-27)` §4b (G7 shared domain, G35 no edge rate limit) and §7 (trust model), memory note `lns-sites-design.md` (≈250k LEZ profile update; on-chain page ≈185 LEZ/byte, which `names/` §4.5.1 states as "185 to 220").
+
+### §8 Gateways
+
+| Claim on the page | Source |
+|---|---|
+| MUST verify before sending: whole blob hashed, 502 on mismatch | `lns-gateway/serve.mjs:865` `downloadVerified`, `:896` ("Content SHA-256 did not match its pinned hash."); `lns-gateway/storage.mjs:360` (hash check after full read) |
+| MUST refuse entries with no SHA-256 | `serve.mjs:906` ("missing a valid pinned SHA-256"); `serve.mjs:1787` `requireSha256: true` |
+| MUST NOT run scripts | `lns-gateway/sanitize.mjs:59` `DROP_WITH_BODY` (script, iframe, object, …); `sanitize.mjs:21` `GATEWAY_HTTP_CSP` with `script-src 'none'` |
+| MUST show user site (banner) | `sanitize.mjs:1288` `buildHeaderBar`; `:1300` banner text "User site: lns://… · verified … · from …"; `:1306` "Open in LNS Browser" |
+| Domain setting `GATEWAY_DOMAIN`, default `nameswallet.app` | `lns-gateway/gateway-config.mjs:7` |
+| Host parsing: length > 260 refused | `lns-gateway/reserved.mjs:159` |
+| Host parsing: control chars, space, `/ \ ? # @ [ ]` refused | `reserved.mjs:162` |
+| Port 1–65535 allowed and dropped | `reserved.mjs:173` and following lines |
+| Apex refused | `reserved.mjs:189` |
+| Multi-level refused | `reserved.mjs:202` |
+| Punycode `xn--` refused | `reserved.mjs:139`, `:204` |
+| Label must be a valid LNS name, 1–32 chars `a-z0-9-`, no leading/trailing `-` | `reserved.mjs:208`; regex `lns-browser/basecamp/qml/logic.mjs:5` `NAME_RE` |
+| Reserved labels refused | `reserved.mjs:211` |
+| 101 reserved labels: 38 infra, 21 trust/auth/abuse, 41 phishing lures, 1 (`lez`) | `reserved.mjs:8`, `:49`, `:75`, `:122`, set at `:126`; size checked with `node -e 'import("./reserved.mjs").then(m=>console.log(m.RESERVED_LABELS.size))'` → 101 |
+| Main-site words (wallet, explorer…) not reserved because locked in LNS | comment at `reserved.mjs:119`–`121` |
+| Host refusal 404 "No LNS site is served at this host." | `serve.mjs:1591` |
+| GET/HEAD only, 405 with `Allow: GET, HEAD` | `serve.mjs:1578`, `:1581` |
+| `POST /_admin/invalidate` loopback + token only | `serve.mjs:1518`–`1521`; token compare via `tokensEqual` |
+| Canonical path only, else 404 "Invalid path" | `serve.mjs:159` `isCanonicalRequestPath`, `:1607` |
+| `/_imm/<64 lowercase hex>/<filename>` | `serve.mjs:80` `IMM_PATH_RE`; exact filename `:1678` |
+| Blocklist by name before record lookup → 451 | `serve.mjs:1618` |
+| Not-found 404 "LNS name … was not found." | `serve.mjs:1635` |
+| `gateway=off` → 404 | `serve.mjs:1644` |
+| `gateway.index=on` → no `X-Robots-Tag` | `serve.mjs:1656`; header set at `serve.mjs:479` |
+| `cid` without valid `cid.sha256` → 502 | `serve.mjs:1072` |
+| Root hash blocklisted → 451 | `serve.mjs:1076` |
+| Root list/manifest cap 2 MiB | `serve.mjs:65` `MAX_LINKS_OR_MANIFEST_BYTES` |
+| On-chain page cap 80 KiB | `serve.mjs:64`, check at `:1213` |
+| On-chain root list < 10,240 bytes | `serve.mjs:1240` (`MAX_ONCHAIN_LINKS_BYTES` from `links.mjs`) |
+| Single-file root must be HTML or plain text, else 415 | `serve.mjs:1151` |
+| Plain text wrapped in minimal HTML | `serve.mjs:529` `wrapPlainTextAsHtml` |
+| "does not have a published website yet" | `serve.mjs:1662` |
+| Storage timeout → 504 and 30 s cooldown | `serve.mjs:879`; default `gateway-config.mjs:323` |
+| Content-Type from extension allowlist only | `serve.mjs:89` `SERVED_TYPES`, `:141` `servedTypeForPath` |
+| `.js`/`.mjs` as `text/plain`, attachment | `serve.mjs:105`; download flag `:153`; `Content-Disposition` `:1459` |
+| Binary download extensions (lgx, wasm, zip, tar, gz, tgz, xz, bz2, bin, dmg, deb, rpm, appimage, exe, msi, apk, pdf) | `lns-browser/basecamp/qml/logic.mjs:1687`–`1689` `isBinaryDownloadPath` |
+| Refused 415: .xhtml .xht .xml .xsl .xslt .shtml .svgz .mhtml .mht | `sanitize.mjs:37` `REFUSED_ACTIVE_EXTENSIONS`; `serve.mjs:516` |
+| `lns://bob/x` → `https://bob.<domain>/x`; same name stays local | `sanitize.mjs:185` `rewriteHref`; subdomain rewrite at `sanitize.mjs:208` |
+| Gateway writes the page frame; banner first child of `<body>` | `sanitize.mjs:1737` `sanitizeHtml`, comment `:1767` |
+| Protecting stylesheet | `sanitize.mjs:1266` `buildProtectStyle` |
+| Short hash = first 12 hex digits | `sanitize.mjs:1221`–`1223` `shortHash` |
+| Page z-index clamped below banner (2147483000 vs 2147483647) | `sanitize.mjs:328`, `:329` |
+| Top-layer attributes removed | `sanitize.mjs:88` |
+| No `<meta http-equiv>` | `sanitize.mjs:76` |
+| HTML CSP value incl. `sandbox allow-downloads` | `sanitize.mjs:21`–`34` |
+| SVG CSP | `serve.mjs:69` |
+| Other files CSP | `serve.mjs:68` |
+| nosniff, no-referrer, X-Frame-Options DENY, COOP, Permissions-Policy | `serve.mjs:471` `applySecurityHeaders`; policy `serve.mjs:66` |
+| ACAO `*` on CSS, images, fonts, media only | `serve.mjs:119` `CORS_ASSET_EXTENSIONS`, `:482` |
+| Never `Set-Cookie` | `serve.mjs:471` (no cookie header anywhere); test `lns-gateway/test/subdomains.test.mjs:251` |
+| Cache-Control values (short, immutable, 404, 451, no-store) | `serve.mjs:72`–`76` |
+| `/_imm/` 404 is `no-store` | `serve.mjs:1678` block |
+| ETag from SHA-256; HTML ETag from root + page; `-s3` suffix | `serve.mjs:1846`–`1849` (route 3); `:1397`; revision `sanitize.mjs:323` |
+| `If-None-Match` → 304 | `serve.mjs:1403` |
+| Record cached 60 s | `gateway-config.mjs:220` |
+| Stale record on RPC failure up to 24 h | `gateway-config.mjs:226`; used at `serve.mjs:1054` |
+| Old `/_imm/` files kept 10 min after a new root | `gateway-config.mjs:286`; `serve.mjs:1000` |
+| CDN HTML 120 s (`s-maxage=120`) | `serve.mjs:73` |
+| Publish purge: origin invalidate first, then CDN; no-op without settings | `lns-gateway/purge.mjs:4`, `:56`; `GATEWAY.md` §6 |
+| Abuse URL default `https://<domain>/abuse`, override `GATEWAY_ABUSE_URL` | `gateway-config.mjs:131` |
+| Abuse link carries name (and short root on pages) | `serve.mjs:446` `appendNameToAbuseUrl`; `sanitize.mjs:1226` `appendAbuseParams` |
+| Blocklist parts `names`, `roots`, `blobs` | `lns-gateway/blocklist.mjs:9`; `:271` `isNameBlocked`, `:277` `isHashBlocked` |
+| Blocked folder hash removes files below it | `serve.mjs:1689` (`immFolderBlocked`) and route-3 folder check |
+| Reload within ~1 s, or on SIGHUP | `serve.mjs:578` (`blocklistRecheckMs = 1000`), `:2059` |
+| On new block entry: drop caches, purge CDN if token set | `serve.mjs:683` `handleBlocklistChange`, `:740` |
+| Argon2id 64 MiB | `lns-gateway/derive.mjs:19`–`21` (`m: 65536` KiB) |
+| Known-names index on disk | `lns-gateway/flood.mjs:354` `FloodGuard`, `:362` `knownNamesPath` |
+| 2 derivations at once, 16 waiting → 503 "Gateway busy" | `gateway-config.mjs:184`, `:190`; `serve.mjs:1978` |
+| Unknown-name RPC 20/s | `gateway-config.mjs:196` |
+| Negative cache 5 min, 50,000 | `gateway-config.mjs:214`, `:208` |
+| Storage 8 at once, 2 per site, queues 256/16, round robin | `serve.mjs:189`–`190`; `gateway-config.mjs:293`, `:299`, `:305`, `:311` |
+| 10 MiB inline, 25 MiB download | `gateway-config.mjs:8`, `:9` |
+| 413 "Open it in LNS Browser instead." | `serve.mjs:819` |
+| Shared downloads | `serve.mjs:801` `inflightBlobs` |
+| Storage timeout 10 s | `gateway-config.mjs:280` |
+| Whole request 30 s | `gateway-config.mjs:317`; `serve.mjs:2038` |
+| CDN ignores query string; WAF drops non-GET/HEAD, xn--, nested hosts, scanner paths; no edge rate limit on site hosts | `DEPLOYMENT.md` lines 6–8; security report §4b G35 |
+| Shared domain, no PSL entry: accepted limit (G7); no edge rate limit (G35) | security report §4b G7, G35; `GATEWAY.md` §7 step 8 |
+| Single-file root accepted as HTML/plain text by sniffing or on-chain type | `serve.mjs:1147` (`sniffContentType`); on-chain branch `serve.mjs:1240`–`1265` |
+| Status pages carry no ETag; `GatewayError` default `no-store` | `serve.mjs:486` `sendStatusPage`; `serve.mjs:307` |
+| Known-names index only when `GATEWAY_KNOWN_NAMES_FILE` is set; deployment sets it | `GATEWAY.md:33`; `DEPLOYMENT.md` lines 3–4 |
+| RPC trust pointers | `site/verification/` §4.11, `site/security/` §8.3.2, §8.4, §8.5.3 |
+| RPC trust; operator and Cloudflare trust | security report §7 "Gateway visitor" |
+
+### §9 Publishing
+
+| Claim on the page | Source |
+|---|---|
+| Command and flags | `lns-gateway/README.md:106`, flags `:143`–`150` |
+| Node 24+, no npm deps | `README.md:9`–`10` |
+| Never reads/prints/passes keys | `README.md:126` |
+| Hashes computed locally (files, lists) | `lns-gateway/publish.mjs:156`, `:539` |
+| One `names profile` call with `--cid`, `cid.sha256`, `cid.type=links`, `--avatar` | `lns-gateway/single-publish.mjs:84` `buildNamesProfileArgs` |
+| Upload (step 2) before sign (step 5) | `single-publish.mjs:1239`, `:1580` |
+| `lns.json` fields | `single-publish.mjs` config loader (`name` :137–141, `folder` :143, `exclude` :149, `storage`/`rpc`/`registry`/`names`/`https`/`title`/`icon` following lines, `lns` :193–254, limits :272–274); `README.md:115`–`130` |
+| `https.url`/`https.command` required unless `--lns-only` | `single-publish.mjs:1087`, `:1090` |
+| Defaults `rpc` and `registry` | `lns-gateway/derive.mjs:43`, `:44` |
+| Default `names` = `names` | `single-publish.mjs:170` (`parsed.names ?? "names"`) |
+| `/api/storage/v1` appended | `README.md:123` (`normalizeStorageApiUrl`) |
+| Exclude: globs `* ** ?`, trailing `/` = folders only | `publish.mjs:38` `globToRegExp`, `:72` `compileExcludeMatcher` |
+| `.well-known/` and dotfiles never in LNS tree | `publish.mjs:89`; `single-publish.mjs:475` |
+| Empty folders skipped | `publish.mjs:110` (comment on the scanner) |
+| Symlinks refused | `single-publish.mjs:490` |
+| Limits 2,000 files, 200 MiB, 100 MiB per file | `single-publish.mjs:50`–`52`; `storage.mjs:12` |
+| Six steps | `single-publish.mjs:1107`, `:1239`, `:1435`, `:1487`, `:1580`, `:1758` |
+| "shows without its scripts on LNS" warning | `single-publish.mjs:559` |
+| `--strict` stops at step 1 | `single-publish.mjs:1178` |
+| Proof file path and fields | `single-publish.mjs:48`; `README.md:136` |
+| https skipped when unchanged and remote proof matches | `single-publish.mjs:1496` |
+| `https.command` env `LNS_ROOT_CID`, `LNS_ROOT_SHA256` | `single-publish.mjs:1521` |
+| Fee estimate "~250,000 LEZ" | `single-publish.mjs:49` |
+| Sign skipped if root, type and avatar match | `single-publish.mjs:1594` |
+| Refuses to sign non-interactively without `--yes` | `single-publish.mjs:816` |
+| Purge after successful sign | `single-publish.mjs:1734` |
+| Stops before signing if `https.command` fails | `README.md:255` |
+| Failure table | `README.md:247`–`260` |
+| Previous tree read up to 50,000 files and folders | `publish.mjs:339`–`340` |
+| Icon: PNG/JPEG/GIF/WebP; .svg and .ico refused | `lns-gateway/icon.mjs:187`, `:194` |
+| Icon ≤ 12 KiB, ≤ 256×256 | `icon.mjs:10`, `:11` |
+| Fallback: root `index.html` icon link, then `favicon.png` | `icon.mjs:501` (doc comment), `:668` |
+| Example error text "…is 31 KB; the avatar limit is 12 KB: use a 64x64 PNG" | `README.md:172` |
+| `lns.replace` runs with `LNS_NAME`, `LNS_RPC` | `single-publish.mjs:1289`–`1293` |
+| `lns.replace` and `https.command` both through a shell | `single-publish.mjs:1260`, `:1530` (`defaultExecShellCommand`), `:737` (`shell: true`) |
+| `names` CLI started without a shell | `single-publish.mjs:784` (`shell: false`) |
+| On-chain page cost 185–220 LEZ/byte | `site/names/index.html` §4.5.1; memory `lns-sites-design.md` |
+| Worked example (alice) | `site/appendix/index.html` Appendix C |
+| nameswallet example `lns.json` | `README.md:205`–`228` |
+| Strict dry-run of this site: no warnings | run 2026-11-27: `node …/lns.mjs publish --lns-only --dry-run --strict` → 11 files, 10 folders, no warnings |
+
+## Sources for sections 2, 10 and 11
+
+Written 2026-11-27. Short names used below:
+
+- **REPORT** = `LNS web security report (2026-11-27)` (2026-11-27), read in full.
+- **BR** = `Names Browser source (commit 4a3c32a) ` at commit `4a3c32a` (checked with `git log -1`).
+- **GW** = `LNS gateway source (round 3, as deployed) ` (round-3 gateway source; temp folder, no repo).
+- **OLD** = the old "Reviews, newest first" text. The old `site/index.html` had already been replaced when I started; the only copy found is `the previous edition of this spec` (line 80 onward).
+- **GRC** = `gateway re-check (2026-11-27)`.
+- **LIVE** = public GET requests I made on 2026-11-27.
+
+### §10 Security considerations (`site/security/index.html`)
+
+| Claim | Source |
+|---|---|
+| Threat list (hostile site, RPC, Storage peer, gateway/CDN, phishing) | REPORT §7; SR1 header "Threat model: hostile site content, hostile Logos Storage node/peers, and hostile LEZ RPC" (`browser security review, round 1`) |
+| Cloudflare ends TLS for the gateway | REPORT §7; LIVE: `curl -sI https://web.nameswallet.app/` shows `server: cloudflare`, `cf-ray` |
+| 8.2.1 SHA-256 check, `finalize_staged_download`, `requireSha256: true` | REPORT B6, §7; BR `basecamp-module/rust-lib/src/lib.rs:162` (`finalize_staged_download` doc comment); format page §3.5.1 (`serve.mjs` `requireSha256: true`) |
+| Browser caches keyed by SHA-256 (scoped to the browser), `put_verified`, `<sha256>.<ext>` | REPORT B10; BR `basecamp-module/rust-lib/src/cache.rs:6-10` |
+| Gateway `/_imm/<sha256>/<name>` lowercase, exact basename | REPORT G5 |
+| On-chain pages and icons come with the record via RPC, not hash-pinned | REPORT §9 claim 4 true wording |
+| 8.2.2 no page code; plain-text page text; unpinned subresources refused | REPORT B1, B11, claims table §9 |
+| Gateway CSP values (`script-src 'none'`, `connect-src 'none'`, `form-action 'none'`, `sandbox`) | GW `sanitize.mjs:21` `GATEWAY_HTTP_CSP`; GW `serve.mjs:471-483` `applySecurityHeaders`; LIVE header on web.nameswallet.app |
+| `.js` as plain-text attachment | REPORT G16 |
+| 8.2.3 caps (4096 px, 16 MP, 64 MP, 2048-byte URL, depth 32, linear CSS/SVG, 1 MiB bodies) | REPORT B3–B5, B9, B16, G1, G4, G10, G18; format page §3.7.2 (depth 32) |
+| Gateway byte caps: RPC 1 MiB, list 2 MiB, on-chain page 80 KiB, Storage file 100 MiB | GW `derive.mjs:545` `MAX_RPC_RESPONSE_BYTES`; `serve.mjs:64-65`; `storage.mjs:12` `MAX_FETCH_BYTES` |
+| Download limiter 8 global / 2 per site | GW `serve.mjs:181-190` `DownloadLimiter` defaults `maxGlobal = 8, maxPerSite = 2` |
+| 8.2.4 BiDi stripping, `clean_display_text`, `sanitizeDisplayText`, bio | REPORT B19, B29 |
+| Badge reset; older version only under own name (`extractSiteInfo`) | REPORT B7, B20 |
+| Download confirmation, HTTPS-only outside links, fonts | REPORT B6, B8, B12, B13 |
+| Banner first, gateway writes the frame | REPORT G19–G21 |
+| 8.2.5 one RPC, `validateSequencerUrl`, `redirect: "error"`, caps | REPORT G4; GW `gateway-config.mjs:68-71` comment; GRC #5 |
+| 8.3 trust lists (browser user, gateway visitor, publisher) | REPORT §7 |
+| Browser still has operator + Cloudflare in the record path with the default RPC | REPORT §7 (default RPC `lez.nameswallet.app` behind Cloudflare, run by the gateway operator) |
+| `lns publish` never reads keys | OLD ("lns publish never reads your keys"); REPORT §7 "Your wallet and names CLI sign the record update" |
+| `https.command` through a shell | REPORT §7; GW `single-publish.mjs:733-737` `spawn(command, { shell: true })` |
+| Default RPC `lez.nameswallet.app` behind Cloudflare | REPORT §7; `lns.json in this repository` `rpc` |
+| 8.4 RPC forgery; key from public name; no state proof or signature; remembered as older version | REPORT X1, §1, §8 item 1; GRC #3; GW `derive.mjs:15-31` (fixed salt and domains) |
+| X1 is an "accepted limit" (not among the 6 open) | REPORT §4d, §4e |
+| Fix = state proofs (light client) or owner-signed records | REPORT §1, §8 item 1 |
+| Sealed record opens and belongs to the name | Overview `site/index.html` §1.3 step 3 |
+| 8.5.1 CID format only (`is_valid_cid`) | REPORT X2; BR `basecamp-module/rust-lib/src/storage.rs:46-48` |
+| 8.5.2 G35 no rate limit; origin limits; B27 ~2× image budget, 16 MP / 2048 px; full fix = shared budget | REPORT G35, B27, §5 |
+| 8.5.3 shared domain, no PSL, no Set-Cookie, null origin | REPORT G7; LIVE: CSP `sandbox allow-downloads`, no `Set-Cookie` on web.nameswallet.app |
+| 8.5.4 reserved labels: 41 lure labels incl. update/docs/beta; `xn--` refused; trust words | GW `reserved.mjs` (`PHISHING_LURE_LABELS` has 41 entries; `support`, `login`, `verify`, `official` in the trust list; `isReservedLabel` refuses `xn--`); LIVE: `update`, `docs`, `beta`, `airdrop` give "No LNS site is served at this host", an unknown name gives "LNS name … was not found" |
+| LNS names `a-z 0-9 -` | Overview `site/index.html` glossary (section 2.1) |
+| Abuse reporting, gateway blocklist | footer; REPORT G11; TOC §8.8 |
+| 8.5.5 P6 | REPORT P6 |
+| 8.5.6 X4 WebKit on GitHub; core tied by one string; B31 | REPORT X4, §2, §10, B31 |
+| 8.6 claims wording | REPORT §9 table (true wording for 0.4.6), "zero external network leaks" from §9 contradictions |
+| 8.7 next steps | REPORT §8 |
+
+### §2 Privacy considerations (`site/privacy/index.html`)
+
+| Claim | Source |
+|---|---|
+| Chain never sees the name; Argon2id derivation | Overview §1.3 step 2; GW `derive.mjs:15-31` |
+| One fixed salt (`DERIVE_SALT = "logos-names/v5"`) | GW `derive.mjs:18` |
+| RPC lookup live on every page load and link click | REPORT X3; BR `basecamp/qml/Main.qml:1489` `callNamesWithRetry("resolve", …)` |
+| X3 open; fix = light client or private lookups | REPORT X3 (open, architectural). The "private lookups" option is my wording of the general fix, not from the report |
+| Default RPC same operator, behind Cloudflare | REPORT §7 |
+| Private, non-advertising Storage downloads | BR `Main.qml:2931` `storage_download_chunks` args `[cid, "false", "65536", "true", "false"]` matching `lib.rs:151-157` (`local`, `chunk_size`, `is_private`, `advertise`); REPORT B11 |
+| Seed peer: used only when no own peers and toggle on; same node as gateway; sees IP and files | BR `lib.rs:619-640` (`DEFAULT_STORAGE_SEED_PEER`, `effective_storage_peers`, `DEFAULT_SEED_PEER_PRIVACY_NOTE`); REPORT B23, §7 |
+| Off until settings load; stays off if unreadable | BR `Main.qml:86` (`useDefaultSeedPeer: false`), `:1544`, `:1550`; REPORT B28, §5 N2 |
+| 5-minute refresh | REPORT B23 (`logic.mjs:66`) |
+| Second seed operator as fix | REPORT §8 item 5 |
+| Gateway: no per-request log in code | grep of all gateway server modules 2026-11-27: `console.*` only in `serve.mjs` (purge errors, one startup line `:2073`), `flood.mjs` and `blocklist.mjs` (error loggers) |
+| RPC and Storage see the gateway, not the visitor | GW architecture: lookups made by `serve.mjs`/`derive.mjs` from the gateway host |
+| `KnownNamesIndex` on disk | GW `flood.mjs:5`, `:210` |
+| No cookies, `Referrer-Policy: no-referrer`, `Permissions-Policy`, CSP `'self'` + `data:` | GW `serve.mjs:66-67` (`PERMISSIONS_POLICY`), `:471-483`; GW `sanitize.mjs:21-24`; LIVE headers |
+| Private state files 0600/0700, atomic | REPORT B22; BR `lib.rs:644` `write_private_file_atomic` |
+| Clear history scope and leftovers (Back/Forward, Recent downloads, Storage node data); Favorites' cached files (B30) | REPORT B22, B30; BR `lib.rs:1089`, `:3174` |
+| Publisher: hashes on your machine | REPORT §7 (`publish.mjs:156`, `:539`) |
+| Published tree is public; old files stay while held | Follows from the format (every list names every entry, `site/format/index.html` §5.1) and from content addressing; not a code claim |
+| CSS can pick which own files load | Follows from content profile media queries (TOC §7.6) plus "unpinned subresources refused" (REPORT B11); my inference, stated as a small channel |
+| Outside links need confirmation | REPORT §7, B8 |
+
+### §11 Reviews (`site/reviews/index.html`)
+
+| Claim | Source |
+|---|---|
+| AI reviewers (Gemini or Claude), separate fix sessions, tests and later review, not a paid audit | OLD intro paragraph; REPORT header "This is not a professional audit. All earlier reviews were done by AI models." |
+| Totals 85 / 71 / 4 / 6 / 3 / 1; 57 verified + 14 fixer-tests only (all gateway) | REPORT §1, §4e |
+| Lists of partly / open / accepted items | REPORT §4a–4d status columns |
+| Ten labels free at the check, now reserved and live (all ten curled: update, updates, release, releases, storage, docs, files, staging, blog, beta) | REPORT §3 item 5 and G8 (the ten); GW `reserved.mjs` (now includes them); LIVE checks above. **The report's counts were not changed**: G8 is still counted as "partly" in the 85 |
+| Tests 55/55 and 87/87 | REPORT §6; re-run by me 2026-11-27: `node --test lns-browser/basecamp/logic.test.mjs` (BR repo root) → 55 pass; `node --test test/*.test.mjs` (GW) → 87 pass |
+| Rust tests not re-run; 68 last reported | REPORT §6 |
+| Entry: Consolidated check | OLD; REPORT §1, §2 (hash and string evidence), §6 (replays), §9, X4 |
+| Entry: Gateway round 3 (banner, SVG/CSS, comments and character references, 2 of 8, cooldown, entry limits) | OLD; REPORT G18–G28 |
+| "31 labels in round 3, 10 more after, 41 in all" | REPORT §2 row "31 look-alike labels reserved today", §3 item 5; GW `reserved.mjs` count. **OLD said "41 more" for round 3; I corrected it** |
+| Entry: Independent re-check (17 findings: 12 / 3 / 2; 11 new; round 3 closed all) | OLD; GRC table rows 1–17 (FIXED 1,2,4,5,6,10,11,12,13,14,16,17; PARTLY 7,9,15; NOT FIXED deliberately 3,8) and "New Problems" section; REPORT G18–G28 |
+| Entry: Gateway round 2 | OLD; REPORT G10, G11, G13, G16 |
+| Entry: Gateway first review and round 1 | OLD; REPORT G1–G6, G9 |
+| Entry: Names Browser round 3 | OLD; REPORT B19–B29 |
+| Entry: Browser re-check and round 2 | OLD; REPORT B6, B12, B17, B18 |
+| Entry: Browser first review | OLD; REPORT B1–B16 |
+| Entry: Round 4 review (18 of 19) | OLD; REPORT B32–B39, G29–G34, P1–P5 (B39 superseded) |
+| Dates | OLD, kept as written |
+
+### Checks run
+
+- Every `href` in the three pages points to `../`, `../style.css` or one of the allowed section folders.
+- `node …/lns-gateway/lns.mjs publish --lns-only --dry-run --strict` in `this repository`: no warnings (9 files, 8 folders).
+- Scan for private details (seed peer IP and peer ID, machine names, scratchpad paths): none in the pages.
+
+- Finding IDs in the pages are row labels of REPORT, which is not public; the status lines say so.
+
+## Review pass (2026-11-27)
+
+### New claims and corrections
+
+| Page & section | Claim or fix | Source |
+|---|---|---|
+| Overview (`site/index.html`) Status, §1.4, §1.5, §1.6 | How to view a site: Names Browser 0.4.6 / core 0.3.6 from `nameswallet.app/browser`, Basecamp app, `lns://alice` / `alice/docs/intro.html`, or ordinary browsers via `https://alice.nameswallet.app/` (§8.12). | `src/notes/LNS-WEB-SECURITY-REPORT.md` §1–§2; `src/names-browser/basecamp-module/rust-lib/src/links.rs:264`; `src/names-browser/basecamp/qml/logic.mjs:570`; `src/gateway/GATEWAY.md` |
+| Overview Status, §1.6 | LEZ 0.4.0 is released; registry moves to it in a new deployment with 5-minute public wait (`CommitPublic`). Earlier WebKit line 0.3.0 / core 0.2.0 is superseded and not covered. | `src/notes/lns-next-registry-model.md`; `src/registry/core-lib.rs:58-63`; `src/notes/LNS-WEB-SECURITY-REPORT.md` X4 |
+| §4.1 (`site/names/index.html`) | Normalisation removes `lns://` as well as `lns:`. | `src/names-browser/basecamp/qml/logic.mjs:476` `normalizeName`; `src/names-browser/basecamp-module/rust-lib/src/links.rs:283` `parse_url` |
+| §4.1, §8.2 | Subnames (`blog.alice`) not supported (no dots in registry). Non-normative paths forward: folders (`alice/blog`), parent record entries, registry subnames (needs registry change + proof for private holders), and gateway single-label dash form (`blog--alice`) because two-level wildcard TLS (`*.*.nameswallet.app`) is a paid Cloudflare feature (Advanced Certificate Manager) while Universal SSL covers one level (`*.nameswallet.app`). | `src/registry/SPEC.md` §2; `src/gateway/serve.mjs` `extractNameFromHost`; `src/notes/PLAN-SUBDOMAINS.md`; `src/notes/lns-gateway-subdomains.md`; `JOB.md` item 3 (non-normative options) |
+| §4.3, §4.8, §4.9, B.1 | Deposit mode (`MODE_DEPOSIT = 1`, `expires = u64::MAX`, refundable via `Release`, transferable via `Transfer`, never expires) vs fee mode (`MODE_FEE = 0`, 30-day grace `GRACE_MS`). | `src/registry/core-lib.rs:73-77, 170-185, 898-950`; `src/registry/SPEC.md` §6, §8; `src/notes/lns-next-registry-model.md` |
+| §4.4 | LNS web reads only 8 text keys (`cid`, `cid.sha256`, `cid.type`, `avatar`, `display`, `bio`, `gateway`, `gateway.index`); neither browser nor gateway follows `forward` for websites. Missing `cid.type=links` caps Basecamp Storage root fetch at 512 KiB instead of 2 MiB. | `src/registry/SPEC.md` §7; `src/names-browser/basecamp/qml/logic.mjs` `extractSiteInfo`; `src/names-browser/basecamp/qml/Main.qml:1903`; `src/gateway/serve.mjs` `loadSiteRoot` |
+| §4.5, §4.5.1 | On-chain page: LEZ caps actor data at 100 KiB, 96 KiB fails default wallet gas, so registry caps sealed page at 80 KiB (`MAX_SEALED_PAGE_LEN = 81_920`, ~78 KB HTML); ~185 LEZ/byte/write (185–220 measured across 5–78 KB); fetched straight from RPC (`getAccountView`); gateway accepts only HTML/plain text (else 415) and caps at 80 KiB. | `src/registry/core-lib.rs:116`; `src/registry/SPEC.md` §5; `src/notes/lns-sites-design.md`; `src/gateway/serve.mjs:65, 1118-1155` |
+| §4.6, §9.5, B.3 | Avatar size limits reconciled from code: chain checks only whole sealed record (12,288 B `MAX_SEALED_RECORD_LEN`); Names Browser caps `avatar` `data:` URL string at 12,288 B (~9 KiB raw after base64); `lns publish` (`icon.mjs:289`) checks raw file bytes ≤ 12,288 B (so 9–12 KiB raw passes `lns publish` but fails browser/record). Contradiction with `seal` `validate_profile` 512 B preserved as `.gap`. | `src/registry/core-lib.rs:115`; `src/registry/SPEC.md` §5, §7; `src/names-browser/basecamp/qml/logic.mjs:620`; `src/names-browser/basecamp-module/rust-lib/src/cache.rs:622`; `src/gateway/icon.mjs:289` |
+| §4.7, §6.2.2, §7.3 | `cid://` addresses: `parse_url` (`links.rs:264`) and `parseUrl` (`logic.mjs:570`) parse `cid://<cid>[/path]`, and `resolve_safe_link` (`sanitize.rs:572`) keeps `cid://` links, but Names Browser 0.4.6 refuses to open bare `cid://` URLs at navigation (`Main.qml:1762-1772`, `lib.rs:1810, 2199`) because nothing pins SHA-256 and CID multihash is never checked (`storage.rs:46`). Subresources with `cid://` are refused by Names Browser (`lib.rs:1283`) and resolved by gateway (`serve.mjs:1342`) only if CID appears with pinned SHA-256 in root list, current folder list, or manifest. | `src/names-browser/basecamp-module/rust-lib/src/links.rs:264`; `src/names-browser/basecamp/qml/logic.mjs:570`; `src/names-browser/basecamp-module/rust-lib/src/sanitize.rs:572`; `src/names-browser/basecamp/qml/Main.qml:1762-1772`; `src/names-browser/basecamp-module/rust-lib/src/lib.rs:1283, 1810, 2199`; `src/names-browser/basecamp-module/rust-lib/src/storage.rs:46`; `src/gateway/serve.mjs:1342` |
+| §4.9, B.1 | Commit-reveal front-running protection (`MAX_COMMIT_AGE_MS = 24 h`), waits (`Commit`: `TIME_WINDOW_MS = 10 min`, `MIN_COMMIT_AGE_MS = 15 min`; `CommitPublic`: `PUBLIC_TIME_WINDOW_MS = 1 min`, `PUBLIC_MIN_COMMIT_AGE_MS = 5 min`; rc3 uses 15 min for all, next LEZ 0.4.0 deployment uses 5 min for public / 15 min for private), locked 1–4 char (1,823,508) + 21,718 reserved = 1,845,226 names in `SHORTLIST_ROOT` (admin registers no-deposit and transfers; 61 MB `shortlist.bin`), private vs public holders (private updates take minutes for local proof; 45-min Names module timeout; not yet run on LEZ 0.4). | `src/registry/core-lib.rs:55-68, 697-730`; `src/registry/SPEC.md` §8, §10; `src/notes/lns-next-registry-model.md`; `src/notes/lns-v5-decisions.md` |
+| §5.11 | Logos Storage: v0.5.3 `logos.test`, `/api/storage/v1` endpoints, Basecamp `storage_module`, never port 8080; `/debug/info` check refusing `STANDIN_SEED_PEER_ID`, bare MIME + 422/415 `octet-stream` fallback, 30-day default TTL, never `--block-ttl=0`; no storage rent/marketplace yet (reachable only while a node holds it; our node with long TTL and 40 GiB quota); built-in seed peer; browser 6 retries (2 s–30 s backoff; 60 s/30 s/25 s timeouts) and gateway 504 (30 s cooldown) / 502; upstream `#1556` discovery workarounds (patched `storage_module`, custom/seed peers, gateway `localFirst` 2 s/10 s). | `src/notes/logos-storage-node-m2.md`; `src/notes/lns-sites-design.md`; `src/gateway/storage.mjs`; `src/names-browser/basecamp-module/rust-lib/src/storage.rs`; `src/names-browser/basecamp/qml/logic.mjs:100-140`; `src/gateway/serve.mjs` |
+| §6.4, §7.7, §7.9, §7.10.2, B.4 | **Font bug fixed:** Names Browser CSS parser accepts `data:font/ttf`, `otf`, `woff`, `woff2`, `application/x-font-ttf`, `application/font-woff`, but `sanitize_and_isolate_font` (`cache.rs`) rejects WOFF/WOFF2 and only loads raw TTF/OTF SFNT files (also rejecting reserved system/chrome family names and rewriting `name` table to `lns-<sha12>`). Gateway serves `.ttf`, `.otf`, `.woff`, `.woff2`. | `src/names-browser/basecamp-module/rust-lib/src/static_render.rs:1928-1935`; `src/names-browser/basecamp-module/rust-lib/src/cache.rs:59, 178-187, 340-349, 1178-1183`; `src/gateway/serve.mjs:107-110` |
+| §7.8.2, §7.9, B.4 | SVG rejection also drops `url(http`, `url(data`, and `on*=` handlers; allows `xmlns:xlink`; caps `defs` at 128 and polygon tokens at 4,096. CSS value nesting (`calc`/`repeat`/`color-mix`) capped at 8 (`MAX_CSS_VALUE_DEPTH`). | `src/names-browser/basecamp-module/rust-lib/src/sanitize.rs:1047, 1104-1128, 1634`; `src/names-browser/basecamp/qml/logic.mjs:27-28`; `src/names-browser/basecamp-module/rust-lib/src/static_render.rs:36` |
+| §8.5.2 | **Gateway sanitizer contradiction fixed:** replaced "same static profile as the Names Browser (section 7)" with enforcing §7.1.1 script-free/self-contained rules while letting ordinary browsers render standard HTML/CSS outside the browser's rendering subset (§7.10.1). | `src/gateway/sanitize.mjs`; `spec/site/profile/index.html` §7.10.1 |
+| §8.7, §8.8 | Owner removal (`gateway=off` or clearing record, ~3 min cache propagation or abuse contact for urgent purge), static `/abuse` page with no backend form, blocklist JSON/line-text format and 10-second grace window on transient missing/invalid file (`blocklist.mjs`), local Storage deletion note. | `src/gateway/blocklist.mjs`; `src/gateway/GATEWAY.md`; `src/notes/PLAN-SUBDOMAINS.md`; `src/notes/lns-gateway-subdomains.md` |
+| §8.9, B.3 | Gateway origin limits expanded: RPC 5 s timeout, Storage 2 s local / 10 s network timeout, 256 max HTTP connections, memory cache caps (4,096 site records, 4,096 derived keys, 2,000 folder lists / 16 MiB, 64 MiB blobs, 4,096 / 32 MiB renders). | `src/gateway/serve.mjs:46-95`; `src/gateway/derive.mjs` |
+| §8.10 (new; old §8.10→§8.11, §8.11→§8.12) | Gateway deployment and cost on Cloudflare: wildcard DNS `*.nameswallet.app`, separate static apex `nameswallet.app` and dedicated hosts (`www`, `lez`), free Universal SSL (Full strict, Always Use HTTPS), free Cache Rule and WAF rule, outbound-only Cloudflare Tunnel (`cloudflared`) to `serve.mjs` on a machine we run next to a local Storage node, **no Cloudflare Worker by design** (Workers bill per request; static/CDN/WAF/Tunnel carry zero marginal cost so floods cannot run up a Cloudflare bill), trust vs cost trade-off. | `src/notes/COST-RULES.md`; `src/notes/PLAN-SUBDOMAINS.md`; `src/notes/lns-gateway-subdomains.md`; `src/gateway/GATEWAY.md` |
+| §9.1, §9.2 | `lns publish` notes: Storage has no rent/marketplace yet (§5.11), private-holder updates take minutes (§4.9), `lns.replace` `command` is optional when `output` already exists. | `src/gateway/single-publish.mjs:238`; `src/notes/logos-storage-node-m2.md`; `src/registry/SPEC.md` §8 |
+| §10.2.3 | **Gateway Storage cap wording fixed:** changed "100 MiB for a Storage file" to "10 MiB inline or 25 MiB for a download on the gateway, with a 100 MiB ceiling in `storage.mjs`". | `src/gateway/serve.mjs:59-60`; `src/gateway/storage.mjs:12` |
+
+## Privacy first and 0.4 plans (2026-11-27, second pass)
+
+Sections renumbered: Privacy §2, Accessibility §3 (written separately), names §4 … reviews §11. Section numbers in this file follow the new order; `SPEC.md §…`, `REPORT §…`, `GATEWAY.md §…` and `STATIC-PROFILE.md §…` are those documents' own sections.
+
+| Fact | Source |
+|---|---|
+| §2.2 Registry knows only the Argon2id identifier; no list of names; shared salt, dictionary once for all registries; ~70–140 ms, 64 MiB; ~50× PBKDF2 cost on GPU; 5M names < 1 h on one GPU | S `SPEC.md` §1, §3; S `core/src/lib.rs` (`name_seeds(id)`, instructions take `id: NameId`); G `derive.mjs` |
+| §2.3 Owner tag `SHA-256("logos-names/v5/owner" ‖ id ‖ account)`; public holders findable by testing accounts; private holders via privacy-preserving transactions proven locally; clients never tie a name to an account | S `SPEC.md` §1, §8 ("Private holders"); S `core/src/lib.rs:509` `owner_tag` |
+| §2.3 Names module registers to a public account in the open wallet | S `SPEC.md` §12.5 (`register_name(name, owner, private_account)`, owner is public, `CommitPublic`) |
+| §2.4 Commitment `SHA-256("logos-names/v5/commitment" ‖ id ‖ tag ‖ secret)`, reveal recomputed with payer's tag, min ages and 24 h max | S `SPEC.md` §8; S `core/src/lib.rs:520` `commitment`, `:104` `MIN_COMMIT_AGE_MS`, `:116` `PUBLIC_MIN_COMMIT_AGE_MS`, `:118` `MAX_COMMIT_AGE_MS` |
+| §2.4 Observer table (public vs private registration); expiry and fee public; deposit in the name's deposit account | S `SPEC.md` §1 ("When a name expires and what was paid"), §8 ("Private holders": chain sees effects on public accounts and the fee arriving, not the private account) |
+| §2.5 Payments: private to `npk`/`vpk` preferred (SHOULD); recipient always hidden; sender/amount hidden only from a private account; public account shows balance and history; `send` prefers private keys; `receive_privately` removes the public account | S `SPEC.md` §1, §6 ("Paying a name"), §12.5 (`recipient`, `send`, `receive_privately`, `set_account`) |
+| §2.8 Gateway known-names index: real names opened through it with derived `{id, key}`, max 100,000, no visitor data | G `flood.mjs:206-220` `KnownNamesIndex` (`maxEntries = 100_000`, map of name → `{id, key}`) |
+| §2.11 Publishing reveals record update, CIDs/tree, uploader IP to the Storage node | Previous privacy page §9.6 (rows above); R §7 ("Publisher") |
+| §2.12 Private-holder path not yet run on LEZ 0.4 | S `SPEC.md` §8 ("This path has not yet been run on LEZ 0.4") |
+| §4.10 Planned subnames: one level `label.parent`; revocable or permanent per subname; permanent stay on parent transfer/release, revocable follow the parent; fee only; parent may sell at one price, payment to parent, sold = permanent, sales can be switched off; `--` banned in new names | Jef's decisions 2026-11-27, `design decision (2026-11-27)` |
+| §4.10 Planned prices: charge instead of deposit; 30 days / 1 year / 5 years or permanent; tiers 5, 6–7, 8+; 1–4 stay admin-assigned; admin-adjustable table in US dollars, adjustable LEZ rate, oracle later | Jef's decisions 2026-11-27, `design decision (2026-11-27)` (placeholder prices deliberately not stated) |
+| §8.2 Planned host form `blog--alice.nameswallet.app`, one-level wildcard; `lns://blog.alice` stays the address | Jef's decisions 2026-11-27, `design decision (2026-11-27)` |
+| §8.5.3 `Strict-Transport-Security: max-age=31536000; includeSubDomains` (no preload) on every gateway response; same on apex `nameswallet.app`; live since 2026-11-27 | G `serve.mjs:474` `applySecurityHeaders`; `curl -sI https://nameswallet.app/` and `https://web.nameswallet.app/` on 2026-11-27 both return it |
+
+## Contradictions found between sources
+
+1. **SVG draw operations:** `STATIC-PROFILE.md` says "max 512 draw ops" per SVG; code has `MAX_SVG_OPS = 256` per SVG and 1,024 per page (B `rs/sanitize.rs:27`, `:31`; `logic.mjs:22`). Pages use the code value.
+2. **Avatar size:** S `seal` caps every text value at 512 bytes and the `names` CLI runs `validate_profile` before sealing; the browser (`logic.mjs:620`, `cache.rs:622`) caps the base64 `data:` URL string at 12,288 bytes (~9 KiB raw); `lns publish` (`icon.mjs:289`) caps the **raw image file** at 12,288 bytes (so 9–12 KiB raw passes `lns publish` but fails the browser and sealed-record cap). Both discrepancies are documented in §4.6 and §9.5.
+3. **Reserved labels:** R §3 item 5 and G8 say `update(s)`, `release(s)`, `storage`, `docs`, `blog`, `files`, `staging`, `beta` are still free; G `reserved.mjs` (edited 11:01, after the report) reserves them; total is 101 (`RESERVED_LABELS.size`). The old page's "41 more look-alike names" = 31 in round 3 + these 10.
+4. **Old design docs:** B `README.md`, `DESIGN.md`, `AGENT.md` describe the loopback/WebKit line, `cid.type=manifest|single`, the `/_logos/rpc` chain door and the iframe sandbox. G `README.md` (top half) describes the older `/lns/<name>/` snapshot gateway. The live code is the native renderer and `serve.mjs`; pages follow the code.
+5. **"Verified by its CID":** `STATIC-PROFILE.md` intro says files are verified "by their CID and SHA-256"; R X2 and `storage.rs:46` show the CID multihash is never checked. Pages say SHA-256 only.
+6. **`cid://`:** `STATIC-PROFILE.md` lists `cid://` references as loadable, and `links.rs:264` / `logic.mjs:570` / `sanitize.rs:572` parse and preserve `cid://` URLs; however `Main.qml:1762` and `lib.rs:1810, 2199` refuse bare `cid://` navigation and `lib.rs:1283` `resolve_asset_target` never fetches a `cid://` subresource. The gateway (`serve.mjs:1342`) maps a `cid://` subresource only when that CID appears with a pinned SHA-256 in the site's root list, current folder list, or manifest.
+7. **Gateway reserved list in GATEWAY.md** names `wallet`, `apps`, `explorer`, `lns`, `browser`, `basecamp` as reserved hosts; `reserved.mjs` does not reserve them (they are LNS-locked or held by the site owner, per its comment and M `lns-gateway-subdomains.md`).
+8. **Two cap sets:** `sanitize.rs` (`MAX_INPUT` 128 KiB, depth 32) vs `static_render.rs` (512 KiB, depth 64). The native renderer path is `render_static_page` in `static_render.rs`; Appendix B uses its values.
+9. **Font formats in Names Browser:** `static_render.rs:1928-1935` accepts `data:font/woff` and `woff2` prefixes in CSS, and the previous spec draft claimed the Names Browser accepts TTF, OTF, WOFF and WOFF2; however `cache.rs:178-187, 340-349, 1178-1183` (`sanitize_and_isolate_font`) rejects WOFF and WOFF2 and loads only raw TTF/OTF SFNT files. Fixed in §6.4, §7.7, §7.9, §7.10.2, B.4.
+10. **Reserved shortlist count in older note vs compiled registry:** `src/notes/lns-next-registry-model.md` cites 24,027 reserved names (prior to deduplicating overlap with 1–4 char names); `src/registry/SPEC.md:464-465` and `src/registry/core-lib.rs:697` give the compiled count: 1,823,508 (1–4 char) + 21,718 reserved = 1,845,226 names in `SHORTLIST_ROOT`. Spec uses the compiled count.
+
+## Not confirmed
+
+- Rendering in the Names Browser itself: checked statically only; no Basecamp runtime run (finding B31).
+- Which avatar limit the deployed `names-lez04` CLI enforces (`seal` and `cli` Rust sources are not in `src/registry/`, so whether `--avatar` is exempted from `validate_profile`'s 512-byte text-value check could not be confirmed from code in this folder).
+- Whether the Names Browser scrolls to a `#fragment` after navigating; same-page `#x` links are dropped (`rs/sanitize.rs:563` `resolve_safe_link`), so the site links to `page/#x` forms.
+- Live deployment configuration on the host (e.g., whether `GATEWAY_ADMIN_TOKEN_FILE` is set and whether the one-time Cloudflare purge G36 has been run) cannot be checked without live network/host access.
+
+## §3 Accessibility (`site/accessibility/index.html`)
+
+Code read on 2026-11-27 in **N** = `Names Browser source (commit 4a3c32a) `. Its `Main.qml`, `StaticNode.qml`, `StaticPage.qml`, `logic.mjs`, `static_render.rs` and `sanitize.rs` are identical to **B** (`diff -q`), so the line numbers hold for both; only `STATIC-PROFILE.md` differs (B is newer). `N/qml/` = `basecamp/qml/`, `N/rs/` = `basecamp-module/rust-lib/src/`.
+
+| Fact | Source |
+|---|---|
+| No `Accessible.*` in any QML file; QML never reads the render tree's `tag` | `grep -c Accessible` = 0 in all four N/qml files; no `node.tag` in `StaticNode.qml`/`logic.mjs` |
+| No `activeFocusOnTab`, `KeyNavigation` or `Keys.` handlers; links are MouseArea / `onLinkActivated` | N/qml `StaticNode.qml:751-765`, `:821`, `:928`, `:971`, `:1037`; `Main.qml:4221-4232` (Back button) |
+| Only text fields show focus (border colour) | N/qml `Main.qml:4320`, `:5556`, `:6222`, `:6244`, `:6317` |
+| Page scroll: Flickable + ScrollBar, no key handling | N/qml `StaticPage.qml:145-156` |
+| Zoom 50–200% in 10% steps, Ctrl+plus/minus/0, per tab | N/qml `Main.qml:944`, `:4054-4056`; `logic.mjs:3411-3414` |
+| Page text 16px default × zoom, min 9px; not selectable (`Text`) | N/qml `StaticNode.qml:235`, `:772` |
+| Interface text uses `Theme.typography.scale` | N/qml `Main.qml:143` |
+| Theme → `colorSchemeName` → renderer; re-render on change | N/qml `Main.qml:142`, `:254-257` `rerenderTabStatic`, `:1936`, `:2669` |
+| Default colours `#18202c`/`#ffffff`, `#e6edf7`/`#0f172a` | N/rs `static_render.rs:238-240` |
+| Media features: only min/max-width and prefers-color-scheme | N/rs `static_render.rs:2094-2113` `eval_media_feature` |
+| Shortcuts list | N/qml `Main.qml:4035-4070`, `:4371` |
+| Heading UA styles (h1 32px, h2 24px, h3 20px, h4 16px/600); heading tag kept in text node | N/rs `static_render.rs:2389-2410`, `:4955-4970` |
+| Alt drawn only when image not ready and box ≥ 48×24; `#94a3b8` on default `#1e293b` | N/qml `StaticNode.qml:875-877`, `:908-926` |
+| Refused image dropped with its alt | N/rs `static_render.rs:4436-4485` `resolve_img_node` (`return None`) |
+| `aria-label` read only on SVG, becomes `alt`; SVG canvas does not draw it | N/rs `sanitize.rs:1189`; `static_render.rs:4534`; N/qml `StaticNode.qml:940-980` |
+| `lang` never read by the core | `grep -w lang` in N/rs: only `cache.rs` (unrelated) |
+| Table: equal cell widths; only rows under table/thead/tbody drawn (caption text lost) | N/qml `StaticNode.qml:1092`; N/rs `static_render.rs:5058` `collect_table_rows` |
+| Interface animations 320 ms, 120 ms | N/qml `Main.qml:4337`, `:4446` |
+| Gateway attribute block list | G `sanitize.mjs:89-100` `isForbiddenAttr`, `:1673-1684` |
+| Gateway keeps lang/dir, alt, title, role, aria-*, tabindex, caption, scope, headers, label | `sanitizeHtml` run on a test page in subdomain mode, 2026-11-27 (a local test script); G `sanitize.mjs:1718`, `:1769` |
+| SVG keeps role, tabindex, lang, title, desc, aria-* | G `sanitize.mjs:876-909`, `:1152` |
+| No accessibility test in the gateway suite | `grep -c -E 'aria\|alt='` G `test/sanitize.test.mjs` = 0 |
+| Banner: `role="banner"`, first in body, fixed, `all:initial!important`, 12px font, 34px spacer, links not underlined | G `sanitize.mjs:1241-1257`, `:1288-1320` |
+| Banner contrast 15.3:1, 10.1:1, 9.6:1; alt text 5.7:1 | computed with the WCAG relative-luminance formula from the colours above |
+| Banner focus ring removed by `all:initial` | CSS cascade reasoning only; **not checked in a browser** |
+| No-such-page page: `lang="en"`, `role="main"` | G `sanitize.mjs:1786`, `:1795` |
+| `lns publish` warnings and `--strict` | G `single-publish.mjs:282-390` `inspectContentForBrowserWarnings`, `:598`, `:1177` |
+| Profile facts (elements, attributes, hidden content, fragment links) | W `site/profile/index.html` §7.2, §7.2.1–7.2.3, §7.10.1–7.10.2 |
+| Not confirmed | What Qt Quick exposes by default to VoiceOver/Orca; whether Basecamp's theme follows OS dark mode, contrast or text size; whether page `Text` can be selected (expected not); banner text under a text-size-only browser setting |
+
+## Gateway move to lnsweb.online (2026-11-27)
+
+| Page / section | Fact | Source |
+|---|---|---|
+| all pages, §8.2, §8.5.2, §8.10 | Sites served at `<name>.lnsweb.online`; `lnsweb.online` is a separate registrable domain used only by the gateway; apex redirects to `web.lnsweb.online` | Deployment change made 2026-11-27 (Jef); LIVE: `curl -sI https://lnsweb.online/` on 2026-11-27 redirects to `https://web.lnsweb.online/` with HSTS |
+| §8.10 | Old `<name>.nameswallet.app` redirect permanently (301, path and query kept) to `<name>.lnsweb.online`; `lez.nameswallet.app` and `www.nameswallet.app` not redirected | Deployment change made 2026-11-27; Cloudflare zone settings (nameswallet.app). Not yet seen live at the time of writing |
+| §8.10, §8.5.3 | New zone: proxied wildcard DNS to the same Tunnel and gateway process, same firewall rule (GET/HEAD only, one label, no Punycode, scanner paths, host length limit 46), same cache rule, HSTS `max-age=31536000; includeSubDomains` (no preload), Always Use HTTPS, TLS Full (strict) | Cloudflare zone settings (lnsweb.online), 2026-11-27; LIVE: `curl -sI https://web.lnsweb.online/` on 2026-11-27 shows `server: cloudflare`, HSTS and the gateway CSP (answered 404 before the domain switch) |
+| §8.2, §8.10 | `GATEWAY_DOMAIN=lnsweb.online` (code default in `gateway-config.mjs:7` is still `nameswallet.app`) | Gateway LaunchAgent `GATEWAY_DOMAIN`, switched 2026-11-27; G `gateway-config.mjs:7` |
+| §8.11, §10.5.3, §11 | User sites no longer share a registrable domain with the wallet site; PSL request for `lnsweb.online` planned, not submitted; risk between user sites remains (G7 reduced, not closed) | Deployment change made 2026-11-27 (Jef); R G7 |
+| §4.10, §8.2 | Planned subname host form `blog--alice.lnsweb.online` | Deployment change made 2026-11-27 (Jef); replaces `blog--alice.nameswallet.app` in the row above |
+| §8.8 | Abuse page stays at `nameswallet.app/abuse`; browser download at `nameswallet.app/browser`; RPC `lez.nameswallet.app` | Deployment change made 2026-11-27 (unchanged hosts) |
+| footer, every page | "also served at web.lnsweb.online" | `tools-meta.py` `BASE = "https://web.lnsweb.online/"` |

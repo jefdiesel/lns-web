@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11. Reviews · LNS web</title>
+<meta name="description" content="Every security review of the Names Browser, the lnsweb.online gateway and lns publish, newest first, with totals and test counts.">
+<link rel="stylesheet" href="../style.css">
+<!--meta-->
+<meta name="keywords" content="LNS, LNS names, lns://, Logos, Logos Execution Zone, LEZ, Logos Storage, Names Browser, decentralized web, private names, content addressing, SHA-256, web accessibility, WCAG, specification">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://web.lnsweb.online/reviews/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LNS web">
+<meta property="og:title" content="11. Reviews · LNS web">
+<meta property="og:description" content="Every security review of the Names Browser, the lnsweb.online gateway and lns publish, newest first, with totals and test counts.">
+<meta property="og:url" content="https://web.lnsweb.online/reviews/">
+<meta property="og:image" content="https://web.lnsweb.online/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LNS web: The lns:// protocol. How an LNS name points to a website, and how every file is stored, checked and shown. Private names, accessibility, hash-checked files, no page code.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="11. Reviews · LNS web">
+<meta name="twitter:description" content="Every security review of the Names Browser, the lnsweb.online gateway and lns publish, newest first, with totals and test counts.">
+<meta name="twitter:image" content="https://web.lnsweb.online/og.png">
+<!--/meta-->
+</head>
+<body>
+<!--skip--><a class="skip" href="#main">Skip to content</a><!--/skip-->
+<header class="top">
+<div class="bar">
+<a class="brand" href="../">LNS web</a>
+<span class="ver">Draft · 27 November 2026</span>
+</div>
+</header>
+<div class="layout">
+<!--side--><nav class="side" aria-label="Sections">
+<a class="s1" href="../">Overview</a>
+<a class="s1" href="../privacy/">2. Privacy</a>
+<a class="s1" href="../accessibility/">3. Accessibility</a>
+<a class="s1" href="../names/">4. Names and records</a>
+<a class="s1" href="../format/">5. Site format</a>
+<a class="s1" href="../verification/">6. Verification</a>
+<a class="s1" href="../profile/">7. Content profile</a>
+<a class="s1" href="../gateway/">8. Gateways</a>
+<a class="s1" href="../publishing/">9. Publishing</a>
+<a class="s1" href="../security/">10. Security</a>
+<a class="s1 here" href="../reviews/">11. Reviews</a>
+<a class="s2" href="#s11-1">11.1 Where things stand</a>
+<a class="s2" href="#s11-2">11.2 Reviews, newest first</a>
+<a class="s1" href="../appendix/">Appendices</a>
+</nav>
+<details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">11. Reviews</span></summary>
+<nav aria-label="Sections (mobile)">
+<a class="m1" href="../">Overview</a>
+<a class="m1" href="../privacy/">2. Privacy</a>
+<a class="m1" href="../accessibility/">3. Accessibility</a>
+<a class="m1" href="../names/">4. Names and records</a>
+<a class="m1" href="../format/">5. Site format</a>
+<a class="m1" href="../verification/">6. Verification</a>
+<a class="m1" href="../profile/">7. Content profile</a>
+<a class="m1" href="../gateway/">8. Gateways</a>
+<a class="m1" href="../publishing/">9. Publishing</a>
+<a class="m1" href="../security/">10. Security</a>
+<a class="m1 here" href="../reviews/">11. Reviews</a>
+<a class="m2" href="#s11-1">11.1 Where things stand</a>
+<a class="m2" href="#s11-2">11.2 Reviews, newest first</a>
+<a class="m1" href="../appendix/">Appendices</a>
+</nav></details><!--/side-->
+<main class="doc" id="main">
+<h1><span class="n">11.</span> Reviews</h1>
+<p class="lede">The security reviews of the Names Browser, the gateway and <code>lns publish</code>, newest first, and where their findings stand.</p>
+<p class="status">Each review was done by an AI reviewer (Gemini or Claude) working from the source code. Each round of fixes was made in a separate session, then checked by tests and by a later review. This is not a paid audit: no human security firm has looked at this code.</p>
+
+<h2 id="s11-1"><span class="n">11.1</span> Where things stand</h2>
+<p>The consolidated check on 27 November 2026 removed repeats across every round and counted <strong>85</strong> findings:</p>
+<div class="tw"><table>
+<thead><tr><th>Status</th><th>Count</th></tr></thead>
+<tbody>
+<tr><td>Fixed and shipped</td><td>71</td></tr>
+<tr><td>Partly fixed</td><td>4</td></tr>
+<tr><td>Open</td><td>6</td></tr>
+<tr><td>Accepted limits</td><td>3</td></tr>
+<tr><td>Superseded by a rewrite</td><td>1</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>85</strong></td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Fixed and shipped</strong> means the fix is in Names Browser 0.4.6 or in the live gateway. No fix is waiting for a release. Of the 71, 57 were confirmed by a later review or by the consolidated check, and 14, all in the gateway, so far only by the fixer's own tests.</li>
+<li><strong>Partly fixed:</strong> the seed peer (B23), the image budget (B27), reserved look-alike labels (G8), and the purge of files cleaned by the older sanitizer (G36). The ten labels still free at the time of the check have since been reserved, and all ten answer as reserved on the live gateway. The counts above are as of the check.</li>
+<li><strong>Open:</strong> no test inside a running Basecamp (B31), no edge rate limit on gateway sites (G35), the publisher's HTTPS check (P6), CIDs not checked against their bytes (X2), the RPC seeing which names you visit (X3), and the old WebKit code on public GitHub (X4).</li>
+<li><strong>Accepted limits:</strong> RPC forgery (X1, section 10.4), the shared gateway domain (G7; reduced on 27 November 2026 by the move to <code>lnsweb.online</code>, section 8.11), and Clear history also removing Favorites' cached files (B30).</li>
+</ul>
+<p>Tests on 27 November 2026: browser JavaScript tests <strong>55 of 55</strong> pass, gateway tests <strong>87 of 87</strong> pass. The Rust tests were not re-run that day; the last report of them is 68 passing. Sections 2 and 10 describe what the open and partly fixed items mean.</p>
+
+<h2 id="s11-2"><span class="n">11.2</span> Reviews, newest first</h2>
+
+<div class="entry">
+<p class="when">27 November 2026 · Whole stack</p>
+<h3>Consolidated check</h3>
+<p>One pass over every earlier review and fix note: 85 findings in all, 71 fixed and shipped, none fixed but unreleased. It confirmed that the Names Browser 0.4.6 package carries the round-3 fixes, by file hash for the interface and by a marker string for the core, and that the live gateway runs round 3, from its public responses. It replayed the known gateway bypasses against the round-3 code, and they came out clean. Browser tests 55 of 55, gateway tests 87 of 87. It also found public text that was out of date, and the old WebKit code still on GitHub (X4).</p>
+</div>
+
+<div class="entry">
+<p class="when">27 November 2026 · Gateway</p>
+<h3>Round 3 fixes</h3>
+<p>The banner can no longer be hidden: the gateway now writes the page frame itself and puts the banner first. SVG and CSS cleaning got faster and stricter, so one crafted file cannot stall the gateway, and CSS comments and character references can no longer smuggle blocked words. Storage downloads are shared fairly between sites (at most 2 of 8 slots per site), Storage timeouts now start the cooldown, caches have entry limits, and 31 look-alike labels are reserved (10 more followed after the consolidated check, 41 in all). Every fix has a test that replays the attack.</p>
+</div>
+
+<div class="entry">
+<p class="when">27 November 2026 · Gateway</p>
+<h3>Independent re-check</h3>
+<p>A fresh reviewer checked all 17 earlier findings against the running code: 12 fixed, 3 partly fixed, and 2 kept as known limits (RPC forgery and the shared domain). It found 11 new issues in the fixes themselves, among them a slow SVG case and three ways round the banner. Round 3 closed all 11.</p>
+</div>
+
+<div class="entry">
+<p class="when">27 November 2026 · Gateway</p>
+<h3>Round 2 fixes</h3>
+<p>Caches capped by size, a sturdier blocklist that also covers cached subfolders, error pages kept short, cold-start 404s never cached at the edge, script files served only as plain-text downloads, and page titles escaped.</p>
+</div>
+
+<div class="entry">
+<p class="when">26 November 2026 · Gateway</p>
+<h3>First review and round 1 fixes</h3>
+<p>File types now come from an extension allowlist instead of from the site. The CSS cleaner runs in linear time, and SVG goes through an allowlist. Redirects are refused and responses are size-capped on every call to the RPC and Storage. Storage downloads are limited, with a timeout. The user-site banner is locked in place.</p>
+</div>
+
+<div class="entry">
+<p class="when">26 November 2026 · Names Browser 0.4.6</p>
+<h3>Round 3 fixes</h3>
+<p>A site's older version can only show under its own name. Old files never mix into a newly verified page. Clear history removes visited sites, icons and cached files, and state files are written privately. The seed peer can be turned off, and stays off if settings cannot be read. Direction-changing characters are stripped everywhere the interface shows site text, including the record's bio.</p>
+</div>
+
+<div class="entry">
+<p class="when">25 November 2026 · Names Browser</p>
+<h3>Re-check and round 2 fixes</h3>
+<p>Downloads must match their hash before they are saved, deep or huge pages cannot overflow the app, the downloads bar lists only pinned files, and site fonts cannot replace the app's own.</p>
+</div>
+
+<div class="entry">
+<p class="when">25 November 2026 · Names Browser</p>
+<h3>First review</h3>
+<p>Page text can no longer load images. Endless-loop and memory-bomb pages are capped. Caches are keyed by hash, so one site cannot poison another. The verified badge clears when you leave a page. The old WebKit window and loopback server were removed from the native line.</p>
+</div>
+
+<div class="entry">
+<p class="when">25 November 2026 · Sites and publishing</p>
+<h3>Round 4 review</h3>
+<p>Folder lists are checked for loops and size, every cached file is re-checked by hash, file saves are confined to their folder, and the browser's and the publisher's list parsers were made to agree byte for byte. 18 of 19 issues were fixed; the last was replaced by the native renderer.</p>
+</div>
+
+<nav class="pn">
+<a href="../security/"><small>Previous</small>10. Security considerations</a>
+<a href="../appendix/"><small>Next</small>Appendices</a>
+</nav>
+</main>
+</div>
+<footer class="foot">
+<p>lns://web · also served at web.lnsweb.online · Draft · 27 November 2026 · Report a site: nameswallet.app/abuse</p>
+</footer>
+</body>
+</html>

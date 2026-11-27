@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. Content profile · LNS web</title>
+<meta name="description" content="LNS Static Profile v1: the HTML elements, attributes, CSS, images, SVG and limits the Names Browser draws, what the gateway does differently, and how to write pages that look the same in both.">
+<link rel="stylesheet" href="../style.css">
+<!--meta-->
+<meta name="keywords" content="LNS, LNS names, lns://, Logos, Logos Execution Zone, LEZ, Logos Storage, Names Browser, decentralized web, private names, content addressing, SHA-256, web accessibility, WCAG, specification">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://web.lnsweb.online/profile/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LNS web">
+<meta property="og:title" content="7. Content profile · LNS web">
+<meta property="og:description" content="LNS Static Profile v1: the HTML elements, attributes, CSS, images, SVG and limits the Names Browser draws, what the gateway does differently, and how to write pages that look the same in both.">
+<meta property="og:url" content="https://web.lnsweb.online/profile/">
+<meta property="og:image" content="https://web.lnsweb.online/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LNS web: The lns:// protocol. How an LNS name points to a website, and how every file is stored, checked and shown. Private names, accessibility, hash-checked files, no page code.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="7. Content profile · LNS web">
+<meta name="twitter:description" content="LNS Static Profile v1: the HTML elements, attributes, CSS, images, SVG and limits the Names Browser draws, what the gateway does differently, and how to write pages that look the same in both.">
+<meta name="twitter:image" content="https://web.lnsweb.online/og.png">
+<!--/meta-->
+</head>
+<body>
+<!--skip--><a class="skip" href="#main">Skip to content</a><!--/skip-->
+<header class="top">
+<div class="bar">
+<a class="brand" href="../">LNS web</a>
+<span class="ver">Draft · 27 November 2026</span>
+</div>
+</header>
+<div class="layout">
+<!--side--><nav class="side" aria-label="Sections">
+<a class="s1" href="../">Overview</a>
+<a class="s1" href="../privacy/">2. Privacy</a>
+<a class="s1" href="../accessibility/">3. Accessibility</a>
+<a class="s1" href="../names/">4. Names and records</a>
+<a class="s1" href="../format/">5. Site format</a>
+<a class="s1" href="../verification/">6. Verification</a>
+<a class="s1 here" href="../profile/">7. Content profile</a>
+<a class="s2" href="#s7-1">7.1 Rules</a>
+<a class="s2" href="#s7-2">7.2 Elements</a>
+<a class="s2" href="#s7-3">7.3 Links</a>
+<a class="s2" href="#s7-4">7.4 Selectors</a>
+<a class="s2" href="#s7-5">7.5 Properties</a>
+<a class="s2" href="#s7-6">7.6 Media queries</a>
+<a class="s2" href="#s7-7">7.7 Fonts</a>
+<a class="s2" href="#s7-8">7.8 Images and SVG</a>
+<a class="s2" href="#s7-9">7.9 Caps</a>
+<a class="s2" href="#s7-10">7.10 Authoring advice</a>
+<a class="s1" href="../gateway/">8. Gateways</a>
+<a class="s1" href="../publishing/">9. Publishing</a>
+<a class="s1" href="../security/">10. Security</a>
+<a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../appendix/">Appendices</a>
+</nav>
+<details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">7. Content profile</span></summary>
+<nav aria-label="Sections (mobile)">
+<a class="m1" href="../">Overview</a>
+<a class="m1" href="../privacy/">2. Privacy</a>
+<a class="m1" href="../accessibility/">3. Accessibility</a>
+<a class="m1" href="../names/">4. Names and records</a>
+<a class="m1" href="../format/">5. Site format</a>
+<a class="m1" href="../verification/">6. Verification</a>
+<a class="m1 here" href="../profile/">7. Content profile</a>
+<a class="m2" href="#s7-1">7.1 Rules</a>
+<a class="m2" href="#s7-2">7.2 Elements</a>
+<a class="m2" href="#s7-3">7.3 Links</a>
+<a class="m2" href="#s7-4">7.4 Selectors</a>
+<a class="m2" href="#s7-5">7.5 Properties</a>
+<a class="m2" href="#s7-6">7.6 Media queries</a>
+<a class="m2" href="#s7-7">7.7 Fonts</a>
+<a class="m2" href="#s7-8">7.8 Images and SVG</a>
+<a class="m2" href="#s7-9">7.9 Caps</a>
+<a class="m2" href="#s7-10">7.10 Authoring advice</a>
+<a class="m1" href="../gateway/">8. Gateways</a>
+<a class="m1" href="../publishing/">9. Publishing</a>
+<a class="m1" href="../security/">10. Security</a>
+<a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../appendix/">Appendices</a>
+</nav></details><!--/side-->
+<main class="doc" id="main">
+<h1><span class="n">7.</span> Content profile</h1>
+<p class="lede">The Names Browser has no web engine. It draws a fixed subset of HTML and CSS, called LNS Static Profile v1, with Qt Quick. Anything outside the subset is ignored: never run, never fetched.</p>
+<p class="status">Describes the profile as implemented in Names Browser core 0.3.6 (<code>static_render.rs</code>, <code>sanitize.rs</code>, <code>cache.rs</code>, <code>lib.rs</code> at <code>4a3c32a</code>) and written up in <code>STATIC-PROFILE.md</code>. Where the two differ, this page follows the code and says so. The gateway's behaviour is from the round-3 <code>sanitize.mjs</code>.</p>
+
+<h2 id="s7-1"><span class="n">7.1</span> Rules</h2>
+<p>A page is an HTML file: either a file from Logos Storage, verified as in section 6, or the name's on-chain page (section 6.8). The core parses it into a bounded tree, applies the page's CSS, and returns a render tree. The interface draws that tree with native Qt items: boxes, text, images, a canvas for SVG, rows, columns, grids and a scroll view.</p>
+<ul>
+<li>No page script runs. There is no JavaScript engine for pages.</li>
+<li>A page cannot make a network request. Every file it uses comes through the verified tree.</li>
+<li>Unsupported HTML, CSS and SVG are dropped, and the rest of the page still draws.</li>
+</ul>
+<p>The profile describes what the Names Browser draws. A client that draws more is still a client, but a page that uses more will look different in the Names Browser.</p>
+
+<h3 id="s7-1-1"><span class="n">7.1.1</span> Rules every client keeps</h3>
+<div class="req">
+<p>A client <span class="kw">MUST NOT</span> run page scripts. <code>&lt;script&gt;</code>, inline <code>on*</code> handlers, <code>javascript:</code> URLs and CSS <code>expression()</code> are removed.</p>
+<p>A client <span class="kw">MUST NOT</span> load a subresource from outside the site. <code>http://</code>, <code>https://</code> and <code>//</code> URLs in <code>&lt;link&gt;</code>, <code>&lt;img&gt;</code>, <code>@font-face</code> and CSS <code>url()</code> are refused.</p>
+<span class="src">Browser: <code>STRIP_CONTENT_TAGS</code> and the URL checks in <code>static_render.rs</code>. Gateway: <code>sanitizeHtml</code>, <code>sanitizeCss</code>, <code>sanitizeSvg</code> and the CSP in <code>sanitize.mjs</code>.</span>
+</div>
+<p>The Names Browser also caps every input (section 7.9). A page over a cap is cut short or the item is dropped. Basecamp does not stall or crash.</p>
+
+<h2 id="s7-2"><span class="n">7.2</span> Elements</h2>
+<div class="tw"><table>
+<thead><tr><th>Group</th><th>Elements</th></tr></thead>
+<tbody>
+<tr><td>Document</td><td><code>html</code> <code>head</code> <code>title</code> <code>meta</code> <code>link</code> <code>style</code> <code>body</code></td></tr>
+<tr><td>Structure</td><td><code>header</code> <code>nav</code> <code>main</code> <code>section</code> <code>article</code> <code>aside</code> <code>footer</code> <code>div</code> <code>span</code></td></tr>
+<tr><td>Text</td><td><code>h1</code>–<code>h6</code> <code>p</code> <code>a</code> <code>strong</code> <code>b</code> <code>em</code> <code>i</code> <code>small</code> <code>code</code> <code>pre</code> <code>blockquote</code> <code>br</code> <code>hr</code></td></tr>
+<tr><td>Lists</td><td><code>ul</code> <code>ol</code> <code>li</code> <code>dl</code> <code>dt</code> <code>dd</code></td></tr>
+<tr><td>Tables</td><td><code>table</code> <code>thead</code> <code>tbody</code> <code>tr</code> <code>th</code> <code>td</code></td></tr>
+<tr><td>Media</td><td><code>img</code> <code>figure</code> <code>figcaption</code> <code>svg</code></td></tr>
+<tr><td>Disclosure</td><td><code>details</code> (with <code>open</code>) <code>summary</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="s7-2-1"><span class="n">7.2.1</span> Attributes</h3>
+<ul>
+<li>On every element: <code>id</code>, <code>class</code>, <code>style</code>, <code>aria-label</code>.</li>
+<li><code>a</code>: <code>href</code> and <code>download</code>.</li>
+<li><code>img</code>: <code>src</code>, <code>alt</code>, <code>width</code>, <code>height</code>.</li>
+<li><code>link</code>: <code>rel="stylesheet"</code> and <code>href</code>. Other <code>rel</code> values are ignored.</li>
+<li><code>meta</code>: <code>charset</code> only. Other <code>meta</code> tags, including <code>http-equiv="refresh"</code>, are ignored.</li>
+<li><code>title</code>: shown in the tab, capped at 200 characters.</li>
+</ul>
+<h3 id="s7-2-2"><span class="n">7.2.2</span> Removed and ignored elements</h3>
+<p><strong>Removed with their content:</strong> <code>script</code> <code>iframe</code> <code>object</code> <code>embed</code> <code>textarea</code> <code>xmp</code> <code>noembed</code> <code>noframes</code> <code>noscript</code> <code>plaintext</code> <code>math</code> <code>template</code> <code>canvas</code> <code>audio</code> <code>video</code> <code>source</code> <code>track</code> <code>input</code> <code>select</code> <code>button</code>.</p>
+<p><strong>Ignored, content kept:</strong> any other tag, such as <code>form</code>, <code>label</code>, <code>u</code> or a custom element. The tag has no effect, and the text inside it is drawn as ordinary text.</p>
+<div class="note">
+<p><code>STATIC-PROFILE.md</code> lists <code>button</code> as ignored. The code removes it with its content (<code>STRIP_CONTENT_TAGS</code> in <code>static_render.rs</code>).</p>
+</div>
+<h3 id="s7-2-3"><span class="n">7.2.3</span> Hidden content</h3>
+<p>The Names Browser drops content that CSS hides or moves out of sight: <code>display: none</code>, <code>visibility: hidden</code> or <code>collapse</code>, <code>clip: rect(…)</code>, <code>clip-path: inset(50%)</code>, a 1 × 1 box with <code>overflow: hidden</code>, and an <code>absolute</code> or <code>fixed</code> box moved off the top or left. It reads <code>position</code>, <code>top</code>, <code>left</code>, <code>overflow</code>, <code>visibility</code>, <code>clip</code> and <code>clip-path</code> only for this test. It does not position boxes, so a positioned box that stays visible is drawn in normal flow.</p>
+
+<h2 id="s7-3"><span class="n">7.3</span> Links</h2>
+<div class="tw"><table>
+<thead><tr><th>Link target</th><th>Names Browser</th></tr></thead>
+<tbody>
+<tr><td><code>lns://…</code></td><td>Opens in the browser.</td></tr>
+<tr><td>Site-relative path</td><td>Resolved against the current page, opens in the browser.</td></tr>
+<tr><td><code>https://…</code> without credentials</td><td>Shows a bar with Open in Browser and Copy Link. Never fetched by the Names Browser.</td></tr>
+<tr><td><code>cid://…</code></td><td>Parsed and kept as a link in markup, but opening it directly is refused in Names Browser 0.4.6 because nothing pins its SHA-256 and the CID multihash is not verified (sections 4.7 and 6.2.2).</td></tr>
+<tr><td>Same-page anchor only, such as <code>#top</code></td><td>Removed. The text is kept, without a link.</td></tr>
+<tr><td><code>http:</code> <code>javascript:</code> <code>data:</code> <code>file:</code> <code>mailto:</code> <code>basecamp:</code>, credentialed URLs</td><td>Removed.</td></tr>
+</tbody>
+</table></div>
+<p>A link with a <code>download</code> attribute adds a Save button (section 6.6). Link targets are capped at 1,024 bytes, and an address at 2,048 bytes.</p>
+
+<h2 id="s7-4"><span class="n">7.4</span> Selectors</h2>
+<p>CSS comes from <code>&lt;style&gt;</code> blocks, from up to 16 <code>&lt;link rel="stylesheet"&gt;</code> files on the site, and from <code>style=""</code> attributes.</p>
+<div class="tw"><table>
+<thead><tr><th>Selector</th><th>Example</th><th>Specificity</th></tr></thead>
+<tbody>
+<tr><td>Universal</td><td><code>*</code></td><td>0,0,0</td></tr>
+<tr><td>Type</td><td><code>h1</code></td><td>0,0,1</td></tr>
+<tr><td>Class</td><td><code>.card</code></td><td>0,1,0</td></tr>
+<tr><td>ID</td><td><code>#hero</code></td><td>1,0,0</td></tr>
+<tr><td><code>:root</code> (matches <code>html</code>)</td><td><code>:root</code></td><td>0,1,0</td></tr>
+<tr><td><code>:hover</code> on links and boxes</td><td><code>a:hover</code></td><td>0,1,0</td></tr>
+<tr><td>Compound</td><td><code>div.card#top</code></td><td>sum of parts</td></tr>
+<tr><td>Descendant and child</td><td><code>nav a</code>, <code>ul &gt; li</code></td><td>sum of parts</td></tr>
+<tr><td>Selector list</td><td><code>h1, h2</code></td><td>each on its own</td></tr>
+</tbody>
+</table></div>
+<p>Other pseudo-classes and pseudo-elements, such as <code>::before</code> and <code>:nth-child()</code>, never match. Attribute selectors and sibling combinators are not in the profile.</p>
+<h3 id="s7-4-1"><span class="n">7.4.1</span> Cascade</h3>
+<ul>
+<li>Order: browser defaults, then linked and inline stylesheets in document order, then <code>style=""</code>, then <code>!important</code>. Ties go to specificity, then source order.</li>
+<li>Inherited: <code>color</code>, <code>font-family</code>, <code>font-size</code>, <code>font-weight</code>, <code>font-style</code>, <code>line-height</code>, <code>letter-spacing</code>, <code>text-align</code>, <code>text-transform</code> and custom properties.</li>
+<li>Custom properties: <code>--name: value</code> on any ancestor, read with <code>var(--name)</code> or <code>var(--name, fallback)</code>. Nesting resolves to depth 8, with cycle protection.</li>
+</ul>
+<h2 id="s7-5"><span class="n">7.5</span> Properties</h2>
+<div class="tw"><table>
+<thead><tr><th>Group</th><th>Properties</th><th>Values</th></tr></thead>
+<tbody>
+<tr><td>Colour and background</td><td><code>color</code>, <code>background-color</code>, <code>background</code></td><td>Hex (3, 4, 6, 8 digits), <code>rgb()</code>, <code>rgba()</code>, <code>hsl()</code>, <code>hsla()</code>, named colours, <code>transparent</code>, <code>currentColor</code>. <code>background</code> also takes <code>linear-gradient()</code> with an angle or <code>to &lt;side&gt;</code>.</td></tr>
+<tr><td>Text</td><td><code>font-family</code>, <code>font-size</code>, <code>font-weight</code>, <code>font-style</code>, <code>line-height</code>, <code>letter-spacing</code>, <code>text-align</code>, <code>text-decoration</code>, <code>text-transform</code></td><td>Site fonts and the generics <code>sans-serif</code>, <code>serif</code>, <code>monospace</code>, <code>system-ui</code>, <code>ui-sans-serif</code>, <code>ui-serif</code>, <code>ui-monospace</code>. Sizes in <code>px</code>, <code>rem</code>, <code>em</code>, <code>%</code>. Weights <code>normal</code>, <code>bold</code>, 100–900. <code>underline</code>, <code>line-through</code>, <code>none</code>.</td></tr>
+<tr><td>Box</td><td><code>margin</code>, <code>padding</code> and their sides, <code>border</code>, <code>border-width</code>, <code>-color</code>, <code>-style</code>, each side, <code>border-radius</code></td><td>One to four values in <code>px</code>, <code>rem</code>, <code>em</code>. <code>margin: 0 auto</code> centres. Solid borders only. One radius for all corners.</td></tr>
+<tr><td>Size</td><td><code>width</code>, <code>min-width</code>, <code>max-width</code>, <code>height</code>, <code>min-height</code>, <code>max-height</code></td><td><code>px</code>, <code>rem</code>, <code>em</code>, <code>%</code>, <code>vw</code>, <code>auto</code></td></tr>
+<tr><td>Layout</td><td><code>display</code>, <code>flex-direction</code>, <code>flex-wrap</code>, <code>gap</code>, <code>row-gap</code>, <code>column-gap</code>, <code>justify-content</code>, <code>align-items</code>, <code>flex</code></td><td><code>display</code>: <code>block</code>, <code>inline</code>, <code>inline-block</code>, <code>flex</code>, <code>grid</code>, <code>none</code>. <code>flex</code>: a number.</td></tr>
+<tr><td>Grid</td><td><code>grid-template-columns</code></td><td><code>px</code>, <code>fr</code>, <code>auto</code>, <code>repeat(n, …)</code>, <code>repeat(auto-fit</code> or <code>auto-fill, minmax(&lt;px&gt;, 1fr))</code></td></tr>
+<tr><td>Effects</td><td><code>opacity</code>, <code>box-shadow</code></td><td>0 to 1. One shadow: x, y, blur, spread, colour, or <code>none</code>.</td></tr>
+<tr><td>Images</td><td><code>object-fit</code></td><td><code>contain</code>, <code>cover</code>, <code>fill</code>, <code>none</code>, <code>scale-down</code></td></tr>
+<tr><td>Lists</td><td><code>list-style</code>, <code>list-style-type</code></td><td><code>none</code>, <code>disc</code>, <code>circle</code>, <code>square</code>, <code>decimal</code></td></tr>
+</tbody>
+</table></div>
+<p>Any other property or value is ignored. <code>list-style</code> is handled by the code but is not in <code>STATIC-PROFILE.md</code>.</p>
+<p>There are no CSS background images. A declaration whose value contains <code>url(</code> is dropped everywhere except in <code>@font-face</code>, even for a path on the same site. So is any value that contains <code>http://</code> or <code>https://</code>.</p>
+<div class="req">
+<p>A client <span class="kw">MUST</span> ignore CSS <code>url()</code> values that point outside the site, <code>expression()</code> and <code>javascript:</code>.</p>
+<span class="src">Browser: <code>parse_css_declarations_capped</code> in <code>static_render.rs</code> drops a declaration containing <code>expression(</code>, <code>javascript:</code>, <code>http://</code>, <code>https://</code>, <code>@import</code>, or (outside <code>@font-face</code>) <code>url(</code>. Gateway: <code>sanitizeCss</code> in <code>sanitize.mjs</code> rewrites <code>url()</code> to site paths or drops it.</span>
+</div>
+
+<h2 id="s7-6"><span class="n">7.6</span> Media queries</h2>
+<p>Rules inside <code>@media</code> apply only while the condition holds.</p>
+<ul>
+<li>Features: <code>min-width</code> and <code>max-width</code> (in <code>px</code>, <code>rem</code> or <code>em</code>), and <code>prefers-color-scheme: dark</code> or <code>light</code>. Combine with <code>and</code> or commas. <code>screen</code> and <code>all</code> are accepted. Rules are re-evaluated when the window is resized or Basecamp's theme changes.</li>
+<li>Other at-rules, including <code>@import</code>, are ignored.</li>
+</ul>
+
+<h2 id="s7-7"><span class="n">7.7</span> Fonts</h2>
+<p>A site can bring its own fonts. Without them, text uses the generic families in section 7.5.</p>
+<p><code>@font-face</code> takes <code>font-family</code>, <code>src</code>, <code>font-weight</code> and <code>font-style</code>. <code>src</code> must be a site-relative path or an inline base64 <code>data:</code> font URL of at most 512 KiB. Up to 16 fonts per page, 4 MiB per font file.</p>
+<p>Although the CSS parser accepts <code>data:font/ttf</code>, <code>otf</code>, <code>woff</code> and <code>woff2</code> prefixes (as well as <code>application/x-font-ttf</code> and <code>application/font-woff</code>), the core's font isolator (<code>sanitize_and_isolate_font</code> in <code>cache.rs</code>) only loads raw TrueType (<code>.ttf</code>) and OpenType (<code>.otf</code>) SFNT files. WOFF and WOFF2 are refused, as are fonts declaring reserved system or interface family names. Each loaded font's <code>name</code> table is rewritten to a private family name (section 6.4). The gateway serves <code>.ttf</code>, <code>.otf</code>, <code>.woff</code> and <code>.woff2</code> to ordinary browsers.</p>
+
+<h2 id="s7-8"><span class="n">7.8</span> Images and SVG</h2>
+<h3 id="s7-8-1"><span class="n">7.8.1</span> Images</h3>
+<p>An <code>img</code> source may be:</p>
+<ul>
+<li>A site-relative path that resolves to a pinned entry. The file is verified, then its magic bytes must be PNG, JPEG, GIF or WebP, or it must be an SVG file of at most 64 KiB, drawn with the SVG subset below.</li>
+<li>An inline <code>data:image/png</code>, <code>jpeg</code>, <code>gif</code> or <code>webp</code> base64 URL of at most 256 KiB.</li>
+</ul>
+<p>A <code>cid://</code> source and any outside URL are not loaded. <code>object-fit</code> is supported (section 7.5).</p>
+<div class="tw"><table>
+<thead><tr><th>Image limit</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Raster file</td><td>4 MiB</td></tr>
+<tr><td>Width or height</td><td>4,096 px</td></tr>
+<tr><td>Pixels per image</td><td>16,777,216 (16 × 1024 × 1024)</td></tr>
+<tr><td>Pixels per page</td><td>67,108,864 (64 × 1024 × 1024)</td></tr>
+<tr><td>Inline <code>data:</code> image</td><td>256 KiB</td></tr>
+</tbody>
+</table></div>
+<div class="gap">
+<p><strong>Page pixel budget.</strong> Images already in the interface's memory cache can be drawn before the core's own count is added, so a page can reach about twice the per-page budget. Each image is still capped. Finding N1, partly fixed in 0.4.6.</p>
+</div>
+
+<h3 id="s7-8-2"><span class="n">7.8.2</span> SVG</h3>
+<p>Inline <code>&lt;svg&gt;</code> and SVG image files are not drawn by an SVG engine. The core turns a small subset into drawing operations on a canvas.</p>
+<ul>
+<li><strong>Elements:</strong> <code>svg</code>, <code>defs</code>, <code>g</code>, <code>path</code>, <code>use href="#id"</code>, <code>rect</code> (with <code>rx</code>/<code>ry</code>), <code>circle</code>, <code>polygon</code>. Other elements are skipped.</li>
+<li><strong>Attributes:</strong> <code>viewBox</code>, <code>width</code>, <code>height</code>, <code>fill</code>, <code>stroke</code>, <code>stroke-width</code>, <code>stroke-linecap</code>, <code>stroke-linejoin</code>, <code>opacity</code>, <code>transform="translate(x,y)"</code>, <code>aria-label</code>.</li>
+<li><strong>Rejected:</strong> the whole SVG is dropped if its text contains <code>&lt;script</code>, <code>&lt;foreignObject</code>, <code>&lt;iframe</code>, <code>&lt;embed</code>, <code>&lt;object</code>, <code>&lt;image</code>, <code>&lt;animate</code>, <code>&lt;set</code>, <code>&lt;!ENTITY</code>, <code>&lt;!DOCTYPE</code>, <code>javascript:</code>, <code>http://</code>, <code>https://</code>, <code>data:</code>, <code>file:</code>, <code>url(http</code>, <code>url(data</code>, or an inline <code>on*=</code> event handler, anywhere, case-insensitively. The standard <code>xmlns</code> and <code>xmlns:xlink</code> declarations are allowed.</li>
+</ul>
+<div class="tw"><table>
+<thead><tr><th>SVG limit</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>One inline SVG or SVG file</td><td>64 KiB</td></tr>
+<tr><td>Drawing operations per SVG</td><td>256</td></tr>
+<tr><td><code>defs</code> entries per SVG</td><td>128</td></tr>
+<tr><td><code>use</code> expansions per SVG</td><td>64</td></tr>
+<tr><td><code>polygon</code> tokens per element</td><td>4,096</td></tr>
+<tr><td>Path data per SVG</td><td>64 KiB</td></tr>
+<tr><td>Drawing operations per page</td><td>1,024</td></tr>
+<tr><td>Path data per page</td><td>128 KiB</td></tr>
+<tr><td>Canvas width or height</td><td>2,048 px</td></tr>
+<tr><td><code>viewBox</code> aspect ratio</td><td>at most 100 : 1</td></tr>
+</tbody>
+</table></div>
+<div class="note">
+<p><code>STATIC-PROFILE.md</code> says "max 512 draw ops" per SVG. The code stops at 256 (<code>MAX_SVG_OPS</code> in <code>sanitize.rs</code>).</p>
+</div>
+
+<h2 id="s7-9"><span class="n">7.9</span> Caps</h2>
+<div class="tw"><table>
+<thead><tr><th>Limit</th><th>Value</th><th>When passed</th></tr></thead>
+<tbody>
+<tr><td>HTML per page</td><td>512 KiB</td><td>Cut short</td></tr>
+<tr><td>Parsed nodes per page</td><td>6,000</td><td>Cut short</td></tr>
+<tr><td>Nesting depth</td><td>64</td><td>Cut short</td></tr>
+<tr><td>CSS per page, all sources</td><td>256 KiB</td><td>Rest ignored</td></tr>
+<tr><td>CSS rules</td><td>4,096</td><td>Rest ignored</td></tr>
+<tr><td>CSS declarations</td><td>16,384</td><td>Rest ignored</td></tr>
+<tr><td>Selectors per rule</td><td>64</td><td>Rest ignored</td></tr>
+<tr><td>Parts per selector</td><td>16</td><td>Selector never matches</td></tr>
+<tr><td>Linked stylesheets</td><td>16</td><td>Rest ignored</td></tr>
+<tr><td>Fonts</td><td>16 per page, 4 MiB each (raw TTF/OTF only)</td><td>Not loaded</td></tr>
+<tr><td><code>var()</code> depth</td><td>8</td><td>Not resolved</td></tr>
+<tr><td>CSS value nesting (<code>calc</code>, <code>repeat</code>, <code>color-mix</code>)</td><td>8</td><td>Dropped</td></tr>
+<tr><td>Images</td><td>section 7.8.1</td><td>Not drawn</td></tr>
+<tr><td>SVG</td><td>section 7.8.2</td><td>Not drawn or cut short</td></tr>
+<tr><td>Download buttons</td><td>16 per page</td><td>Not shown</td></tr>
+<tr><td>Title</td><td>200 characters</td><td>Cut short</td></tr>
+</tbody>
+</table></div>
+<p>Appendix B lists every limit across the browser, the gateway and the publisher.</p>
+
+<h2 id="s7-10"><span class="n">7.10</span> Authoring advice</h2>
+<h3 id="s7-10-1"><span class="n">7.10.1</span> How the gateway differs</h3>
+<p>The gateway serves pages to ordinary web browsers. It does not enforce the profile. It removes what is dangerous and lets the visitor's browser draw the rest, so a page can look richer at the gateway than in the Names Browser.</p>
+<div class="tw"><table>
+<thead><tr><th>Topic</th><th>Names Browser</th><th>Gateway</th></tr></thead>
+<tbody>
+<tr><td>Who draws the page</td><td>Qt Quick, profile only</td><td>The visitor's web browser, full HTML and CSS</td></tr>
+<tr><td>Scripts and <code>on*</code> handlers</td><td>Removed</td><td>Removed, and blocked by <code>script-src 'none'</code></td></tr>
+<tr><td>Unsupported CSS (e.g. <code>::before</code>, <code>position</code>, transitions)</td><td>Ignored</td><td>Passed through</td></tr>
+<tr><td><code>@import</code></td><td>Ignored</td><td>Kept only for a path on the same site</td></tr>
+<tr><td>SVG</td><td>Small subset drawn on a canvas</td><td>A wide allowlist of SVG elements; scripts, animation, <code>foreignObject</code> and outside loads removed</td></tr>
+<tr><td><code>meta</code></td><td><code>charset</code> only</td><td>A short allowlist of names; no <code>http-equiv</code></td></tr>
+<tr><td>Forms</td><td>Tag ignored, <code>input</code>, <code>select</code>, <code>button</code> removed</td><td>Cannot submit: <code>form-action 'none'</code> and a sandbox without forms</td></tr>
+<tr><td>Outside links</td><td>Confirm bar</td><td>Ordinary links, with <code>noopener noreferrer</code></td></tr>
+<tr><td>Interface added</td><td>Badge and address bar outside the page</td><td>A banner inside the page that the page cannot hide</td></tr>
+</tbody>
+</table></div>
+<p>The gateway's page CSP is <code>default-src 'none'</code> with <code>style-src 'self' 'unsafe-inline'</code>, <code>img-src 'self' data:</code>, <code>font-src 'self' data:</code>, <code>media-src 'self'</code>, and <code>'none'</code> for scripts, connections, objects, frames, form actions and base URIs. The HTTP header adds <code>frame-ancestors 'none'</code> and <code>sandbox allow-downloads</code>. Section 8 has the full list.</p>
+
+<h3 id="s7-10-2"><span class="n">7.10.2</span> Pages that look the same in both</h3>
+<ul>
+<li>Use only the elements in 7.2 and the properties in 7.5. Everything else works at the gateway and disappears in the Names Browser.</li>
+<li>Lay out with <code>display: flex</code>, <code>gap</code> and <code>grid-template-columns</code>. Do not rely on <code>position</code>, <code>float</code> or <code>::before</code>.</li>
+<li>Put colours in custom properties on <code>:root</code> and switch them in <code>@media (prefers-color-scheme: dark)</code>. Both clients honour it.</li>
+<li>Use <code>&lt;link rel="stylesheet"&gt;</code> or <code>&lt;style&gt;</code>, not <code>@import</code>.</li>
+<li>Put pictures in <code>img</code>, not in CSS <code>background-image</code> or <code>url()</code>. Use colours and <code>linear-gradient()</code> for backgrounds.</li>
+<li>Ship custom fonts as raw <code>.ttf</code> or <code>.otf</code> files. The gateway serves <code>.woff</code> and <code>.woff2</code>, but the Names Browser refuses them.</li>
+<li>Link files by site-relative paths, not <code>cid://</code>. The Names Browser loads only what resolves through the tree.</li>
+<li>Keep SVG to paths, rectangles, circles and polygons. Keep the text free of <code>http://</code>, <code>https://</code> and <code>data:</code>, even in comments, or the Names Browser drops the whole image.</li>
+<li>Do not hide content with CSS and expect it to be read. The Names Browser drops hidden boxes, including skip links.</li>
+<li>Use <code>details</code> and <code>summary</code> for anything you would toggle with a script.</li>
+<li>Do not count on same-page <code>#id</code> links. The Names Browser removes a link whose target is only a fragment.</li>
+<li>Write a real page for every path. Neither client runs a script, so a client-side router shows nothing.</li>
+</ul>
+<p>This specification's own pages follow this advice. Their stylesheet uses two declarations outside the profile, <code>overflow-x</code> and <code>border-collapse</code>, for ordinary browsers only.</p>
+
+<nav class="pn">
+<a href="../verification/"><small>Previous</small>6. Verification</a>
+<a href="../gateway/"><small>Next</small>8. Gateways</a>
+</nav>
+</main>
+</div>
+<footer class="foot">
+<p>lns://web · also served at web.lnsweb.online · Draft · 27 November 2026 · Report a site: nameswallet.app/abuse</p>
+</footer>
+</body>
+</html>

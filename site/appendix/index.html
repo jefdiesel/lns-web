@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appendices, references and changes · LNS web</title>
+<meta name="description" content="The lns-links/1 grammar, a table of every limit, a worked example, references and the document history.">
+<link rel="stylesheet" href="../style.css">
+<!--meta-->
+<meta name="keywords" content="LNS, LNS names, lns://, Logos, Logos Execution Zone, LEZ, Logos Storage, Names Browser, decentralized web, private names, content addressing, SHA-256, web accessibility, WCAG, specification">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://web.lnsweb.online/appendix/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LNS web">
+<meta property="og:title" content="Appendices, references and changes · LNS web">
+<meta property="og:description" content="The lns-links/1 grammar, a table of every limit, a worked example, references and the document history.">
+<meta property="og:url" content="https://web.lnsweb.online/appendix/">
+<meta property="og:image" content="https://web.lnsweb.online/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LNS web: The lns:// protocol. How an LNS name points to a website, and how every file is stored, checked and shown. Private names, accessibility, hash-checked files, no page code.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Appendices, references and changes · LNS web">
+<meta name="twitter:description" content="The lns-links/1 grammar, a table of every limit, a worked example, references and the document history.">
+<meta name="twitter:image" content="https://web.lnsweb.online/og.png">
+<!--/meta-->
+</head>
+<body>
+<!--skip--><a class="skip" href="#main">Skip to content</a><!--/skip-->
+<header class="top">
+<div class="bar">
+<a class="brand" href="../">LNS web</a>
+<span class="ver">Draft · 27 November 2026</span>
+</div>
+</header>
+<div class="layout">
+<!--side--><nav class="side" aria-label="Sections">
+<a class="s1" href="../">Overview</a>
+<a class="s1" href="../privacy/">2. Privacy</a>
+<a class="s1" href="../accessibility/">3. Accessibility</a>
+<a class="s1" href="../names/">4. Names and records</a>
+<a class="s1" href="../format/">5. Site format</a>
+<a class="s1" href="../verification/">6. Verification</a>
+<a class="s1" href="../profile/">7. Content profile</a>
+<a class="s1" href="../gateway/">8. Gateways</a>
+<a class="s1" href="../publishing/">9. Publishing</a>
+<a class="s1" href="../security/">10. Security</a>
+<a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1 here" href="../appendix/">Appendices</a>
+<a class="s2" href="#a">Appendix A. lns-links/1 grammar</a>
+<a class="s2" href="#b">Appendix B. Limits</a>
+<a class="s2" href="#c">Appendix C. A worked example</a>
+<a class="s2" href="#references">References</a>
+<a class="s2" href="#changes">Changes</a>
+</nav>
+<details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">Appendices</span></summary>
+<nav aria-label="Sections (mobile)">
+<a class="m1" href="../">Overview</a>
+<a class="m1" href="../privacy/">2. Privacy</a>
+<a class="m1" href="../accessibility/">3. Accessibility</a>
+<a class="m1" href="../names/">4. Names and records</a>
+<a class="m1" href="../format/">5. Site format</a>
+<a class="m1" href="../verification/">6. Verification</a>
+<a class="m1" href="../profile/">7. Content profile</a>
+<a class="m1" href="../gateway/">8. Gateways</a>
+<a class="m1" href="../publishing/">9. Publishing</a>
+<a class="m1" href="../security/">10. Security</a>
+<a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1 here" href="../appendix/">Appendices</a>
+<a class="m2" href="#a">Appendix A. lns-links/1 grammar</a>
+<a class="m2" href="#b">Appendix B. Limits</a>
+<a class="m2" href="#c">Appendix C. A worked example</a>
+<a class="m2" href="#references">References</a>
+<a class="m2" href="#changes">Changes</a>
+</nav></details><!--/side-->
+<main class="doc" id="main">
+<h1>Appendices, references and changes</h1>
+<p class="lede">The exact grammar of <code>lns-links/1</code>, every limit in one table, a worked example, the references, and the history of this document.</p>
+<p class="status">Appendix A is normative. Appendices B and C are informative: they restate the code at the builds listed in the Status section.</p>
+
+<h2 id="a">Appendix A. <code>lns-links/1</code> grammar</h2>
+<p>In ABNF (RFC 5234), with one change: quoted strings here are case-sensitive, so <code>"# lns-links/1"</code>, <code>"index"</code> and <code>"title"</code> match only in lower case. <code>HEXDIG</code> accepts <code>a-f</code> and <code>A-F</code>.</p>
+<pre><code>links-list   = first-line *( LF line )
+first-line   = *ws "# lns-links/1" *ws [ CR ]
+line         = *ws [ item *ws ] [ CR ]
+item         = index-dir / title-dir / comment / entry
+
+index-dir    = "#" *ws "index" 1*ws segment
+title-dir    = "#" *ws "title" 1*ws title-text
+comment      = "#" *text-char   ; any other "#" line
+entry        = segment [ "/" ] 1*ws cid [ 1*ws sha256 ]
+
+segment      = 1*seg-char       ; 1 to 255 bytes of UTF-8,
+                                ; and not "." or ".."
+cid          = 8*128( ALPHA / DIGIT )
+sha256       = 64HEXDIG
+title-text   = 1*text-char      ; first 200 characters kept
+
+ws           = SP / HTAB
+text-char    = &lt;any Unicode scalar value except
+                control characters other than HTAB&gt;
+seg-char     = &lt;any Unicode scalar value except
+                whitespace, control characters,
+                U+061C, U+200B to U+200F, U+2028,
+                U+2029, U+202A to U+202E,
+                U+2066 to U+2069, U+FEFF, and
+                "/" "\" "?" "#" "&lt;" "&gt;" DQUOTE "'"&gt;</code></pre>
+<p>Further rules that the grammar does not express:</p>
+<ol>
+<li>The whole list is at most 2,097,152 bytes and has at most 10,000 entries.</li>
+<li>No entry name appears twice in one list, whether as a file or a folder.</li>
+<li>At most one <code>index-dir</code> per list. Without one, the index name is <code>index.html</code>.</li>
+<li>A line whose content starts with <code>#</code> is never an entry. It is an <code>index-dir</code> if, after the <code>#</code> and any spaces, it is the word <code>index</code> followed by a space or tab or nothing; a <code>title-dir</code> likewise for <code>title</code>; otherwise a comment. An <code>index</code> line with no valid segment after it makes the list invalid.</li>
+<li>Parsers strip all leading and trailing whitespace from a line, not only <code>ws</code>. Publishers should write none.</li>
+<li>Any violation makes the whole list invalid. There is no partial parse.</li>
+<li>Entries carry a <code>sha256</code> in every list a client will follow (section 5.5.1).</li>
+</ol>
+<p>The canonical form a publisher writes is in section 5.6.</p>
+
+<h2 id="b">Appendix B. Limits</h2>
+<p>Each component enforces its own limits, so they differ. "—" means the component has no such limit or does not handle that input.</p>
+<h3 id="b-1">B.1 Names and records</h3>
+<div class="tw"><table>
+<thead><tr><th>Limit</th><th>Value</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Name length</td><td>1 to 32 characters</td><td>Logos Names spec §2; <code>links.rs</code></td></tr>
+<tr><td>Sealed record</td><td>12,288 bytes</td><td><code>core</code> <code>MAX_SEALED_RECORD_LEN</code></td></tr>
+<tr><td>Text entries per record</td><td>16</td><td><code>seal</code> <code>MAX_TEXTS</code></td></tr>
+<tr><td>Text key</td><td>1 to 32 characters</td><td><code>seal</code></td></tr>
+<tr><td>Text value</td><td>512 bytes</td><td><code>seal</code> (see 4.6)</td></tr>
+<tr><td>Sealed on-chain page</td><td>81,920 bytes</td><td><code>core</code> <code>MAX_SEALED_PAGE_LEN</code></td></tr>
+<tr><td>Page content type</td><td>1 to 64 bytes</td><td><code>seal</code></td></tr>
+<tr><td>Grace after expiry</td><td>30 days</td><td><code>core</code> <code>GRACE_MS</code> (fee mode; deposit mode uses <code>u64::MAX</code>)</td></tr>
+<tr><td>Commit-reveal wait (<code>Commit</code>)</td><td>15 minutes (10-minute window)</td><td><code>core</code> <code>MIN_COMMIT_AGE_MS</code>, <code>TIME_WINDOW_MS</code></td></tr>
+<tr><td>Commit-reveal wait (<code>CommitPublic</code>)</td><td>5 minutes (1-minute window; next LEZ 0.4.0 deployment)</td><td><code>core</code> <code>PUBLIC_MIN_COMMIT_AGE_MS</code>, <code>PUBLIC_TIME_WINDOW_MS</code></td></tr>
+<tr><td>Commitment lifetime</td><td>24 hours</td><td><code>core</code> <code>MAX_COMMIT_AGE_MS</code></td></tr>
+<tr><td>Address length</td><td>2,048 bytes</td><td><code>links.rs</code> <code>MAX_URL_BYTES</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="b-2">B.2 Site format</h3>
+<div class="tw"><table>
+<thead><tr><th>Limit</th><th>Value</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>List size</td><td>2 MiB</td><td><code>MAX_LINKS_LIST_BYTES</code></td></tr>
+<tr><td>Entries per list</td><td>10,000</td><td><code>MAX_LINKS_ENTRIES</code></td></tr>
+<tr><td>Folder depth</td><td>32</td><td><code>MAX_LINKS_DEPTH</code></td></tr>
+<tr><td>Segment</td><td>255 bytes</td><td><code>is_valid_segment_name</code></td></tr>
+<tr><td>CID</td><td>8 to 128 characters</td><td><code>storage.rs</code> <code>is_valid_cid</code></td></tr>
+<tr><td>On-chain root list</td><td>under 10,240 bytes</td><td><code>MAX_ONCHAIN_LINKS_BYTES</code></td></tr>
+<tr><td>Folder title</td><td>200 characters</td><td><code>parse_links_list</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="b-3">B.3 Per component</h3>
+<div class="tw"><table>
+<thead><tr><th>Limit</th><th>Names Browser</th><th>Gateway</th><th><code>lns publish</code></th></tr></thead>
+<tbody>
+<tr><td>One file</td><td>cached only up to 16 MiB</td><td>10 MiB shown inline, 25 MiB as a download</td><td>100 MiB</td></tr>
+<tr><td>Whole site</td><td>—</td><td>—</td><td>2,000 files, 200 MiB</td></tr>
+<tr><td>Root or folder list fetched</td><td>2 MiB</td><td>2 MiB</td><td>—</td></tr>
+<tr><td>On-chain page body</td><td>—</td><td>80 KiB</td><td>—</td></tr>
+<tr><td>Disk cache</td><td>200 MiB, oldest out first</td><td>—</td><td>—</td></tr>
+<tr><td>Folder-list cache</td><td>64 lists</td><td>2,000 lists / 16 MiB (plus 64 MiB blobs, 4,096 / 32 MiB renders)</td><td>—</td></tr>
+<tr><td>Last verified versions kept</td><td>256 names</td><td>—</td><td>—</td></tr>
+<tr><td>Downloads per page</td><td>16</td><td>—</td><td>—</td></tr>
+<tr><td>Previous tree read to diff</td><td>—</td><td>—</td><td>50,000 files, 50,000 folders</td></tr>
+<tr><td>Icon / avatar</td><td>12 KiB <code>data:</code> URL (~9 KiB raw), 256×256</td><td>—</td><td>12 KiB raw file, 256×256 (see 4.6)</td></tr>
+</tbody>
+</table></div>
+<p>The <code>lns publish</code> site limits are defaults that <code>lns.json</code> can change (<code>maxFiles</code>, <code>maxBytes</code>, <code>maxFileBytes</code>). The gateway's file limits are its defaults (<code>GATEWAY_MAX_INLINE</code>, <code>GATEWAY_MAX_DOWNLOAD</code>).</p>
+<h3 id="b-4">B.4 Rendering (Names Browser)</h3>
+<div class="tw"><table>
+<thead><tr><th>Limit</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>HTML document</td><td>512 KiB</td></tr>
+<tr><td>CSS, all sheets together</td><td>256 KiB</td></tr>
+<tr><td>Parsed DOM nodes</td><td>6,000</td></tr>
+<tr><td>DOM depth</td><td>64</td></tr>
+<tr><td>CSS rules</td><td>4,096</td></tr>
+<tr><td>CSS declarations</td><td>16,384</td></tr>
+<tr><td>Selectors per rule</td><td>64</td></tr>
+<tr><td>Parts per selector</td><td>16</td></tr>
+<tr><td>Linked stylesheets</td><td>16</td></tr>
+<tr><td><code>@font-face</code> rules</td><td>16</td></tr>
+<tr><td><code>var()</code> nesting</td><td>8</td></tr>
+<tr><td>CSS value nesting (<code>calc</code>, <code>repeat</code>, <code>color-mix</code>)</td><td>8</td></tr>
+<tr><td>Inline SVG / SVG file</td><td>64 KiB each; 256 draw operations, 128 <code>defs</code>, 64 <code>use</code> expansions, 4,096 polygon tokens, 64 KiB path data each; 1,024 ops and 128 KiB path data per page; 2,048 px canvas</td></tr>
+<tr><td>Raster image</td><td>4 MiB, 4,096 pixels a side, 16 megapixels</td></tr>
+<tr><td>Inline <code>data:</code> image</td><td>256 KiB</td></tr>
+<tr><td>Images per page</td><td>64 megapixels in all</td></tr>
+<tr><td>Site font</td><td>4 MiB (raw TTF/OTF only; inline <code>data:</code> font 512 KiB)</td></tr>
+<tr><td>Page title</td><td>200 characters</td></tr>
+</tbody>
+</table></div>
+<p>Values from <code>static_render.rs</code>, <code>sanitize.rs</code>, <code>cache.rs</code> and <code>logic.mjs</code>. The Static Profile document gives 512 draw operations per SVG; the code allows 256, and the code is what runs. Section 7 has the full content profile.</p>
+
+<h2 id="c">Appendix C. A worked example</h2>
+<p>A three-file site for the name <code>alice</code>. The SHA-256 values are real, computed from the files shown. The CIDs are placeholders: real ones come from the Logos Storage node at upload time and look like <code>zDvZRwzm…</code>.</p>
+<h3 id="c-1">C.1 The folder</h3>
+<pre><code>alice-site/
+├ lns.json
+└ site/
+  ├ index.html
+  ├ style.css
+  └ docs/
+    └ intro.html</code></pre>
+<p><code>site/index.html</code> (223 bytes):</p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;Alice&lt;/title&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Alice&lt;/h1&gt;
+&lt;p&gt;&lt;a href="docs/intro.html"&gt;Read the intro&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p><code>site/style.css</code> (83 bytes):</p>
+<pre><code>body { margin: 0 auto; max-width: 640px;
+       padding: 24px; font-family: sans-serif; }</code></pre>
+<p>(One line in the real file; wrapped here.) <code>site/docs/intro.html</code> (204 bytes) is like <code>index.html</code>, with the title and heading "Intro", the stylesheet at <code>../style.css</code>, and a link <code>../</code> back home.</p>
+
+<h3 id="c-2">C.2 <code>lns.json</code></h3>
+<pre><code>{
+  "name": "alice",
+  "folder": "site",
+  "title": "Alice",
+  "storage": "http://127.0.0.1:8183"
+}</code></pre>
+<p>Publish with <code>lns publish --lns-only</code>, since this example has no <code>https</code> host.</p>
+
+<h3 id="c-3">C.3 The lists</h3>
+<p>The <code>docs</code> folder list, 103 bytes. It has no <code># index</code> line because the folder has no <code>index.html</code>:</p>
+<pre><code># lns-links/1
+intro.html CIDintrohtml 8986a160b6637317a7e5511bda9eb9adf9a2cf41522513e2f447b38cc20b9533</code></pre>
+<p>Its SHA-256:</p>
+<pre><code>46340f143bb7c2c813699541963a6f7fc0775f0e21eaf842c35729f9dbc6647d</code></pre>
+<p>The root list, 306 bytes:</p>
+<pre><code># lns-links/1
+# title Alice
+# index index.html
+docs/ CIDdocslist 46340f143bb7c2c813699541963a6f7fc0775f0e21eaf842c35729f9dbc6647d
+index.html CIDindexhtml a997679004baf5f689a05eebe1562f34389c39300e4b5daf65253a8b7313c1b9
+style.css CIDstylecss e78baba75d251d30dcb66c13397bd8f0600205b9c20bec3f1a8bc6d6b5557574</code></pre>
+<p>Its SHA-256, which goes in the record:</p>
+<pre><code>46e9b7064d5ff69a69d2cd6a40235c933f35955d254d5fefd47f00c5b12a07f8</code></pre>
+<p>The <code>docs</code> line carries the hash of the <code>docs</code> list above, so changing <code>intro.html</code> would change both lists and the record.</p>
+
+<h3 id="c-4">C.4 The record update</h3>
+<p><code>lns publish</code> uploads the five blobs, then runs (with the real root CID):</p>
+<pre><code>names profile alice --cid CIDrootlist \
+  --set cid.sha256=46e9b7064d5ff69a69d2cd6a40235c933f35955d254d5fefd47f00c5b12a07f8 \
+  --set cid.type=links</code></pre>
+<p>After it lands, the record's text entries include:</p>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td><code>cid</code></td><td><code>CIDrootlist</code> (the real root CID)</td></tr>
+<tr><td><code>cid.sha256</code></td><td><code>46e9b706…12a07f8</code></td></tr>
+<tr><td><code>cid.type</code></td><td><code>links</code></td></tr>
+</tbody>
+</table></div>
+<p>Now <code>lns://alice/docs/intro.html</code> resolves through the root list, the <code>docs</code> list and the file, each checked against the hash above it, as in section 1.3.</p>
+
+<h3 id="c-5">C.5 This site</h3>
+<p>This document is itself published this way. Its <code>lns.json</code>:</p>
+<pre><code>{
+  "name": "web",
+  "folder": "site",
+  "title": "LNS web",
+  "storage": "http://127.0.0.1:18183/api/storage/v1",
+  "rpc": "https://lez.nameswallet.app/",
+  "registry": "6Yxj5k8AiuBSuMAYVQFGrYKjJGUSSaWWgoB9D9XXN3gA",
+  "names": "names-lez04"
+}</code></pre>
+
+<h2 id="references">References</h2>
+<h3 id="ref-normative">Normative</h3>
+<dl>
+<dt>RFC 2119</dt>
+<dd>S. Bradner, "Key words for use in RFCs to Indicate Requirement Levels", BCP 14, March 1997. <code>https://www.rfc-editor.org/rfc/rfc2119</code></dd>
+<dt>RFC 8174</dt>
+<dd>B. Leiba, "Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words", BCP 14, May 2017. <code>https://www.rfc-editor.org/rfc/rfc8174</code></dd>
+<dt>RFC 5234</dt>
+<dd>D. Crocker and P. Overell, "Augmented BNF for Syntax Specifications: ABNF", January 2008. <code>https://www.rfc-editor.org/rfc/rfc5234</code></dd>
+<dt>FIPS 180-4</dt>
+<dd>NIST, "Secure Hash Standard (SHS)", August 2015. Defines SHA-256.</dd>
+<dt>RFC 9106</dt>
+<dd>A. Biryukov and others, "Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications", September 2021. Used to derive a name's keys.</dd>
+<dt>Logos Names specification</dt>
+<dd>"Logos Names: specification", version 2, draft (<code>SPEC.md</code> in the Logos Names repository). Names, derivation, record and page layouts, text entries, changing a name.</dd>
+<dt>LNS Static Profile v1</dt>
+<dd><code>STATIC-PROFILE.md</code> in the Names Browser source. The content profile of section 7.</dd>
+</dl>
+<h3 id="ref-informative">Informative</h3>
+<dl>
+<dt>LNS web security report</dt>
+<dd>"LNS web: security report", 27 November 2026. 85 findings across all review rounds, the trust model and the claim wording used in sections 2, 10 and 11. Not yet published.</dd>
+<dt>Names Browser source</dt>
+<dd>Names Browser 0.4.6 / core 0.3.6 (<code>lns-browser</code>, commit <code>4a3c32a</code>): <code>basecamp/qml/logic.mjs</code>, <code>Main.qml</code>, and <code>basecamp-module/rust-lib/src/</code> (<code>links.rs</code>, <code>sanitize.rs</code>, <code>static_render.rs</code>, <code>cache.rs</code>, <code>storage.rs</code>, <code>lib.rs</code>). Not yet in a public repository. The public repository <code>github.com/jefdiesel/LNS_Browser</code> still holds the older WebKit line (0.3.0), which this document does not describe.</dd>
+<dt>Gateway and publisher source</dt>
+<dd><code>lns-gateway</code>: <code>serve.mjs</code>, <code>sanitize.mjs</code>, <code>reserved.mjs</code>, <code>links.mjs</code>, <code>derive.mjs</code>, <code>storage.mjs</code>, <code>publish.mjs</code>, <code>single-publish.mjs</code>, with its <code>README.md</code> and <code>GATEWAY.md</code>. The round-3 version described here is not yet in a public repository.</dd>
+<dt>Logos Storage</dt>
+<dd>The Logos content-addressed storage network. Its REST API (<code>/api/storage/v1</code>) is used to upload and fetch blobs by CID.</dd>
+<dt>LEZ</dt>
+<dd>The Logos Execution Zone, the chain that holds the LNS registry. Version 0.4 testnet line (rc3); JSON-RPC <code>getAccountView</code>.</dd>
+<dt>borsh</dt>
+<dd>The binary encoding used for records and pages. <code>https://borsh.io</code></dd>
+</dl>
+
+<h2 id="changes">Changes</h2>
+<div class="entry">
+<p class="when">27 November 2026 · Gateway domain</p>
+<h3>Gateway moved to lnsweb.online</h3>
+<p>2026-11-27: gateway moved to lnsweb.online; nameswallet.app subdomains redirect. Sites are now served at <code>&lt;name&gt;.lnsweb.online</code>, and old <code>&lt;name&gt;.nameswallet.app</code> addresses redirect permanently (301, path and query kept). Host forms and examples updated throughout; deployment (§8.10) describes the move; shared domain (§8.11, §10.5.3) rewritten: G7 is reduced, not closed, until <code>lnsweb.online</code> is on the Public Suffix List. The Names Wallet site, its abuse page, the browser download and the RPC stay on <code>nameswallet.app</code>.</p>
+</div>
+<div class="entry">
+<p class="when">27 November 2026 · Privacy first</p>
+<h3>Privacy moved to section 2; planned 0.4 registry features</h3>
+<p>Privacy is now section 2 and covers all of LNS: names never on chain (Argon2id), holders and owner tags, commit-reveal and private registration, payments to receiving keys, browsing, publishing and known gaps (§2.1 to §2.12). Accessibility is section 3, and the other sections moved down: names §4, format §5, verification §6, content profile §7, gateways §8, publishing §9, security §10, reviews §11. The Abstract leads with privacy, a "Privacy at a glance" list follows it, and §1.2 lists the design goals. Added §4.10, planned subnames and prices for the 0.4 registry (not built), and the planned gateway host form <code>blog--alice.lnsweb.online</code> (§8.2). The gateway's headers now list <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code>, sent on every response since 27 November 2026 (§8.5.3).</p>
+</div>
+<div class="entry">
+<p class="when">27 November 2026 · Review pass</p>
+<h3>Accuracy review and missing topics</h3>
+<p>2026-11-27: review pass: added how to view a site (§1.4) and versions/roadmap noting LEZ 0.4.0 migration and superseded WebKit 0.3.0 (§1.6); added getting and holding a name with commit-reveal waits, deposits, locked/reserved shortlist counts and private vs public holders (§4.9); added subname notes (§4.1, §8.2), Logos Storage operations, persistence, seed peer and discovery notes (§5.11), and Cloudflare gateway deployment and zero-Worker cost model (§8.10, renumbering Shared domain to §8.11 and Trust to §8.12); expanded <code>cid://</code> parsing vs navigation/subresource refusal (§4.7, §6.2.2, §7.3), on-chain page size/cost/RPC rules (§4.5), record text-key scope (§4.4), avatar raw-bytes vs <code>data:</code> URL limits (§4.6, §9.5), and owner removal/abuse reporting (§8.7, §8.8); fixed code mismatches on TTF/OTF-only font isolation in Names Browser (§6.4, §7.7, §7.10.2, B.4), <code>lns://</code> normalisation (§4.1), gateway sanitizer vs static profile wording (§8.5.2), gateway Storage file caps (§10.2.3), SVG rejection/cap lists (§7.8.2, B.4), and Appendix B limits.</p>
+</div>
+<div class="entry">
+<p class="when">27 November 2026 · Draft 1</p>
+<h3>First edition as a specification</h3>
+<p>Replaces the one-page "LNS web standards" summary first published at <code>lns://web</code> earlier the same day. New: abstract, status, terminology and RFC 2119 requirements; numbered sections on names and records, the <code>lns-links/1</code> format, verification, the content profile, gateways, publishing, security and privacy; the review log kept from the earlier page; the grammar, limits and example appendices.</p>
+</div>
+<nav class="pn">
+<a href="../reviews/"><small>Previous</small>11. Reviews</a>
+</nav>
+</main>
+</div>
+<footer class="foot">
+<p>lns://web · also served at web.lnsweb.online · Draft · 27 November 2026 · Report a site: nameswallet.app/abuse</p>
+</footer>
+</body>
+</html>

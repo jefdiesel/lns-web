@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LNS web</title>
+<meta name="description" content="A specification of LNS web: how LNS names point to websites, how sites are stored and checked, and how they are shown.">
+<link rel="stylesheet" href="style.css">
+<!--meta-->
+<meta name="keywords" content="LNS, LNS names, lns://, Logos, Logos Execution Zone, LEZ, Logos Storage, Names Browser, decentralized web, private names, content addressing, SHA-256, web accessibility, WCAG, specification">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://web.lnsweb.online/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LNS web">
+<meta property="og:title" content="LNS web">
+<meta property="og:description" content="A specification of LNS web: how LNS names point to websites, how sites are stored and checked, and how they are shown.">
+<meta property="og:url" content="https://web.lnsweb.online/">
+<meta property="og:image" content="https://web.lnsweb.online/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LNS web: The lns:// protocol. How an LNS name points to a website, and how every file is stored, checked and shown. Private names, accessibility, hash-checked files, no page code.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LNS web">
+<meta name="twitter:description" content="A specification of LNS web: how LNS names point to websites, how sites are stored and checked, and how they are shown.">
+<meta name="twitter:image" content="https://web.lnsweb.online/og.png">
+<!--/meta-->
+</head>
+<body>
+<!--skip--><a class="skip" href="#main">Skip to content</a><!--/skip-->
+<header class="top">
+<div class="bar">
+<a class="brand" href="index.html">LNS web</a>
+<span class="ver">Draft · 27 November 2026</span>
+</div>
+</header>
+<div class="layout">
+<!--side--><nav class="side" aria-label="Sections">
+<a class="s1 here" href="./">Overview</a>
+<a class="s2" href="#abstract">Abstract</a>
+<a class="s2" href="#glance">Privacy at a glance</a>
+<a class="s2" href="#status">Status of this document</a>
+<a class="s2" href="#conventions">Conventions and terminology</a>
+<a class="s2" href="#s1">1. Introduction</a>
+<a class="s1" href="privacy/">2. Privacy</a>
+<a class="s1" href="accessibility/">3. Accessibility</a>
+<a class="s1" href="names/">4. Names and records</a>
+<a class="s1" href="format/">5. Site format</a>
+<a class="s1" href="verification/">6. Verification</a>
+<a class="s1" href="profile/">7. Content profile</a>
+<a class="s1" href="gateway/">8. Gateways</a>
+<a class="s1" href="publishing/">9. Publishing</a>
+<a class="s1" href="security/">10. Security</a>
+<a class="s1" href="reviews/">11. Reviews</a>
+<a class="s1" href="appendix/">Appendices</a>
+</nav>
+<details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">Overview</span></summary>
+<nav aria-label="Sections (mobile)">
+<a class="m1 here" href="./">Overview</a>
+<a class="m2" href="#abstract">Abstract</a>
+<a class="m2" href="#glance">Privacy at a glance</a>
+<a class="m2" href="#status">Status of this document</a>
+<a class="m2" href="#conventions">Conventions and terminology</a>
+<a class="m2" href="#s1">1. Introduction</a>
+<a class="m1" href="privacy/">2. Privacy</a>
+<a class="m1" href="accessibility/">3. Accessibility</a>
+<a class="m1" href="names/">4. Names and records</a>
+<a class="m1" href="format/">5. Site format</a>
+<a class="m1" href="verification/">6. Verification</a>
+<a class="m1" href="profile/">7. Content profile</a>
+<a class="m1" href="gateway/">8. Gateways</a>
+<a class="m1" href="publishing/">9. Publishing</a>
+<a class="m1" href="security/">10. Security</a>
+<a class="m1" href="reviews/">11. Reviews</a>
+<a class="m1" href="appendix/">Appendices</a>
+</nav></details><!--/side-->
+<main class="doc" id="main">
+<h1>LNS web: the lns:// protocol</h1>
+<p class="lede">How an LNS name points to a website, how the site's files are stored and checked, and how they are shown. Written as a specification, in plain English.</p>
+<p class="status">Draft, 27 November 2026. Describes Names Browser 0.4.6 with core 0.3.6, the gateway at <code>&lt;name&gt;.lnsweb.online</code> (round 3, live), and <code>lns publish</code>, on the LEZ 0.4 testnet line.</p>
+
+<h2 id="abstract">Abstract</h2>
+<p>LNS is built for privacy first. The chain never learns a name: the registry knows each one only by an identifier derived with a slow, memory-hard hash, and keeps what it resolves to encrypted. It does not store who holds a name, and a private holder's account is never shown (a path specified but not yet run on LEZ 0.4). Pages run no code, so they cannot track the people who read them. Accessibility is the second core goal: a site must be readable by everyone, including people who use assistive technology (section 3).</p>
+<p>LNS web lets anyone publish a website under an LNS name and open it as <code>lns://name</code>. The name's record on the LEZ chain pins the SHA-256 of one small text file, the root list. The root list names each file and folder of the site by its Logos Storage content ID and its SHA-256, and each folder has a list of its own. A client resolves the name, fetches the lists and files from Logos Storage, refuses any byte that does not match the hash pinned above it, and draws the page under a fixed content profile that runs no page code. This document specifies what each party can and cannot learn, the record fields, the <code>lns-links/1</code> list format, the checks a client makes, the content profile, the HTTPS gateway, and the <code>lns publish</code> tool. It also says plainly what the design does not yet protect against.</p>
+
+<h2 id="glance">Privacy at a glance</h2>
+<ul>
+<li><strong>Names:</strong> never on chain, only an Argon2id identifier. A guessable name is still public (section 2.2).</li>
+<li><strong>Holders:</strong> the record keeps a tag, not an account. A private holder is hidden (not yet run on LEZ 0.4); a public one can be found (section 2.3).</li>
+<li><strong>Registration:</strong> commit, then reveal; the commitment shows nothing. A private registration hides the account, once that path runs on LEZ 0.4 (section 2.4).</li>
+<li><strong>Payments:</strong> private by default when a name has receiving keys. A public account on a name shows its balance (section 2.5).</li>
+<li><strong>Browsing:</strong> your RPC sees which names you open, Storage peers see your IP address and CIDs, and pages see nothing (sections 2.6 to 2.10).</li>
+<li><strong>Publishing:</strong> the record update, the whole file tree and your address to your Storage node are public (section 2.11).</li>
+<li><strong>Accessibility</strong> is the second core goal, next to privacy (section 3).</li>
+</ul>
+
+<h2 id="status">Status of this document</h2>
+<ul>
+<li><strong>Draft</strong>, dated 27 November 2026. This is the first edition written as a specification. It replaces the one-page "LNS web standards" summary that was published here before.</li>
+<li>It describes these builds:
+<ul>
+<li><strong>Names Browser 0.4.6</strong> with <strong>core 0.3.6</strong>, the Logos Basecamp app (native renderer, no web engine). The earlier WebKit browser line (LNS Browser 0.3.0 / core 0.2.0) is superseded and not covered here.</li>
+<li>The <strong>gateway</strong> at <code>&lt;name&gt;.lnsweb.online</code>, round 3 (sanitizer revision <code>s3</code>), live.</li>
+<li><strong><code>lns publish</code></strong> from the same source as the gateway.</li>
+<li>The <strong>LNS registry</strong> currently deployed on the <strong>LEZ 0.4 testnet</strong> line (rc3), program account <code>6Yxj5k8A…XXN3gA</code> (in full in Appendix C.5). LEZ 0.4.0 is released and the registry moves to it in a new deployment (section 1.6 and section 4.9). Tokens and names on testnet have no money value.</li>
+</ul>
+</li>
+<li>It records what the code does today. Everything here can change, and nothing is stable until a later edition says so. Where this document and the code disagree, the code is what runs; please report the difference.</li>
+<li>History is in <a href="appendix/#changes">Changes</a>.</li>
+</ul>
+
+<h2 id="conventions">Conventions and terminology</h2>
+<p>The key words <span class="kw">MUST</span>, <span class="kw">MUST NOT</span>, <span class="kw">REQUIRED</span>, <span class="kw">SHALL</span>, <span class="kw">SHALL NOT</span>, <span class="kw">SHOULD</span>, <span class="kw">SHOULD NOT</span>, <span class="kw">RECOMMENDED</span>, <span class="kw">NOT RECOMMENDED</span>, <span class="kw">MAY</span> and <span class="kw">OPTIONAL</span> in this document are to be read as described in BCP 14 (RFC 2119 and RFC 8174) when, and only when, they appear in capitals, as shown here.</p>
+<p>A requirement is stated only where the current code enforces it, and each one says where. Requirements are shown in a box like this:</p>
+<div class="req">
+<p>A client <span class="kw">MUST</span> refuse any file whose SHA-256 differs from its pinned hash.</p>
+<span class="src">Each box ends with where the rule is enforced in the code.</span>
+</div>
+<p>Text without a capitalised key word describes what the current implementation does. It is not a requirement on other implementations.</p>
+<p>Sizes: 1 KiB is 1,024 bytes and 1 MiB is 1,048,576 bytes. Hashes are written in lower-case hex. Examples use the name <code>alice</code>. Long hashes are shortened with "…" where noted.</p>
+
+<h3 id="glossary">Terms</h3>
+<dl>
+<dt>LNS name</dt>
+<dd>A name in the Logos Name Service, such as <code>alice</code>: 1 to 32 characters of <code>a-z</code>, <code>0-9</code> and <code>-</code>, written bare (section 4.1).</dd>
+<dt>Record</dt>
+<dd>What a name resolves to: an encrypted profile stored by the LNS registry on LEZ, holding up to 16 text entries. A site is set through text entries in the record (section 4.4).</dd>
+<dt>Page (on-chain page)</dt>
+<dd>A second, larger encrypted slot each name has on chain, up to about 80 KiB. It can hold a one-page site or a small root list (section 4.5).</dd>
+<dt>CID</dt>
+<dd>A Logos Storage content ID. Clients use it only to find bytes; the bytes are checked by SHA-256, not by the CID.</dd>
+<dt>Pinned hash</dt>
+<dd>The SHA-256 written next to a CID by the step above it: the record pins the root list, and each list pins its files and subfolders.</dd>
+<dt>Root list</dt>
+<dd>The <code>lns-links/1</code> list for the site's top folder. Its CID and hash are in the record.</dd>
+<dt>Folder list</dt>
+<dd>The <code>lns-links/1</code> list for any other folder. It is pinned by a line in its parent's list.</dd>
+<dt>Client</dt>
+<dd>Anything that resolves <code>lns://</code> addresses and shows or serves the result. The Names Browser and the gateway are both clients.</dd>
+<dt>Gateway</dt>
+<dd>A client that serves LNS sites over HTTPS to ordinary web browsers, at <code>&lt;name&gt;.lnsweb.online</code> (section 8).</dd>
+<dt>Publisher</dt>
+<dd>A tool that turns a folder into lists, uploads it, and updates the record. Here that is <code>lns publish</code> (section 9).</dd>
+<dt>RPC</dt>
+<dd>The LEZ sequencer's JSON-RPC endpoint that a client asks for a name's record. By default <code>https://lez.nameswallet.app/</code>.</dd>
+<dt>Site path</dt>
+<dd>The part of an <code>lns://</code> address after the name, such as <code>/docs/intro.html</code>.</dd>
+</dl>
+
+<h2 id="s1"><span class="n">1.</span> Introduction</h2>
+
+<h3 id="s1-1"><span class="n">1.1</span> Three parts</h3>
+<dl>
+<dt>Names Browser</dt>
+<dd>An app for Logos Basecamp. It draws pages natively with Qt Quick. It has no web engine for pages: no WebKit, no Chromium, and no JavaScript engine for pages. It checks every file it fetches from Logos Storage against the hash pinned for it before drawing it. Small on-chain pages and name icons come straight from the record through the RPC.</dd>
+<dt>Gateway</dt>
+<dd>A server that shows LNS sites to ordinary web browsers at <code>https://&lt;name&gt;.lnsweb.online</code>. It makes the same hash checks, strips scripts, and puts a banner on every page that says it is a user site.</dd>
+<dt><code>lns publish</code></dt>
+<dd>A command-line tool. It hashes a site folder on your machine, uploads what changed to Logos Storage, and has your own <code>names</code> tool sign one record update.</dd>
+</dl>
+
+<h3 id="s1-2"><span class="n">1.2</span> Design goals</h3>
+<ol>
+<li><strong>Privacy.</strong> The chain never learns a name or a private holder (the private path is not yet run on LEZ 0.4), payments go to private receiving keys by default, and pages run no code, so they cannot track readers. Section 2 says what each party can still see.</li>
+<li><strong>Accessibility.</strong> Sites are documents that everyone can read, including with assistive technology (section 3).</li>
+<li><strong>Integrity.</strong> Every file is checked against a hash pinned by the record, so no server can change what you see.</li>
+<li><strong>Low, flat cost.</strong> A site of any size changes with one record update.</li>
+</ol>
+<p>In one paragraph: one thing is on chain per site, the root list's CID and hash in the name's record. Everything else is found by CID and checked by hash, folder by folder. So a site of any size changes with one record update, whose fee does not depend on the site's size. Pages are documents, not programs: no page code runs, and a page cannot make the client fetch anything outside its own site.</p>
+
+<h3 id="s1-3"><span class="n">1.3</span> The life of a request</h3>
+<p>What a client does to show <code>lns://alice/docs/intro.html</code>:</p>
+<ol class="steps">
+<li><strong>Parse the address.</strong> The name is <code>alice</code> and the site path is <code>/docs/intro.html</code> (section 4.7).</li>
+<li><strong>Derive the name's keys.</strong> Argon2id over the name gives a public identifier and a private key. The identifier gives the address of the record account. The chain never sees the name (section 4.2).</li>
+<li><strong>Read the record.</strong> Ask the RPC for the record account, open the sealed profile with the key, check that it belongs to <code>alice</code>, and read <code>cid</code>, <code>cid.sha256</code> and <code>cid.type</code> (sections 4.3 and 4.4).</li>
+<li><strong>Fetch the root list.</strong> Get the bytes for <code>cid</code> from Logos Storage. Their SHA-256 must equal <code>cid.sha256</code>, or the site is refused (section 6.2).</li>
+<li><strong>Walk the folders.</strong> Parse the root list, find the line <code>docs/</code>, fetch that folder list by its CID and check it against the hash on that line (section 5.7).</li>
+<li><strong>Fetch the file.</strong> Find <code>intro.html</code> in the <code>docs</code> list, fetch it, and check it against its hash (section 6.2).</li>
+<li><strong>Render.</strong> Draw the page under the content profile. Its stylesheet <code>../style.css</code> resolves to <code>/style.css</code> and goes through the same lookup and check (section 7).</li>
+<li><strong>Show it.</strong> The page is shown as verified. If any check failed, nothing unverified is shown; the client reports what failed (section 6.7).</li>
+</ol>
+<p>Every file fetched from Logos Storage is tied, by a chain of hashes, to the record:</p>
+<pre><code>record          cid.sha256 = 46e9b706…  (pins the root list)
+└ root list     docs/ … 46340f14…       (pins the docs list)
+  └ docs list   intro.html … 8986a160…  (pins the file)
+    └ intro.html  the bytes whose SHA-256 is 8986a160…</code></pre>
+<p>The record itself is the one link not checked by a hash: it comes from the RPC. Section 10.4 explains what that means.</p>
+
+<h3 id="s1-4"><span class="n">1.4</span> How to view a site</h3>
+<p>There are two ways to open an LNS site:</p>
+<ul>
+<li><strong>Names Browser (for full hash checks).</strong> Get Names Browser 0.4.6 (with core 0.3.6) from <code>nameswallet.app/browser</code> and install it in Logos Basecamp. Type <code>lns://alice</code>, <code>lns://alice/docs/intro.html</code>, or the short form <code>alice</code> or <code>alice/docs/intro.html</code> in the address bar (section 4.7). Every file from Logos Storage is checked against its pinned SHA-256 on your machine before it is drawn.</li>
+<li><strong>Any ordinary web browser (via the gateway).</strong> Open <code>https://alice.lnsweb.online/</code> or <code>https://alice.lnsweb.online/docs/intro.html</code>. Nothing needs to be installed, and the gateway checks hashes and strips scripts, but you trust the gateway operator, its RPC and Cloudflare (section 8.12).</li>
+</ul>
+
+<h3 id="s1-5"><span class="n">1.5</span> Scope</h3>
+<p>This document covers how a site is named, laid out, stored, pinned, checked, drawn, served and published. It summarises getting and holding an LNS name (section 4.9) and how Logos Storage is used (section 5.11); for the full registry wire format and transactions see the Logos Names specification, and for the storage protocol itself see Logos Storage. Basecamp itself is out of scope.</p>
+
+<h3 id="s1-6"><span class="n">1.6</span> Versions and the road ahead</h3>
+<ul>
+<li><strong>LEZ 0.4.0 and the next registry.</strong> LEZ 0.4.0 is released. The current live registry runs on the LEZ 0.4 rc3 testnet (<code>6Yxj5k8A…XXN3gA</code>), where every registration waits 15 minutes between commit and reveal. The registry moves to LEZ 0.4.0 in a new deployment, which adds a 5-minute commit-reveal wait for public registrations while keeping 15 minutes for private holders (section 4.9).</li>
+<li><strong>WebKit browser line superseded.</strong> The earlier WebKit line (LNS Browser 0.3.0 / core 0.2.0, which ran sandboxed page JavaScript through a loopback server and still sits in the public GitHub repository <code>LNS_Browser</code>) is superseded by the native 0.4.x line and is not covered by this specification (section 10.5.6).</li>
+</ul>
+<div class="note">
+<p><strong>Planned, not built.</strong> Site features such as forms and payments are planned as built-in parts that the browser draws itself. A site would ask for them in its record with a stated reason, and the user would approve each one against the content hash. Pages would still run no code. Light-client proofs or signed records to close RPC forgery (section 10.4), and a second Storage seed-peer operator (section 2.7.1), are also planned. Nothing of this exists yet, and this document does not specify it.</p>
+</div>
+
+<nav class="pn">
+<span></span>
+<a href="privacy/"><small>Next</small>2. Privacy considerations</a>
+</nav>
+</main>
+</div>
+<footer class="foot">
+<p>lns://web · also served at web.lnsweb.online · Draft · 27 November 2026 · Report a site: nameswallet.app/abuse</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. Privacy considerations · LNS web</title>
+<meta name="description" content="What LNS keeps private and what it does not: names, holders, registration, payments, browsing and publishing.">
+<link rel="stylesheet" href="../style.css">
+<!--meta-->
+<meta name="keywords" content="LNS, LNS names, lns://, Logos, Logos Execution Zone, LEZ, Logos Storage, Names Browser, decentralized web, private names, content addressing, SHA-256, web accessibility, WCAG, specification">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://web.lnsweb.online/privacy/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LNS web">
+<meta property="og:title" content="2. Privacy considerations · LNS web">
+<meta property="og:description" content="What LNS keeps private and what it does not: names, holders, registration, payments, browsing and publishing.">
+<meta property="og:url" content="https://web.lnsweb.online/privacy/">
+<meta property="og:image" content="https://web.lnsweb.online/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LNS web: The lns:// protocol. How an LNS name points to a website, and how every file is stored, checked and shown. Private names, accessibility, hash-checked files, no page code.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2. Privacy considerations · LNS web">
+<meta name="twitter:description" content="What LNS keeps private and what it does not: names, holders, registration, payments, browsing and publishing.">
+<meta name="twitter:image" content="https://web.lnsweb.online/og.png">
+<!--/meta-->
+</head>
+<body>
+<!--skip--><a class="skip" href="#main">Skip to content</a><!--/skip-->
+<header class="top">
+<div class="bar">
+<a class="brand" href="../">LNS web</a>
+<span class="ver">Draft · 27 November 2026</span>
+</div>
+</header>
+<div class="layout">
+<!--side--><nav class="side" aria-label="Sections">
+<a class="s1" href="../">Overview</a>
+<a class="s1 here" href="../privacy/">2. Privacy</a>
+<a class="s2" href="#s2-1">2.1 Who sees what</a>
+<a class="s2" href="#s2-2">2.2 Names are never on chain</a>
+<a class="s2" href="#s2-3">2.3 Holders</a>
+<a class="s2" href="#s2-4">2.4 Registration</a>
+<a class="s2" href="#s2-5">2.5 Payments to a name</a>
+<a class="s2" href="#s2-6">2.6 Browsing: the RPC</a>
+<a class="s2" href="#s2-7">2.7 Browsing: Storage peers</a>
+<a class="s2" href="#s2-8">2.8 Browsing: the gateway</a>
+<a class="s2" href="#s2-9">2.9 On your machine</a>
+<a class="s2" href="#s2-10">2.10 What pages cannot learn</a>
+<a class="s2" href="#s2-11">2.11 Publishing</a>
+<a class="s2" href="#s2-12">2.12 Known gaps</a>
+<a class="s1" href="../accessibility/">3. Accessibility</a>
+<a class="s1" href="../names/">4. Names and records</a>
+<a class="s1" href="../format/">5. Site format</a>
+<a class="s1" href="../verification/">6. Verification</a>
+<a class="s1" href="../profile/">7. Content profile</a>
+<a class="s1" href="../gateway/">8. Gateways</a>
+<a class="s1" href="../publishing/">9. Publishing</a>
+<a class="s1" href="../security/">10. Security</a>
+<a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../appendix/">Appendices</a>
+</nav>
+<details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">2. Privacy</span></summary>
+<nav aria-label="Sections (mobile)">
+<a class="m1" href="../">Overview</a>
+<a class="m1 here" href="../privacy/">2. Privacy</a>
+<a class="m2" href="#s2-1">2.1 Who sees what</a>
+<a class="m2" href="#s2-2">2.2 Names are never on chain</a>
+<a class="m2" href="#s2-3">2.3 Holders</a>
+<a class="m2" href="#s2-4">2.4 Registration</a>
+<a class="m2" href="#s2-5">2.5 Payments to a name</a>
+<a class="m2" href="#s2-6">2.6 Browsing: the RPC</a>
+<a class="m2" href="#s2-7">2.7 Browsing: Storage peers</a>
+<a class="m2" href="#s2-8">2.8 Browsing: the gateway</a>
+<a class="m2" href="#s2-9">2.9 On your machine</a>
+<a class="m2" href="#s2-10">2.10 What pages cannot learn</a>
+<a class="m2" href="#s2-11">2.11 Publishing</a>
+<a class="m2" href="#s2-12">2.12 Known gaps</a>
+<a class="m1" href="../accessibility/">3. Accessibility</a>
+<a class="m1" href="../names/">4. Names and records</a>
+<a class="m1" href="../format/">5. Site format</a>
+<a class="m1" href="../verification/">6. Verification</a>
+<a class="m1" href="../profile/">7. Content profile</a>
+<a class="m1" href="../gateway/">8. Gateways</a>
+<a class="m1" href="../publishing/">9. Publishing</a>
+<a class="m1" href="../security/">10. Security</a>
+<a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../appendix/">Appendices</a>
+</nav></details><!--/side-->
+<main class="doc" id="main">
+<h1><span class="n">2.</span> Privacy considerations</h1>
+<p class="lede">Privacy is the main promise of LNS. This section says what LNS keeps private and what it does not, for every part of it: the name on chain, who holds it, registering it, paying it, opening a site and publishing one. Pages themselves learn nothing about you.</p>
+<p class="status">Describes the LNS registry on the LEZ 0.4 testnet line (as specified in the Logos Names specification), Names Browser 0.4.6 with core 0.3.6, the gateway at <code>&lt;name&gt;.lnsweb.online</code> (round 3, live) and <code>lns publish</code>, as checked on 27 November 2026. Finding IDs are row labels in the consolidated security report of 27 November 2026, which is not yet published; section 11 summarises it.</p>
+
+<h2 id="s2-1"><span class="n">2.1</span> Who sees what</h2>
+<p>A short map of the rest of this section. Each row links to the details.</p>
+<div class="tw"><table>
+<thead><tr><th>Who</th><th>Learns</th><th>Never learns</th></tr></thead>
+<tbody>
+<tr><td>The chain (anyone reading it)</td><td>A 32-byte identifier per name, a sealed record, an owner tag, expiry and amounts paid; a public holder's account; any name published with <code>SetPrimary</code> (<a href="#s2-2">2.2</a> to <a href="#s2-5">2.5</a>)</td><td>The name, unless they guess it; a private holder's account; who received a private payment</td></tr>
+<tr><td>Your LEZ RPC</td><td>Which record accounts you read, when, and from which IP address (<a href="#s2-6">2.6</a>)</td><td>The names, unless it guesses them</td></tr>
+<tr><td>Logos Storage peers</td><td>Your IP address and the CIDs you fetch (<a href="#s2-7">2.7</a>)</td><td>Anything else about you</td></tr>
+<tr><td>Gateway operator and Cloudflare</td><td>A gateway visitor's IP address, the full URL and the page (<a href="#s2-8">2.8</a>). The same operator runs the default RPC and the seed peer, so Names Browser users who keep those defaults are seen as in the two rows above.</td><td>Anything a Names Browser user fetches through their own RPC and Storage peers</td></tr>
+<tr><td>The page you open</td><td>Nothing (<a href="#s2-10">2.10</a>)</td><td>Your time, tabs, history, files, input or address</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="s2-2"><span class="n">2.2</span> Names are never on chain</h2>
+<p>The registry never needs a name. Every account address and event, and every instruction that acts on a name, uses a 32-byte identifier derived from the name with Argon2id, a slow, memory-hard hash (section 4.2). The one exception is <code>SetPrimary</code>, a reverse record in which an account publishes the name it wants to be shown as; it puts that name on chain in the clear, and the Logos Names specification asks clients never to write it. What the name resolves to is sealed under a key derived the same way, so the registry program stores the bytes and cannot read them. There is no list of names, and nothing on chain links one record to another.</p>
+<div class="req">
+<p>Every registry instruction that registers, changes, renews, transfers or releases a name <span class="kw">MUST</span> identify it only by its identifier, never by the name.</p>
+<span class="src">The <code>Instruction</code> enum in <code>core/src/lib.rs</code>: <code>Register</code>, <code>Renew</code>, <code>SetRecord</code>, <code>SetPage</code>, <code>Transfer</code> and <code>Release</code> take <code>id: NameId</code>; <code>Commit</code> and <code>CommitPublic</code> take only a commitment; accounts come from <code>name_seeds(id)</code>. Only <code>SetPrimary</code> takes a name. The derivation is in Logos Names specification, section 3, and the gateway's <code>derive.mjs</code>.</span>
+</div>
+<p><strong>What this protects.</strong> Someone who reads the whole chain cannot list the names on it. To find a name, they must guess it and pay one Argon2id derivation (64 MiB of memory, about 70 to 140 ms on a laptop) for each guess. The memory cost is what slows GPUs: a dictionary run costs about 50 times more than with the older PBKDF2 derivation.</p>
+<p><strong>What it does not protect.</strong></p>
+<ul>
+<li>The salt is the same for every name, every registry and both testnet and mainnet, so that any client can find any name and names carry over. So a dictionary of likely names is computed once and then works on every registry, now and later. Five million common names take under an hour on one GPU (Logos Names specification, section 1).</li>
+<li>Anyone who knows or guesses a name can resolve it and open its record. That is what makes a name usable.</li>
+<li>Treat any name someone might guess as public. Only an unguessable name stays hidden.</li>
+</ul>
+
+<h2 id="s2-3"><span class="n">2.3</span> Holders</h2>
+<p>A record does not store who holds the name. It keeps an <strong>owner tag</strong> in its place: <code>SHA-256("logos-names/v5/owner" ‖ id ‖ account)</code>. The tag names no account, and one account's tags for two names are unrelated. No instruction's effects or events carry an account.</p>
+<div class="req">
+<p>The registry <span class="kw">MUST</span> store the holder only as an owner tag, never as an account.</p>
+<span class="src"><code>owner_tag</code> in <code>core/src/lib.rs</code>; the record's <code>owner</code> field holds the tag (Logos Names specification, section 5).</span>
+</div>
+<p>Who can see what depends on the kind of account that holds the name:</p>
+<dl>
+<dt>Public holder</dt>
+<dd>Signs each change from a public LEZ account, so the chain shows that account touching some record. Worse, the tag is a plain hash: anyone who knows a name can test every public account that ever appeared on chain against its record and find the holder, long after the fact. Today the Names module registers names to a public account in the open wallet.</dd>
+<dt>Private holder</dt>
+<dd>Holds the name under a LEZ private account and sends privacy-preserving transactions: the registry runs inside a proof made on the holder's own machine, and the chain sees only the change to the record, never the account. The cost is time: each change takes a local proof of minutes (section 4.9). This path has not yet been run on LEZ 0.4 (section 2.12).</dd>
+</dl>
+<p>The Logos Names specification asks conforming clients never to tie a name to an account: to publish only receiving keys, never display an address or the keys behind a name, and write no reverse record (Logos Names specification, section 1). The Names module can still set a public account on a name when its holder asks (section 2.5).</p>
+
+<h2 id="s2-4"><span class="n">2.4</span> Registration</h2>
+<p>Registering takes two transactions, a commitment and then a reveal (section 4.9):</p>
+<ul>
+<li><strong>The commitment</strong> is <code>SHA-256("logos-names/v5/commitment" ‖ id ‖ tag ‖ secret)</code>, with 32 random bytes the client keeps. It shows nothing about the name, its identifier or its future holder.</li>
+<li><strong>The reveal</strong> (<code>Register</code>) names the identifier and the secret. The program recomputes the commitment with the payer's tag, so a reveal seen pending cannot be replayed for another account.</li>
+</ul>
+<div class="req">
+<p>The registry <span class="kw">MUST</span> refuse a reveal unless it matches a commitment for the payer's own tag that is old enough and less than 24 hours old.</p>
+<span class="src"><code>commitment</code>, <code>MIN_COMMIT_AGE_MS</code>, <code>PUBLIC_MIN_COMMIT_AGE_MS</code> and <code>MAX_COMMIT_AGE_MS</code> in <code>core/src/lib.rs</code>.</span>
+</div>
+<p>What an observer of the chain learns:</p>
+<div class="tw"><table>
+<thead><tr><th>Item</th><th>Public registration</th><th>Private registration</th></tr></thead>
+<tbody>
+<tr><td>The name</td><td>No (only its identifier, at the reveal)</td><td>No (only its identifier)</td></tr>
+<tr><td>The holder's account</td><td>Yes: it signs both transactions and pays</td><td>No: the proof hides it</td></tr>
+<tr><td>The deposit or fee</td><td>Yes, and which account paid it</td><td>The amount arriving, not who paid</td></tr>
+<tr><td>When</td><td>Yes</td><td>Yes</td></tr>
+</tbody>
+</table></div>
+<p>The deposit sits in the name's own deposit account, so its size is public. In fee mode, the expiry is in the record in the clear and the fee arrives in the treasury.</p>
+
+<h2 id="s2-5"><span class="n">2.5</span> Payments to a name</h2>
+<p>A name can carry two kinds of payment address in its sealed record: private receiving keys (a nullifier public key and a viewing public key) and a public account.</p>
+<ul>
+<li><strong>Private by default.</strong> When a name offers receiving keys, a client pays it privately, with a shielded transfer to those keys. Each payment lands on a fresh private account that only the holder can find, so the recipient is always hidden. Sent from a private account, the sender and the amount are hidden too. Sent from a public account, they are visible.</li>
+<li><strong>A public account on the name</strong> shows that account, and so its balance and history, to anyone who resolves the name. A name that points only at receiving keys shows keys that reveal nothing about funds.</li>
+</ul>
+<div class="req">
+<p>A client <span class="kw">SHOULD</span> pay a name through its private receiving keys whenever the name offers them.</p>
+<span class="src">Logos Names specification, section 6 ("Paying a name"); the Names module's <code>send</code> uses the private keys if there are any, and <code>receive_privately</code> publishes them and removes any public account.</span>
+</div>
+
+<h2 id="s2-6"><span class="n">2.6</span> Browsing: the RPC</h2>
+<p>The Names Browser asks the RPC for the record live, on every page load and every link click (<code>callNamesWithRetry("resolve", …)</code> in <code>Main.qml</code>). So the RPC operator learns:</p>
+<ul>
+<li>which names you open, and when (it sees record addresses; with a dictionary of identifiers it can tell the names);</li>
+<li>your IP address, unless you reach the RPC through something that hides it;</li>
+<li>roughly how you move between sites, from the order of lookups.</li>
+</ul>
+<p>The default RPC, <code>lez.nameswallet.app</code>, is run by the same operator as the gateway and sits behind Cloudflare, so Cloudflare sees the same requests.</p>
+<div class="gap">
+<p><strong>Not yet protected</strong> (X3, open). The fix would be a local light client that follows LEZ state itself, or private lookups that hide which account is asked for. Until then, choose an RPC you trust, or run your own.</p>
+</div>
+
+<h2 id="s2-7"><span class="n">2.7</span> Browsing: Storage peers</h2>
+<div class="req">
+<p>The Names Browser <span class="kw">MUST</span> fetch site files from Logos Storage as private downloads that do not advertise the CID to the network.</p>
+<span class="src"><code>storage_download_chunks</code> is called with private on and advertise off (<code>Main.qml</code>; <code>lib.rs</code>). The core does not log CIDs (B11).</span>
+</div>
+<p>A peer that serves you a file still sees your IP address and the CID you asked for. Because a CID names one file, a peer that knows which site uses that CID can tell which site you are reading.</p>
+<h3 id="s2-7-1"><span class="n">2.7.1</span> The built-in seed peer</h3>
+<p>When you have set no Storage peers of your own, the browser connects to one built-in seed peer, so that sites load on a fresh install (<code>effective_storage_peers</code> in <code>lib.rs</code>). That peer is the gateway operator's own Storage node, the same one the gateway reads from. While it is in use, it sees your IP address and which files you fetch. It cannot change them.</p>
+<ul>
+<li>It is on by default and can be turned off in Settings. Basecamp's Storage node also finds other peers on its own.</li>
+<li>The browser does not dial it until your settings have loaded, and if they cannot be read it stays off (<code>Main.qml</code>, <code>logic.mjs</code>; B28).</li>
+<li>It is refreshed every five minutes, not on every page (B23).</li>
+</ul>
+<div class="gap">
+<p><strong>Partly addressed</strong> (B23). There is one seed operator, it is on by default, and it is the same party that runs the gateway and the default RPC. A second, independent seed operator would help; so would turning it off by default once Storage peer discovery is reliable on its own.</p>
+</div>
+
+<h2 id="s2-8"><span class="n">2.8</span> Browsing: the gateway</h2>
+<p>A visitor who opens <code>https://alice.lnsweb.online/</code> in an ordinary web browser is seen by:</p>
+<ul>
+<li><strong>Cloudflare</strong>, which ends TLS. It sees the visitor's IP address, the full URL and the page.</li>
+<li><strong>The gateway operator</strong>, for requests that Cloudflare does not answer from its cache. The gateway's code writes no per-request log; it logs only errors, such as a failed cache purge (<code>serve.mjs</code>). What Cloudflare logs is outside it.</li>
+</ul>
+<p>The RPC and Storage see the gateway, not the visitor. The gateway keeps an index on disk of real names that have been opened through it, with their derived keys, so that known names skip the Argon2id step (<code>KnownNamesIndex</code> in <code>flood.mjs</code>, at most 100,000 names). It holds names, not visitors or times. It is still a list of names in the clear, which the chain itself never has.</p>
+<p>What the gateway sends limits what leaves the page:</p>
+<ul>
+<li>No cookies, ever: the gateway never sends <code>Set-Cookie</code>.</li>
+<li><code>Referrer-Policy: no-referrer</code> (<code>applySecurityHeaders</code> in <code>serve.mjs</code>).</li>
+<li>No scripts, no forms, no outside images, fonts or styles: the CSP allows only the site's own files (<code>'self'</code>) and <code>data:</code> images and fonts.</li>
+<li>A <code>Permissions-Policy</code> that turns off camera, microphone, location and similar features.</li>
+</ul>
+<p>For privacy from the gateway operator and Cloudflare, open the site in the Names Browser instead.</p>
+
+<h2 id="s2-9"><span class="n">2.9</span> On your machine</h2>
+<p>The Names Browser keeps Favorites, History, the last verified version of each site, icons and cached files in its own data folder. Its state files are written atomically, readable only by you (files 0600, folder 0700; <code>write_private_file_atomic</code> in <code>lib.rs</code>).</p>
+<p><strong>Clear history</strong> removes visited sites, the last verified versions, their icons and their cached files (<code>history_clear</code> and <code>purge_history_derived_state</code> in <code>lib.rs</code>; B22). It also removes cached files for Favorites, which then download again (B30). It does not remove:</p>
+<ul>
+<li>the Back and Forward lists of open tabs;</li>
+<li>Recent downloads, and files you saved to Downloads;</li>
+<li>data held by Basecamp's own Storage node.</li>
+</ul>
+
+<h2 id="s2-10"><span class="n">2.10</span> What pages cannot learn</h2>
+<p>Because no page code runs (section 10.2.2), a page cannot read anything about the visitor or report it: not the time, other tabs, history, files, or input. Because a page cannot make the client fetch anything outside its own pinned site, it cannot use tracking pixels, outside fonts or remote images to report a visit.</p>
+<p>One small channel is left. CSS can choose which of the site's own files to load, for example a different image for a narrow screen. Those requests go to Storage peers or to the gateway, never to a server the page names, so only the parties in sections 2.7 and 2.8 could see them.</p>
+<p>What a site owner can learn is limited to what the network already shows: if the owner also runs a Storage node that holds the site's files, that node sees the visitors who fetch from it, as in section 2.7. In the Names Browser, an outside link opens only after the user confirms. From then on the outside site sees the visit as it would any other.</p>
+
+<h2 id="s2-11"><span class="n">2.11</span> Publishing</h2>
+<p>Publishing makes a site public on purpose. What it reveals:</p>
+<ul>
+<li><strong>The record update.</strong> The chain sees a change to the name's record, and when. A public holder's account is seen signing it; a private holder's is not (section 2.3).</li>
+<li><strong>The CIDs.</strong> The record pins the root list, and every list names each file and folder of the site, so the whole tree is public, including files that no page links to. Leave out of the site folder anything you do not want published.</li>
+<li><strong>Your address to the Storage node.</strong> The Storage node you upload to sees your IP address and holds and serves the files. Peers that fetch them can see that node's address.</li>
+<li><strong>Old versions.</strong> A record keeps pointing to the newest root, but earlier lists and files stay available for as long as some Storage node holds them. Removing a file from a site does not remove it from Storage.</li>
+</ul>
+<p><code>lns publish</code> computes every hash on your machine and never reads your keys. It talks to your Storage node, your RPC, and, if you set one, your HTTPS host.</p>
+
+<h2 id="s2-12"><span class="n">2.12</span> Known gaps</h2>
+<div class="gap">
+<ul>
+<li><strong>Guessable names are public.</strong> One shared salt means one dictionary serves every registry (section 2.2).</li>
+<li><strong>Public holders can be found</strong> by anyone who knows the name, at any time (section 2.3). Today the Names module registers to public accounts.</li>
+<li><strong>The private-holder path has not yet been run on LEZ 0.4</strong> (Logos Names specification, section 8). Until it is, private holding and private registration are specified but not proven on this chain.</li>
+<li><strong>Amounts and times are public</strong>: deposits, fees, expiry and when a record changes (section 2.4).</li>
+<li><strong>The RPC sees your lookups</strong> (X3, section 2.6).</li>
+<li><strong>The seed peer</strong> is on by default and run by the gateway operator (B23, section 2.7.1).</li>
+<li><strong>Gateway visitors</strong> are seen by Cloudflare and, on cache misses, by the gateway operator (section 2.8).</li>
+<li><strong>Clear history</strong> leaves Back and Forward lists, downloads and Basecamp's Storage data (section 2.9).</li>
+<li><strong>Published files stay</strong> in Storage after you remove them from a site (section 2.11).</li>
+</ul>
+</div>
+<nav class="pn">
+<a href="../"><small>Previous</small>LNS web: the lns:// protocol</a>
+<a href="../accessibility/"><small>Next</small>3. Accessibility</a>
+</nav>
+</main>
+</div>
+<footer class="foot">
+<p>lns://web · also served at web.lnsweb.online · Draft · 27 November 2026 · Report a site: nameswallet.app/abuse</p>
+</footer>
+</body>
+</html>
