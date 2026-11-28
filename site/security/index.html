@@ -53,6 +53,7 @@
 <a class="s2" href="#s10-6">10.6 Claims</a>
 <a class="s2" href="#s10-7">10.7 Next</a>
 <a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../gated/">12. Gated sites</a>
 <a class="s1" href="../appendix/">Appendices</a>
 </nav>
 <details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">10. Security</span></summary>
@@ -75,23 +76,25 @@
 <a class="m2" href="#s10-6">10.6 Claims</a>
 <a class="m2" href="#s10-7">10.7 Next</a>
 <a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../gated/">12. Gated sites</a>
 <a class="m1" href="../appendix/">Appendices</a>
 </nav></details><!--/side-->
 <main class="doc" id="main">
 <h1><span class="n">10.</span> Security considerations</h1>
 <p class="lede">What can attack an LNS site or its visitors, what each part checks, what each role still has to trust, and the limits that are known and not yet fixed.</p>
-<p class="status">Describes Names Browser 0.4.6 with core 0.3.6, the gateway at <code>&lt;name&gt;.lnsweb.online</code> (round 3, live) and <code>lns publish</code>, as checked on 27 November 2026. Finding IDs such as X1 or G7 are row labels in the consolidated security report of 27 November 2026, which is not yet published; section 11 summarises it. No professional audit has been done.</p>
+<p class="status">Describes Names Browser 0.4.6 with core 0.3.6, the browser in Names Wallet for Android (branch <code>wallet-04-fix</code>, not yet released), the gateway at <code>&lt;name&gt;.lnsweb.online</code> (round 3, live, including <code>/.lns/raw/&lt;cid&gt;</code>) and <code>lns publish</code>, as checked on 27 November 2026 and updated 28 November 2026 for video/audio (10.2.6) and planned gated sites (10.2.7, pending <code>lez_nft</code> v3 deployment on the LEZ 0.4 testnet). Finding IDs such as X1 or G7 are row labels in the consolidated security report of 27 November 2026, which is not yet published; section 11 summarises it. No professional audit has been done.</p>
 
 <h2 id="s10-1"><span class="n">10.1</span> Threats</h2>
 <p>The design assumes each of these may be hostile:</p>
 <div class="tw"><table>
 <thead><tr><th>Threat</th><th>What it can try</th></tr></thead>
 <tbody>
-<tr><td>A hostile site</td><td>Run code, load outside resources, track the visitor, hang or exhaust the client with crafted HTML, CSS, SVG, fonts or images, spoof the browser's interface, poison another site's cached files, or trick the visitor into saving a file.</td></tr>
+<tr><td>A hostile site</td><td>Run code, load outside resources, track the visitor, hang or exhaust the client with crafted HTML, CSS, SVG, fonts or images, ship a media file built to exploit a demuxer or decoder bug, track a visitor through media loads, exhaust data, disk or memory with large media files, spoof the browser's interface, poison another site's cached files, or trick the visitor into saving a file.</td></tr>
 <tr><td>A hostile LEZ RPC</td><td>Return a false record or on-chain page for any name, hide a name, return huge or slow answers, or redirect the client elsewhere.</td></tr>
 <tr><td>A hostile or withholding Storage peer</td><td>Send wrong bytes for a CID, send nothing, or send slowly. Watch which CIDs a client asks for.</td></tr>
 <tr><td>A hostile gateway operator or CDN</td><td>Serve anything under any name to web visitors, or read and change pages in transit. Cloudflare ends TLS for the gateway.</td></tr>
 <tr><td>Phishing through names</td><td>Register a name that looks official, such as a word like <code>claim</code> or <code>support</code>, or one close to a real project's name, and make its page look like a trusted site.</td></tr>
+<tr><td>A cheating ticket seller, leaking member, or compromised box office (planned, gated sites)</td><td>Wrap garbage instead of the current content key on a ticket resale, try to front-run or replay a ticket offer, leak epoch or file keys to non-members, or (if a box office is compromised) mint or accept offers with the creator key.</td></tr>
 </tbody>
 </table></div>
 <p>Out of scope: a compromised user machine, a compromised wallet, and attacks on the LEZ chain's own consensus.</p>
@@ -135,11 +138,41 @@
 </div>
 <p>This stops a hostile RPC from turning the gateway against other hosts or exhausting its memory. It does not stop a false answer (section 10.4).</p>
 
+<h3 id="s10-2-6"><span class="n">10.2.6</span> Video and audio</h3>
+<p>Applies to clients that play video and audio under the rules of section 7.11: the browser in Names Wallet for Android (0.5.36, not yet released) and Names Browser 0.4.10 (in progress, not released), plus the gateway's media and raw-route serving (live). Released Names Browsers (0.4.6 to 0.4.9) do not play media.</p>
+<div class="tw"><table>
+<thead><tr><th>Risk</th><th>Mitigations</th><th>What is left</th></tr></thead>
+<tbody>
+<tr><td><strong>Decoder or demuxer bugs.</strong> Media parsing is a long-standing source of remote-code bugs.</td><td>Nothing is parsed before a tap or click. Only bytes that match the publisher's pinned SHA-256 reach the decoder, so a Storage peer, the gateway or the network cannot inject a file. The platform's own decoders do the work and the OS updates them (on Android, the WebView renderer sandbox and media codec processes, with the browser in its own <code>:browser</code> process apart from the wallet; in Names Browser 0.4.10, the computer's own player). The size cap limits input, and on Android, Settings &gt; Browser &gt; Video and audio &gt; Off turns media off.</td><td>A hostile publisher can still pin a malicious file. Playing it exposes the OS decoder to it. The hash proves who published the file, not that it is safe.</td></tr>
+<tr><td><strong>Tracking.</strong></td><td>Same-site files only. Outside URLs are refused in markup and again by the request filter; gateway CSP includes <code>media-src 'self'</code>. Nothing downloads at page view, so there is no autoplay beacon in Names clients. On Android, each player's address carries a per-page-view random token so a page cannot trigger a load from an <code>img</code>, CSS or link.</td><td>The byte source (your Storage node or the gateway raw route) sees a request when you play, revealing that you fetched that CID (and your IP, for the gateway). The size probe (<code>HEAD</code> on the raw route) at page load also tells the source which media CIDs the page holds.</td></tr>
+<tr><td><strong>Size: data, disk and memory.</strong></td><td>The cap is enforced on bytes counted as they arrive, whatever size the source declared. The copy streams to a temporary file, never into RAM. On Android, checked copies for one page are capped at <code>max(2 × cap, 100 MB)</code> and deleted when you leave the page or close the browser, a metered network brings a question above 10 MB or when the size is unknown, and a page has at most 16 media files. Names Browser 0.4.10 keeps checked copies until it exits, its next start or 24 hours, and allows 32 media elements a page.</td><td>A file under the cap still costs its size in data once you tap play.</td></tr>
+<tr><td><strong>Sizes and partial content.</strong></td><td>A size reported by a source is only a hint. Byte ranges are served only from the checked copy. The checked copy is not added to the shared verified cache; on Android it belongs to one page view.</td><td>A lying source can show a wrong size or make a file look too big, which is the same as withholding it (section 10.5.2).</td></tr>
+<tr><td><strong>In-page size and refusal lines.</strong> The size line ("Video, 2.1 MB…") and refusal lines sit inside the page, so page CSS can hide or cover them.</td><td>The download is capped and checked whatever the page displays. On Android, the status line ("Checking the video before it plays…", "Video refused: it doesn't match the hash in the site's record.") and the metered-network question are native views outside the page's reach.</td><td>A page can hide the file's size before the tap. The cap and the metered-network question still apply.</td></tr>
+<tr><td><strong>Wait before playing.</strong></td><td>The Android browser shows download and check progress on screen ("Checking the video before it plays… 40%").</td><td>There is no progressive streaming: a large file plays only after it has fully downloaded and passed the hash check. That is by design.</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="s10-2-7"><span class="n">10.2.7</span> Gated sites (planned)</h3>
+<div class="note">
+<p><strong>Planned, not deployed.</strong> Threat model for LNS Gate v1 (section 12), pending deployment of <code>lez_nft</code> v3 on the LEZ 0.4 testnet.</p>
+</div>
+<div class="tw"><table>
+<thead><tr><th>Risk</th><th>Mitigations</th><th>What is left</th></tr></thead>
+<tbody>
+<tr><td><strong>Key sharing.</strong></td><td>Key sharing cannot be prevented cryptographically, only bounded: epoch keys form a backward hash chain, so a leaked epoch key <code>K(e)</code> opens epochs up to <code>e</code> and never future ones; a leaked per-file key opens only one file. On a resale or gift, the next publish starts a new epoch and cuts the seller off from new content.</td><td>A member or former holder can always copy plaintext they saw or share keys for epochs they already opened.</td></tr>
+<tr><td><strong>Sale front-running and replay.</strong></td><td><code>AcceptOffer</code> names one specific <code>Offer</code> PDA; competing offers simply compete. The buyer's ML-KEM-768 <code>holder_key</code> is inside the buyer's own signed <code>MakeOffer</code> transaction, so nobody can swap the recipient key. Each offer PDA is consumed once; a second accept fails because ownership changed. The local read path has nothing to replay.</td><td>An unaccepted offer sits in escrow until <code>expires_at</code> (suggested 1 hour), after which anyone can trigger <code>CancelOffer</code> for a full refund.</td></tr>
+<tr><td><strong>Cheating resale seller wrapping garbage.</strong></td><td>The chain cannot verify the contents of <code>sealed</code> in v1, so the collection stores <code>head_commit = SHA-256("lns-gate/v1/head" ‖ K_head)</code>. The buyer's wallet checks <code>head_commit</code> immediately on open and refuses a mismatched key with a warning. Because the buyer's <code>holder_key</code> is on chain, the owner's next publish wraps the real key into <code>lns-gate.ring</code>, restoring access automatically.</td><td>A cheating seller delays the buyer until the owner's next publish. Proving the wrap inside the seller's private proof, or a fraud-proof refund, is deferred past v1.</td></tr>
+<tr><td><strong>Box-office compromise.</strong></td><td>The optional <code>lns gate box-office</code> job holds only the collection's creator key and the non-transferable house ticket's key, never the LNS name's wallet and never the epoch chain seed.</td><td>A compromised box office exposes current content and lets an attacker accept offers or mint tickets to itself, never steal the LNS name or control future seeds.</td></tr>
+<tr><td><strong>Wallet key isolation and plaintext leaks.</strong></td><td><code>open_ticket</code> uses a per-ticket derived ML-KEM-768 holder secret key (never the account's viewing key <code>vsk</code>) under domain <code>lns-gate/v1/wrap</code>, and returns only the 32-byte <code>K(epoch)</code> (never the secret key or shared secret), so crafted wraps cannot open private LEZ notes. Unwrapped keys and plaintext stay in RAM only (zeroised on lock or close), never written to disk or WebView cache.</td><td>A compromised device or wallet process is out of scope (section 10.1).</td></tr>
+<tr><td><strong>Owner withholding and public metadata.</strong></td><td>On a first sale, the current key lands in the same transaction as the ticket. Ciphertext, rings and the gateway's members-only notice are static and CDN-cached (zero Worker cost), and decrypting runs locally on the device.</td><td>Future content still depends on the owner publishing honestly. Gated folder names, file counts and sizes, live ticket count (from ring size) and old ciphertext remain public.</td></tr>
+</tbody>
+</table></div>
+
 <h2 id="s10-3"><span class="n">10.3</span> Who you trust</h2>
 <h3 id="s10-3-1"><span class="n">10.3.1</span> Names Browser user</h3>
 <ul>
 <li><strong>Your LEZ RPC</strong>, fully, for what a name points to. It can point a name at other content, hide a name, and see which names you open (section 10.4 and section 2.6).</li>
-<li><strong>Logos Storage, including the built-in seed peer</strong>, only to deliver files. It cannot change them. It can withhold or slow them.</li>
+<li><strong>Logos Storage, including the built-in seed peer</strong>, only to deliver files. It cannot change them. It can withhold or slow them. (On a device with no local Storage node, the gateway's raw route <code>/.lns/raw/&lt;cid&gt;</code> plays the same byte-source role: it sees your IP and requested CIDs and can withhold, but cannot alter bytes because the client checks every SHA-256 itself; section 6.2.4.)</li>
 <li><strong>Cloudflare</strong>, only if your RPC is behind it. The default RPC, <code>lez.nameswallet.app</code>, is.</li>
 </ul>
 <h3 id="s10-3-2"><span class="n">10.3.2</span> Gateway visitor</h3>
@@ -221,6 +254,9 @@
 <tr><td>Every file from Logos Storage is checked against the SHA-256 pinned in the LNS record (or its folder list) returned by your LEZ RPC before it is shown or saved, and a mismatch is refused. Small on-chain pages and name icons come directly from the LNS record through the RPC.</td><td>"Checked against the name's on-chain record", with no mention of the RPC.</td></tr>
 <tr><td>Pages cannot make internet requests, load trackers, or fetch arbitrary files. The browser itself asks your LEZ RPC for the name and fetches the site's files privately from Logos Storage, including the built-in seed peer unless you turn it off.</td><td>"Zero external network leaks."</td></tr>
 <tr><td>When the last version this browser verified is still in its cache, it shows that version, marked as older, while it fetches the new one.</td><td>A promise that the last verified version is always shown.</td></tr>
+<tr><td>A site's video plays only after you tap play, and only once the whole file has matched the hash pinned in the site's tree.</td><td>"Videos are safe."</td></tr>
+<tr><td>Video is played by your device's own media decoders (inline on Android; in the computer's own player from Names Browser 0.4.10, in progress).</td><td>"Sandboxed video."</td></tr>
+<tr><td>On a gated site (planned), holding a valid ticket unlocks members-only pages locally on your device; the HTTPS gateway never unlocks them.</td><td>"Tickets stop copying or key sharing", or claiming a purchase settles instantly (the key arrives in the accept transaction, after the buyer's offer proof and the seller or box office accepts).</td></tr>
 </tbody>
 </table></div>
 

@@ -56,6 +56,7 @@
 <a class="s1" href="../publishing/">9. Publishing</a>
 <a class="s1" href="../security/">10. Security</a>
 <a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../gated/">12. Gated sites</a>
 <a class="s1" href="../appendix/">Appendices</a>
 </nav>
 <details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">4. Names and records</span></summary>
@@ -81,6 +82,7 @@
 <a class="m1" href="../publishing/">9. Publishing</a>
 <a class="m1" href="../security/">10. Security</a>
 <a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../gated/">12. Gated sites</a>
 <a class="m1" href="../appendix/">Appendices</a>
 </nav></details><!--/side-->
 <main class="doc" id="main">
@@ -155,7 +157,7 @@ key    = SHA-256("logos-names/v5/key" ‖ master)</code></pre>
 </table></div>
 <p>Set <code>cid.type=links</code> on every <code>lns-links/1</code> site: in the Names Browser's Basecamp Storage path, a root without <code>cid.type=links</code> starts under the 512 KiB single-page fetch cap instead of the 2 MiB list cap (section 6.9).</p>
 <div class="note">
-<p><strong>Other LNS text records.</strong> The Logos Names specification defines other standard text entries (such as <code>forward</code>, <code>color</code>, <code>theme</code>, <code>font</code>, <code>chat</code>, <code>inbox</code>, <code>agent</code>, <code>logos.account</code>, <code>blockchain</code> and <code>app.&lt;module&gt;</code>). LNS web reads only the eight keys in the table above. In particular, neither the Names Browser nor the gateway follows <code>forward</code> when loading a website.</p>
+<p><strong>Other LNS text records.</strong> The Logos Names specification defines other standard text entries (such as <code>forward</code>, <code>color</code>, <code>theme</code>, <code>font</code>, <code>chat</code>, <code>inbox</code>, <code>agent</code>, <code>logos.account</code>, <code>blockchain</code> and <code>app.&lt;module&gt;</code>). LNS web currently reads only the eight keys in the table above. In particular, neither the Names Browser nor the gateway follows <code>forward</code> when loading a website. Three further keys, <code>gate</code>, <code>gate.collection</code> and <code>gate.paths</code>, are planned for gated (members-only) sites (sections 5.12 and 12) and require no change to the registry program.</p>
 </div>
 <div class="req">
 <p>A publisher <span class="kw">MUST</span> set <code>cid.sha256</code> whenever it sets <code>cid</code>.</p>

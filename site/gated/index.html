@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12. Gated sites · LNS web</title>
+<meta name="description" content="Planned LNS Gate v1: members-only folders, encrypted and unlocked on the reader's device by holding a ticket NFT. The key comes with the ticket; the gateway never decrypts.">
+<link rel="stylesheet" href="../style.css">
+<!--meta-->
+<meta name="keywords" content="LNS, LNS names, lns://, Logos, Logos Execution Zone, LEZ, Logos Storage, Names Browser, decentralized web, private names, content addressing, SHA-256, web accessibility, WCAG, specification">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://web.lnsweb.online/gated/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LNS web">
+<meta property="og:title" content="12. Gated sites · LNS web">
+<meta property="og:description" content="Planned LNS Gate v1: members-only folders, encrypted and unlocked on the reader&#x27;s device by holding a ticket NFT. The key comes with the ticket; the gateway never decrypts.">
+<meta property="og:url" content="https://web.lnsweb.online/gated/">
+<meta property="og:image" content="https://web.lnsweb.online/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LNS web: The lns:// protocol. How an LNS name points to a website, and how every file is stored, checked and shown. Private names, accessibility, hash-checked files, no page code.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="12. Gated sites · LNS web">
+<meta name="twitter:description" content="Planned LNS Gate v1: members-only folders, encrypted and unlocked on the reader&#x27;s device by holding a ticket NFT. The key comes with the ticket; the gateway never decrypts.">
+<meta name="twitter:image" content="https://web.lnsweb.online/og.png">
+<!--/meta-->
+</head>
+<body>
+<!--skip--><a class="skip" href="#main">Skip to content</a><!--/skip-->
+<header class="top">
+<div class="bar">
+<a class="brand" href="../">LNS web</a>
+<span class="ver">Draft · 27 November 2026</span>
+</div>
+</header>
+<div class="layout">
+<!--side--><nav class="side" aria-label="Sections">
+<a class="s1" href="../">Overview</a>
+<a class="s1" href="../privacy/">2. Privacy</a>
+<a class="s1" href="../accessibility/">3. Accessibility</a>
+<a class="s1" href="../names/">4. Names and records</a>
+<a class="s1" href="../format/">5. Site format</a>
+<a class="s1" href="../verification/">6. Verification</a>
+<a class="s1" href="../profile/">7. Content profile</a>
+<a class="s1" href="../gateway/">8. Gateways</a>
+<a class="s1" href="../publishing/">9. Publishing</a>
+<a class="s1" href="../security/">10. Security</a>
+<a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1 here" href="../gated/">12. Gated sites</a>
+<a class="s2" href="#s12-1">12.1 Overview</a>
+<a class="s2" href="#s12-2">12.2 Record and tree layout</a>
+<a class="s2" href="#s12-3">12.3 Keys and wire formats</a>
+<a class="s2" href="#s12-4">12.4 Ticket moves and renewals</a>
+<a class="s2" href="#s12-5">12.5 Unlocking in a browser</a>
+<a class="s2" href="#s12-6">12.6 The gateway</a>
+<a class="s2" href="#s12-7">12.7 Privacy, cost and open limits</a>
+<a class="s1" href="../appendix/">Appendices</a>
+</nav>
+<details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">12. Gated sites</span></summary>
+<nav aria-label="Sections (mobile)">
+<a class="m1" href="../">Overview</a>
+<a class="m1" href="../privacy/">2. Privacy</a>
+<a class="m1" href="../accessibility/">3. Accessibility</a>
+<a class="m1" href="../names/">4. Names and records</a>
+<a class="m1" href="../format/">5. Site format</a>
+<a class="m1" href="../verification/">6. Verification</a>
+<a class="m1" href="../profile/">7. Content profile</a>
+<a class="m1" href="../gateway/">8. Gateways</a>
+<a class="m1" href="../publishing/">9. Publishing</a>
+<a class="m1" href="../security/">10. Security</a>
+<a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1 here" href="../gated/">12. Gated sites</a>
+<a class="m2" href="#s12-1">12.1 Overview</a>
+<a class="m2" href="#s12-2">12.2 Record and tree layout</a>
+<a class="m2" href="#s12-3">12.3 Keys and wire formats</a>
+<a class="m2" href="#s12-4">12.4 Ticket moves and renewals</a>
+<a class="m2" href="#s12-5">12.5 Unlocking in a browser</a>
+<a class="m2" href="#s12-6">12.6 The gateway</a>
+<a class="m2" href="#s12-7">12.7 Privacy, cost and open limits</a>
+<a class="m1" href="../appendix/">Appendices</a>
+</nav></details><!--/side-->
+<main class="doc" id="main">
+<h1><span class="n">12.</span> Gated sites</h1>
+<p class="lede">Members-only folders on an LNS site, encrypted so only holders of a ticket NFT can read them. Holding the ticket unlocks pages locally on the reader's device, with no prompt, no server and no per-read cost.</p>
+<p class="status"><strong>Planned, not yet deployed.</strong> Describes LNS Gate v1 as designed on 28 November 2026 (design notes, not yet published). Nothing in this section is live until the <code>lez_nft</code> v3 program is deployed on the LEZ 0.4 testnet, and details may change before deployment.</p>
+<div class="note">
+<p><strong>Non-normative until deployed.</strong> Where this section uses <span class="kw">MUST</span> or <span class="kw">SHOULD</span>, it states the intended rules for LNS Gate v1 clients, wallets and publishers once <code>lez_nft</code> v3 ships on the LEZ 0.4 testnet.</p>
+</div>
+
+<h2 id="s12-1"><span class="n">12.1</span> Overview</h2>
+<p>Everything in Logos Storage is public, so members-only pages on an LNS site are encrypted before upload. The NFT is the ticket: holding a valid ticket in the site's collection is all it takes to read. The browser asks the local wallet to open the content key and draws the page locally: no approval prompt, no transaction signature and no gate server.</p>
+<p>The transaction that moves a ticket also carries its key. Whoever signs that move (the site's box office for a first sale, or the seller's wallet for a resale or gift) wraps the current epoch key to a fresh public key belonging to the new holder. That wrap lands in the token's <code>sealed</code> field in the same transaction, so a buyer never holds a ticket they cannot open. At the owner's next publish, new content is encrypted under a new epoch key wrapped only to current live holders, which cuts the seller off.</p>
+<ul>
+<li><strong>Why a sale is two steps.</strong> On LEZ 0.4, an on-chain program has no private key of its own and cannot re-wrap secrets on transfer; public state is readable by anyone, and private state is readable only by its owner. Nor can a buyer obtain a key from an offline seller. So a sale runs in two transactions: the buyer submits <code>MakeOffer</code> and pays into escrow, and the seller's side submits <code>AcceptOffer</code>, which moves the ticket, writes the wrapped key into <code>sealed</code> and pays out in one transaction.</li>
+<li><strong>Honest settlement time.</strong> "Instant" means the key arrives in the same transaction as the ticket, not that buying takes zero time. For a first sale, the buyer makes a local private offer proof (estimated at about 5 minutes on their machine; not yet run on LEZ 0.4), waits for the box office's next poll (30 seconds or slower) and waits for block inclusion. For a resale, the offer settles when the seller's wallet is online. Until acceptance, the buyer's LEZ sits in escrow and can be refunded with <code>CancelOffer</code>.</li>
+<li><strong>Terms, renewals and fees.</strong> Tickets carry end dates (30-day and 1-year terms priced in LEZ by the site owner) and can be renewed. Every sale (first sale, resale and renewal) takes a <strong>2.5%</strong> protocol fee (97.5% to the payee, 2.5% to the treasury).</li>
+</ul>
+
+<h2 id="s12-2"><span class="n">12.2</span> Record and tree layout</h2>
+<p>Gated sites require no change to the LNS registry program (<code>names_core</code>). A site enables LNS Gate v1 through three ordinary text entries in its existing LNS record (section 5.12.1):</p>
+<ul>
+<li><code>gate=nft</code> (compared case-insensitively after trimming; any other value is ignored).</li>
+<li><code>gate.collection=&lt;64 lower-case hex chars&gt;</code> naming the 32-byte <code>CollectionId</code> on <code>lez_nft</code> v3. If missing or malformed, a client <span class="kw">MUST</span> treat the gate as misconfigured and show an error panel, never raw ciphertext.</li>
+<li><code>gate.paths=members/</code> (or comma-separated prefixes such as <code>members/,vip/</code>), normalised to leading and trailing <code>/</code> with every segment checked against section 5.5 rules (no dotfiles, no <code>..</code>).</li>
+</ul>
+<p>Paths outside <code>gate.paths</code> remain normal public pages and assets. Inside a gated folder:</p>
+<ul>
+<li>The folder's <code>lns-links/1</code> list stays <strong>plain text</strong>, because the gateway's raw-route tree index (<code>buildRawIndex</code>) stops at any list it cannot parse and would otherwise hide member blobs from phones.</li>
+<li>Files appear in that list under opaque names (such as <code>g-*.bin</code>) pointing to <code>LNSG1</code> ciphertext blobs pinned by ciphertext SHA-256.</li>
+<li><code>&lt;folder&gt;/lns-gate.map</code> (an encrypted <code>LNSG1</code> blob) maps real relative paths to opaque names, epochs, content types, sizes and <code>plaintextSha256</code> / <code>ciphertextSha256</code> hashes, plus the folder's <code>index</code> name.</li>
+<li><code>/lns-gate.ring</code> at the site root holds the <code>LNSR1</code> key ring wrapping the current epoch key to every live ticket's <code>holder_key</code> (about 1.1 KiB per ticket, so up to 3,500 tickets keep a ring file under 4 MiB; sharded into a JSON index and <code>lns-gate.ring.*</code> files above 3,500).</li>
+</ul>
+<p>Clients <span class="kw">MUST NOT</span> render <code>lns-gate.ring</code>, <code>lns-gate.ring.*</code> or <code>lns-gate.map</code> as user pages.</p>
+
+<h2 id="s12-3"><span class="n">12.3</span> Keys and wire formats</h2>
+<p>All hashes use SHA-256 and all integers are little-endian. Content encryption uses AES-256-GCM with one key per file derived from an epoch key <code>K(e)</code>. Epoch keys form a backward hash chain built from a seed the site owner keeps locally: the newest <code>K(e)</code> derives every older epoch <code>1..=e</code>, never a newer one.</p>
+<p>Each holding of a ticket uses a fresh <strong>ML-KEM-768</strong> key pair, meant to be unlinkable to the holder's account and other tickets. Its 1,184-byte public key (<code>holder_key</code>) is stored on chain. The pair is derived from the holder's wallet seed and <code>(collection_id, n)</code>, where <code>n</code> is a per-collection counter bumped for each new holding. It is never derived from <code>token_id</code> (a first-sale <code>token_id</code> hashes the offer, which already contains <code>holder_key</code>), and never from the account's viewing key <code>vsk</code>. Seed restore scans <code>n = 0, 1, 2, …</code> against on-chain tokens and offers, stopping after 20 misses in a row.</p>
+<div class="tw"><table>
+<thead><tr><th>Item</th><th>Format or formula</th></tr></thead>
+<tbody>
+<tr><td>Epoch chain (backward)</td><td><code>K(e - 1) = SHA-256("lns-gate/v1/prev" ‖ K(e))</code> (32 bytes)</td></tr>
+<tr><td>Head commitment</td><td><code>head_commit = SHA-256("lns-gate/v1/head" ‖ K_head)</code> (stored on <code>CollectionRecord</code>)</td></tr>
+<tr><td>Holder key derivation</td><td>ML-KEM-768 <code>KeyGen</code> seeded with <code>SHA-512("lns-gate/v1/holder" ‖ wallet_secret ‖ collection_id ‖ u64LE(n))</code>; 1,184-byte public key on chain</td></tr>
+<tr><td><code>NftRecord.sealed</code> wrap (1,141 B)</td><td><code>version: u8 (0x01) ‖ epoch: u32 LE ‖ kem: [u8; 1088] ‖ wrapped_key: [u8; 48]</code> (fits inside existing 8 KiB <code>sealed</code> cap)</td></tr>
+<tr><td>Wrap AES-256-GCM</td><td>Key = <code>SHA-256("lns-gate/v1/wrap" ‖ shared_secret)</code>; IV = 12 zero bytes; AAD = <code>UTF-8("lns-gate/v1/wrap") ‖ token_id(32) ‖ epoch(u32 LE)</code>; plaintext = <code>K(epoch)</code> (32 B) + 16 B tag</td></tr>
+<tr><td><code>/lns-gate.ring</code> (unsharded <code>LNSR1</code>)</td><td>78-byte header <code>"LNSR1" ‖ 0x01 ‖ collection_id(32) ‖ epoch(u32 LE) ‖ head_commit(32) ‖ count(u32 LE)</code>, then <code>count</code> entries sorted ascending by <code>token_id</code>, each 1,168 B: <code>token_id(32) ‖ kem(1088) ‖ wrapped_key(48)</code></td></tr>
+<tr><td><code>/lns-gate.ring</code> (sharded &gt; 3,500 tickets)</td><td>UTF-8 JSON <code>{ version: 1, sharded: true, shardSize: 3500, collection, epoch, headCommit, shards: [{ shard, file, minSerial, maxSerial, count, sha256 }] }</code>; client picks <code>shard = floor((serial - 1) / shardSize)</code> (serial 0 in shard 0) and fetches <code>/&lt;file&gt;</code> (<code>LNSR1</code>)</td></tr>
+<tr><td>Encrypted file and map (<code>LNSG1</code>)</td><td><code>"LNSG1" (5) ‖ epoch(u32 LE) ‖ nonce(12) ‖ ciphertext ‖ tag(16)</code></td></tr>
+<tr><td>File key and AAD</td><td>Key = <code>SHA-256("lns-gate/v1/file-key" ‖ K(file_epoch) ‖ UTF-8(canonical_site_path))</code>; AAD = <code>UTF-8("lns-gate/v1/file\0") ‖ UTF-8(canonical_site_path) ‖ u32LE(file_epoch)</code></td></tr>
+<tr><td>Map key and AAD</td><td>Key = <code>SHA-256("lns-gate/v1/map-key" ‖ K(map_epoch) ‖ UTF-8(canonical_folder_path))</code>; AAD = <code>UTF-8("lns-gate/v1/map\0") ‖ UTF-8(canonical_folder_path) ‖ u32LE(map_epoch)</code></td></tr>
+<tr><td>Decrypted <code>lns-gate.map</code> JSON</td><td><code>{ version: 1, collection, epoch, folder, index, files: { "&lt;rel_path&gt;": { opaque, epoch, contentType, size, plaintextSha256, ciphertextSha256 } } }</code></td></tr>
+</tbody>
+</table></div>
+<p><strong>House ticket.</strong> A collection using an optional box office mints one creator-owned, non-transferable house ticket (<code>MintHouseTicket</code>, outside serials <code>1..=supply</code>). It gets an entry in <code>lns-gate.ring</code> like any other live ticket, so the box office learns each new <code>K(e)</code> without ever holding the owner's epoch chain seed or LNS name wallet.</p>
+
+<h2 id="s12-4"><span class="n">12.4</span> Ticket moves and renewals</h2>
+<div class="tw"><table>
+<thead><tr><th>Move</th><th>Signed by</th><th>In the same transaction</th><th>Buyer can read</th><th>Old holder</th></tr></thead>
+<tbody>
+<tr><td>First sale</td><td>Buyer <code>MakeOffer</code>, then box office (or owner) <code>AcceptOffer</code></td><td>Mint next serial, write <code>holder_key</code>, <code>sealed</code> and <code>expires = now + term</code>, pay 97.5% to <code>pay_to</code> and 2.5% to treasury</td><td>At once (upon accept)</td><td>—</td></tr>
+<tr><td>Resale</td><td>Buyer <code>MakeOffer</code>, then seller's wallet <code>AcceptOffer</code></td><td>Update owner, <code>holder_key</code> and <code>sealed</code>; 97.5% / 2.5% fee split</td><td>At once (upon accept)</td><td>Cut off at owner's next publish</td></tr>
+<tr><td>Gift</td><td>Sender <code>Transfer</code></td><td>Update owner, <code>holder_key</code> (from receiver's receive code) and <code>sealed</code></td><td>At once</td><td>Cut off at next publish</td></tr>
+<tr><td>Renewal</td><td>Holder <code>Renew</code></td><td>Extend <code>expires = max(expires, now) + duration</code>; 97.5% / 2.5% fee split</td><td>Next publish includes the ticket in the ring again</td><td>—</td></tr>
+</tbody>
+</table></div>
+<p>A seller keeps every key they already held (they cannot un-see what they already read), but receives no key for epochs published after the cut. Expired and shielded tickets cannot be sold or given until renewed or unshielded (the program refuses moves when <code>now &gt;= expires</code>).</p>
+<p><strong>End-dated subscriptions and renewal.</strong> One collection offers terms (30 days and 1 year) priced in LEZ by the owner. At each publish, expired tickets receive no entry in <code>lns-gate.ring</code>, so content published after expiry stays locked to them. Because the newest epoch key derives all older epochs along the backward hash chain, renewing a lapsed ticket reopens content published while it was lapsed as soon as the owner next publishes.</p>
+
+<h3 id="s12-4-1"><span class="n">12.4.1</span> Planned <code>lez_nft</code> v3 program additions</h3>
+<div class="tw"><table>
+<thead><tr><th>Where</th><th>Addition</th></tr></thead>
+<tbody>
+<tr><td><code>Config</code></td><td><code>treasury: AccountId</code>, <code>fee_bps: u16</code> (250, i.e. 2.5%)</td></tr>
+<tr><td><code>CollectionRecord</code></td><td><code>gated: bool</code> (refuses direct <code>MintFromCollection</code>); <code>terms: Vec&lt;Term { duration_ms: u64, price: u128 }&gt;</code>; <code>head_commit: [u8; 32]</code>; <code>head_epoch: u32</code></td></tr>
+<tr><td><code>NftRecord</code></td><td><code>holder_key: Vec&lt;u8&gt;</code> (ML-KEM-768 public key; empty on ordinary tokens); <code>ask: Option&lt;u128&gt;</code>; existing <code>sealed</code> and <code>expires</code> reused</td></tr>
+<tr><td><code>Offer</code> PDA</td><td><code>target</code> (collection + term, or token), <code>price</code>, <code>owner: OwnerTag</code>, <code>holder_key</code>, <code>refund: AccountId</code>, <code>expires_at</code>, <code>nonce</code>; escrow sits at a public PDA</td></tr>
+<tr><td>Instructions</td><td><code>MakeOffer</code> (private payer pays <code>price</code> into offer PDA), <code>CancelOffer</code> (buyer any time, or anyone after <code>expires_at</code>, refunding to <code>refund</code>), <code>MintHouseTicket</code> (creator only, one per collection, non-transferable), <code>AcceptOffer</code> (mints or transfers, writes <code>holder_key</code>/<code>sealed</code>/<code>expires</code>, pays 97.5% to fresh public <code>pay_to</code> and 2.5% to treasury, consumes offer, bounded <code>now</code>), <code>SetAsk</code>, <code>Renew</code>, <code>SetHeadCommit</code>, updated <code>Transfer</code> (requires <code>holder_key</code> and <code>sealed</code> on gated tokens), and 2.5% fee split on <code>MintFromCollection</code></td></tr>
+</tbody>
+</table></div>
+<p>In v1, <code>refund</code> and <code>pay_to</code> are fresh public accounts because a public transaction cannot credit an unbound private account on LEZ 0.4; private payout comes later.</p>
+
+<h2 id="s12-5"><span class="n">12.5</span> Unlocking in a browser</h2>
+
+<h3 id="s12-5-1"><span class="n">12.5.1</span> Decrypt-only Wallet Provider SDK</h3>
+<p>The browser never holds holder private keys, viewing keys or wallet seeds. The wallet would expose three narrow calls through the Wallet Provider SDK, and Names keeps the keys:</p>
+<ul>
+<li><code>tickets(collection_id) → Vec&lt;{ token_id, serial, expires, sealed }&gt;</code>: local portfolio cache only, zero chain RPC at browse time, no prompt.</li>
+<li><code>open_ticket(token_id, wrap) → Option&lt;{ epoch, key }&gt;</code>: confirms the wallet currently holds <code>token_id</code>, decapsulates with the derived holder secret key <code>HK_sk</code> (never <code>vsk</code>), opens AES-256-GCM under <code>lns-gate/v1/wrap</code>, and returns only the 32-byte <code>K(epoch)</code>. It never returns <code>HK_sk</code>, <code>vsk</code> or the ML-KEM shared secret, and cannot decrypt private LEZ notes. No prompt and no signature: a deliberate exception to the capabilities approval step because nothing leaves the device and no state changes.</li>
+<li><code>new_holder_key(collection_id) → Vec&lt;u8&gt;</code>: returns a fresh 1,184-byte ML-KEM-768 public key when buying ("Get a ticket") or generating a receive code for a gift or resale.</li>
+</ul>
+<p>On the seller side (inside the wallet only): when a listed ticket receives an offer at or above its <code>ask</code>, the wallet reads the ring, takes the newest <code>K</code> it can open, checks it against <code>head_commit</code>, wraps it to the buyer's <code>holder_key</code> and signs <code>AcceptOffer</code>. Listing is the consent, with no per-offer prompt.</p>
+
+<h3 id="s12-5-2"><span class="n">12.5.2</span> Step-by-step unlock and caching</h3>
+<ol class="steps">
+<li><strong>Check local tickets.</strong> If the wallet is locked or absent, show the Unlock wallet panel. Otherwise call <code>wallet.tickets(collection_id)</code> (choosing the non-expired ticket with the highest expiry, or the most recently expired ticket so pre-expiry content stays readable). If empty, show Offer pending (if a local <code>MakeOffer</code> is open) or Members only.</li>
+<li><strong>RAM cache fast path.</strong> If <code>(collection_id, root_sha256)</code> and the folder's decrypted map are already in the memory-only cache, jump to step 6.</li>
+<li><strong>Fetch and verify ring.</strong> Show the non-flashing Unlocking card, fetch <code>/lns-gate.ring</code> (via Storage or <code>/.lns/raw/&lt;cid&gt;</code>), check its pinned SHA-256, and fetch and verify the matching shard if sharded. Check <code>ring.collection_id == gate.collection</code>.</li>
+<li><strong>Open <code>K(epoch)</code> and check <code>head_commit</code>.</strong> Call <code>wallet.open_ticket</code> on the matching ring entry (if present) and on <code>ticket.sealed</code>, picking the higher epoch (tie-break: ring). Verify <code>SHA-256("lns-gate/v1/head" ‖ K)</code> against <code>ring.head_commit</code> (and <code>CollectionRecord.head_commit</code> when epochs match). Reject a mismatched <code>sealed</code>-only key as a cheating seller wrap and show the Waiting for next publish warning.</li>
+<li><strong>Fetch, verify and decrypt <code>lns-gate.map</code>.</strong> Walk the plain <code>lns-links/1</code> folder list (checking every list hash), fetch <code>&lt;folder&gt;/lns-gate.map</code>, check its pinned ciphertext SHA-256, verify <code>map_epoch &lt;= opened.epoch</code> (else show Expired ticket or Syncing), derive <code>K(map_epoch)</code> and decrypt with AES-256-GCM.</li>
+<li><strong>Fetch, verify, decrypt and render.</strong> Look up the target file in the decrypted map, fetch its opaque blob, check its pinned <strong>ciphertext</strong> SHA-256 before decrypting, decrypt with AES-256-GCM, assert <code>SHA-256(plaintext) == entry.plaintextSha256</code> when present (section 6.12), and pass the plaintext directly to the static renderer (same CSP, <code>script-src 'none'</code>, zero network egress). Gated subresources resolve through the same in-memory map; public subresources load normally.</li>
+</ol>
+<p><strong>Caching and offline reading.</strong> Verified ciphertext blobs (<code>LNSG1</code>), encrypted maps and rings (<code>LNSR1</code>) stay in the existing SHA-256 disk cache. Unwrapped <code>K(epoch)</code>, decrypted maps, file keys and plaintext stay in <strong>RAM only</strong> (zeroised on wallet lock, profile switch, tab/app close, or Android <code>onTrimMemory</code> / <code>onStop</code>; on Android, fed to WebView via an in-memory <code>WebResourceResponse</code> with <code>Cache-Control: no-store</code> and <code>LOAD_NO_CACHE</code>). Because ciphertext, rings and local wallet keys are all cached on the device, reopening a previously loaded gated page works offline with zero network calls.</p>
+
+<h3 id="s12-5-3"><span class="n">12.5.3</span> Built-in UI states and phone support</h3>
+<p>All gate panels are to be built-in browser chrome (never site HTML), meeting WCAG 2.2 AA for contrast and keyboard use: <strong>Unlocking</strong> (no flash of paywall or raw <code>LNSG1</code> bytes), <strong>Members only</strong> (collection title/description as plain text, term prices in LEZ, single confirm for "Get a ticket"), <strong>Offer pending</strong> (escrow countdown, auto-poll every 15 to 30 seconds, "Cancel offer &amp; refund"), <strong>Expired ticket</strong> (distinct from no ticket, with renewal terms; older pre-expiry posts still render normally with a non-blocking renewal banner), <strong>Key mismatch / waiting for next publish</strong> (cheating seller vs post-renewal), and <strong>Wallet locked</strong>.</p>
+<p><strong>Android phone note.</strong> Phones fetch ciphertext and rings through <code>/.lns/raw/&lt;cid&gt;</code> and verify every SHA-256 locally. The phone needs a private account, and buying needs a private proof on the phone; neither is confirmed in today's app. Until then the plan is for the Android app to read and unlock, and to receive tickets bought on the desktop through a receive code carrying a fresh <code>new_holder_key</code>.</p>
+
+<h2 id="s12-6"><span class="n">12.6</span> The gateway</h2>
+<p>The HTTPS gateway <strong>never</strong> unlocks gated pages, never holds keys, and runs no page code (so it cannot run a client-side unlock either). Under any configured <code>gate.paths</code>, it serves a fixed, static, CDN-cached notice page: <code>"Members only. Open lns://&lt;name&gt;/&lt;path&gt; in the Names Browser."</code> (section 8.5.6). The raw route (<code>/.lns/raw/&lt;cid&gt;</code>) stays unchanged and serves only ciphertext blobs and rings to apps.</p>
+
+<h2 id="s12-7"><span class="n">12.7</span> Privacy, cost and open limits</h2>
+<ul>
+<li><strong>Privacy.</strong> The chain sees ticket moves (owner tags), prices, escrow, fresh holder keys and wraps (ML-KEM ciphertexts are believed not to reveal their key), and publish times, never who reads or which account holds a ticket (payers are private). Your RPC sees site lookups and normal wallet sync, never which ticket opened a page. Storage peers, the raw route and Cloudflare see that someone fetched the site's ciphertext and shared ring. The owner and box office see holder keys and counts, not accounts or readers. Public metadata remains: gated folder names, file counts and sizes, live ticket count (from the ring's size), and old ciphertext.</li>
+<li><strong>Cost.</strong> Ciphertext, rings and the gateway's members-only notice are static and CDN-cached (zero Cloudflare Worker, zero per-read billing). Decryption runs locally on the reader's device. Ring updates ride inside the owner's normal publish plus one <code>SetHeadCommit</code>. Offers require escrowing the full price and paying gas; the box office caps accepts per minute.</li>
+<li><strong>Known v1 limits and open decisions.</strong> Local proofs for <code>MakeOffer</code> and private <code>AcceptOffer</code> take about 5 minutes, and the private path has not yet been run on LEZ 0.4; resales settle only while the seller's wallet is online; v1 relies on <code>head_commit</code> plus the next publish rather than an in-proof wrap check or fraud-proof refund (section 10.2.7). Open decisions before deployment: whether the 2.5% fee goes to the same treasury as LNS names, and confirming that renewal reopens content published while a ticket was lapsed (as designed here). Later additions include in-proof wrap verification, dummy ring padding, and broadcast encryption for very large collections.</li>
+</ul>
+
+<nav class="pn">
+<a href="../reviews/"><small>Previous</small>11. Reviews</a>
+<a href="../appendix/"><small>Next</small>Appendices</a>
+</nav>
+</main>
+</div>
+<footer class="foot">
+<p>lns://web · also served at web.lnsweb.online · Draft · 27 November 2026 · Source and issues: <a href="https://github.com/jefdiesel/lns-web">github.com/jefdiesel/lns-web</a> · Report a site: nameswallet.app/abuse</p>
+</footer>
+</body>
+</html>

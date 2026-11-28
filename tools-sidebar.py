@@ -9,6 +9,7 @@ PAGES = [("", "Overview", ""), ("privacy/", "Privacy", "2."), ("accessibility/",
          ("verification/", "Verification", "6."), ("profile/", "Content profile", "7."),
          ("gateway/", "Gateways", "8."), ("publishing/", "Publishing", "9."),
          ("security/", "Security", "10."), ("reviews/", "Reviews", "11."),
+         ("gated/", "Gated sites", "12."),
          ("appendix/", "Appendices", "")]
 def heads(path):
     s = open(path).read()

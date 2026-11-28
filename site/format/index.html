@@ -51,12 +51,14 @@
 <a class="s2" href="#s5-9">5.9 Other root forms</a>
 <a class="s2" href="#s5-10">5.10 Limits</a>
 <a class="s2" href="#s5-11">5.11 Logos Storage</a>
+<a class="s2" href="#s5-12">5.12 Gated folders (planned)</a>
 <a class="s1" href="../verification/">6. Verification</a>
 <a class="s1" href="../profile/">7. Content profile</a>
 <a class="s1" href="../gateway/">8. Gateways</a>
 <a class="s1" href="../publishing/">9. Publishing</a>
 <a class="s1" href="../security/">10. Security</a>
 <a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../gated/">12. Gated sites</a>
 <a class="s1" href="../appendix/">Appendices</a>
 </nav>
 <details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">5. Site format</span></summary>
@@ -77,12 +79,14 @@
 <a class="m2" href="#s5-9">5.9 Other root forms</a>
 <a class="m2" href="#s5-10">5.10 Limits</a>
 <a class="m2" href="#s5-11">5.11 Logos Storage</a>
+<a class="m2" href="#s5-12">5.12 Gated folders (planned)</a>
 <a class="m1" href="../verification/">6. Verification</a>
 <a class="m1" href="../profile/">7. Content profile</a>
 <a class="m1" href="../gateway/">8. Gateways</a>
 <a class="m1" href="../publishing/">9. Publishing</a>
 <a class="m1" href="../security/">10. Security</a>
 <a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../gated/">12. Gated sites</a>
 <a class="m1" href="../appendix/">Appendices</a>
 </nav></details><!--/side-->
 <main class="doc" id="main">
@@ -273,6 +277,35 @@ style.css CIDstylecss e78baba75d251d30…b5557574</code></pre>
 </li>
 <li><strong>Peer discovery (upstream issue #1556).</strong> Because peer discovery on Logos Storage can be slow or fail to locate files, three workarounds are in use: inside Basecamp, a patched <code>storage_module</code> fix for #1556 is used rather than falling back to the HTTPS gateway; the Names Browser lets users configure explicit Storage peers (and ships the built-in seed peer); and the gateway's Storage client uses <code>localFirst</code> mode, trying local <code>/data/&lt;cid&gt;</code> (2 s timeout) before <code>/data/&lt;cid&gt;/network/stream</code> (10 s timeout).</li>
 </ul>
+
+<h2 id="s5-12"><span class="n">5.12</span> Gated folders (planned)</h2>
+<div class="note">
+<p><strong>Planned, not deployed.</strong> Gated (members-only) sites depend on the <code>lez_nft</code> v3 program being deployed on the LEZ 0.4 testnet. Section 12 specifies the full ticket, key-ring and unlock design; this section records the record fields, tree files and publisher configuration.</p>
+</div>
+
+<h3 id="s5-12-1"><span class="n">5.12.1</span> Record fields</h3>
+<p>Gating needs no change to the LNS registry program (<code>names_core</code>). A gated site uses three ordinary text entries in the name's existing record (section 4.4):</p>
+<div class="tw"><table>
+<thead><tr><th>Entry</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>gate</code></td><td><code>nft</code></td><td>Enables LNS Gate v1 for the site (compared after trimming and ignoring ASCII case). Any other value is ignored.</td></tr>
+<tr><td><code>gate.collection</code></td><td>64 lower-case hex digits</td><td>The 32-byte <code>CollectionId</code> of the site's ticket collection on <code>lez_nft</code> v3. If missing or malformed, a client treats the gate as misconfigured and shows an error panel, never raw ciphertext.</td></tr>
+<tr><td><code>gate.paths</code></td><td>Comma-separated folder prefixes, such as <code>members/</code> or <code>members/,vip/</code></td><td>Site-relative folders whose contents are encrypted. Each entry is normalised by stripping leading and trailing <code>/</code>, checking every segment against the <code>lns-links/1</code> segment rules (section 5.5; no dotfiles, no <code>..</code>), and wrapping with <code>/</code> (for example <code>/members/</code>).</td></tr>
+</tbody>
+</table></div>
+<p>A canonical site path is gated if it equals a normalised prefix without its trailing slash (such as <code>/members</code>) or starts with that prefix (<code>/members/…</code>). Paths outside <code>gate.paths</code> follow the normal unencrypted tree.</p>
+
+<h3 id="s5-12-2"><span class="n">5.12.2</span> Tree layout and gate files</h3>
+<p>A gated folder keeps its <code>lns-links/1</code> folder list in <strong>plain text</strong> so the gateway's raw-bytes route (section 8.5.4) can walk the tree and serve ciphertext blobs to clients without a local Storage node. Inside the tree:</p>
+<ul>
+<li><strong><code>/lns-gate.ring</code></strong> at the site root holds the key ring (<code>LNSR1</code> binary format, wrapping the current epoch key to each live ticket's <code>holder_key</code>, about 1.1 KiB per ticket). Above 3,500 live tickets (to keep each ring file under 4 MiB), <code>/lns-gate.ring</code> is a UTF-8 JSON shard index pointing to <code>lns-gate.ring.*</code> shard files (section 12.3).</li>
+<li><strong>Opaque ciphertext entries</strong> in each gated folder's plain <code>lns-links/1</code> list (such as <code>g-*.bin</code>) point to AES-256-GCM <code>LNSG1</code> ciphertext blobs, pinned by the ciphertext's SHA-256.</li>
+<li><strong><code>&lt;folder&gt;/lns-gate.map</code></strong> (an encrypted <code>LNSG1</code> blob listed in the gated folder's <code>lns-links/1</code> list) maps real relative paths to opaque file names, epochs, content types, sizes, and <code>plaintextSha256</code> / <code>ciphertextSha256</code> hashes, together with the folder's <code>index</code> name.</li>
+</ul>
+<p><code>lns-gate.ring</code>, <code>lns-gate.ring.*</code> and <code>lns-gate.map</code> are internal gate metadata; clients never render them as user pages.</p>
+
+<h3 id="s5-12-3"><span class="n">5.12.3</span> Configuration in <code>lns.json</code></h3>
+<p>In <code>lns.json</code> (section 9.3), a publisher configures gating by naming the <code>lez_nft</code> collection ID and the gated folder prefixes corresponding to <code>gate.collection</code> and <code>gate.paths</code> in the record; the owner's epoch chain seed stays local outside the published site folder. Because <code>lns publish</code> gate support is planned, the exact JSON key schema in <code>lns.json</code> is not yet frozen (section 9.13).</p>
 <nav class="pn">
 <a href="../names/"><small>Previous</small>4. Names and records</a>
 <a href="../verification/"><small>Next</small>6. Verification</a>

@@ -56,8 +56,10 @@
 <a class="s2" href="#s9-10">9.10 Examples</a>
 <a class="s2" href="#s9-11">9.11 Safety</a>
 <a class="s2" href="#s9-12">9.12 Accessibility checks</a>
+<a class="s2" href="#s9-13">9.13 Publishing gated folders (planned)</a>
 <a class="s1" href="../security/">10. Security</a>
 <a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../gated/">12. Gated sites</a>
 <a class="s1" href="../appendix/">Appendices</a>
 </nav>
 <details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">9. Publishing</span></summary>
@@ -83,8 +85,10 @@
 <a class="m2" href="#s9-10">9.10 Examples</a>
 <a class="m2" href="#s9-11">9.11 Safety</a>
 <a class="m2" href="#s9-12">9.12 Accessibility checks</a>
+<a class="m2" href="#s9-13">9.13 Publishing gated folders (planned)</a>
 <a class="m1" href="../security/">10. Security</a>
 <a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../gated/">12. Gated sites</a>
 <a class="m1" href="../appendix/">Appendices</a>
 </nav></details><!--/side-->
 <main class="doc" id="main">
@@ -131,7 +135,7 @@ node lns-gateway/lns.mjs publish --dry-run</code></pre>
 <tr><td><code>maxFiles</code>, <code>maxBytes</code>, <code>maxFileBytes</code></td><td>no</td><td>Size limits checked before upload. Defaults 2,000 files, 200 MiB in all, 100 MiB per file.</td></tr>
 </tbody>
 </table></div>
-<p>Dotfiles and dot-folders, including <code>.well-known/</code>, never enter the LNS tree. Empty folders are skipped. Symbolic links are refused, so a tree is never published with parts silently missing.</p>
+<p>Dotfiles and dot-folders, including <code>.well-known/</code>, never enter the LNS tree. Empty folders are skipped. Symbolic links are refused, so a tree is never published with parts silently missing. Planned configuration for encrypted members-only folders is described in section 5.12.3 and section 9.13.</p>
 
 <h2 id="s9-4"><span class="n">9.4</span> The six steps</h2>
 <ol class="steps">
@@ -296,6 +300,22 @@ node lns-gateway/lns.mjs publish --lns-only</code></pre>
 + &lt;img src="door.png" alt="A red front door with a brass handle"&gt;</code></pre>
 <p>It writes the HTML file only if the answer is <code>y</code>, and not if the file changed on disk while you were answering. The pages are then checked again, so a fixed page no longer stops <code>--strict</code>. With <code>--yes</code> or without a terminal, it never asks and never edits a file.</p>
 <p class="src"><code>offerAltFixes</code> in <code>a11y-check.mjs</code>; prompts from <code>defaultAltFixPrompts</code> in <code>single-publish.mjs</code>, passed only when stdin and stdout are terminals and <code>--yes</code>, <code>--json</code> and <code>--dry-run</code> are unset.</p>
+
+<h2 id="s9-13"><span class="n">9.13</span> Publishing gated folders (planned)</h2>
+<div class="note">
+<p><strong>Planned, not deployed.</strong> Publishing encrypted members-only folders depends on the <code>lez_nft</code> v3 program being deployed on the LEZ 0.4 testnet (section 12). The owner runs <code>lns publish</code> interactively with the name's wallet through the <code>names</code> CLI as today; no automated job ever holds the name's wallet.</p>
+</div>
+<p>When a site configures one or more gated folders (section 5.12), <code>lns publish</code> adds encryption, map and ring generation, and a collection head-commit update to the normal publish run:</p>
+<ol class="steps">
+<li><strong>Check plaintext first.</strong> In step 1, content-profile warnings and accessibility checks (section 9.12) run on the <strong>plaintext</strong> HTML and CSS of gated folders before anything is encrypted.</li>
+<li><strong>Advance the epoch when membership changed.</strong> The owner keeps an epoch chain seed locally (never uploaded, never given to a box office). Whenever ticket holders changed (resales, gifts, renewals) or any ticket expired since the last publish, the publisher starts a new epoch <code>e</code> along the backward hash chain <code>K(e - 1) = SHA-256("lns-gate/v1/prev" ‖ K(e))</code>. That cuts off sellers and expired tickets from new content while letting current holders (and renewed tickets) derive all earlier epochs.</li>
+<li><strong>Encrypt files and write maps.</strong> Each file in a gated folder is encrypted with AES-256-GCM into an <code>LNSG1</code> blob (section 12.3) stored under an opaque file name (such as <code>g-*.bin</code>). The gated folder's <code>lns-links/1</code> list stays <strong>plain text</strong>, naming the opaque files, their CIDs and their ciphertext SHA-256 hashes, so the gateway's raw route can index and serve them to phones. An encrypted <code>&lt;folder&gt;/lns-gate.map</code> records the real relative paths, opaque names, epochs, content types, sizes and <code>plaintextSha256</code> / <code>ciphertextSha256</code> hashes.</li>
+<li><strong>Build <code>/lns-gate.ring</code>.</strong> The publisher reads the live (non-expired) tickets in <code>gate.collection</code> (with the collection's house ticket, if a box office is used) and wraps the current <code>K(e)</code> to each ticket's on-chain ML-KEM-768 <code>holder_key</code> in <code>/lns-gate.ring</code> (<code>LNSR1</code>, about 1.1 KiB per ticket; split into a JSON shard index and <code>lns-gate.ring.*</code> files above 3,500 live tickets). Expired tickets get no ring entry.</li>
+<li><strong>Upload and sign.</strong> The ciphertext blobs, plain folder lists, encrypted maps and ring are uploaded to Logos Storage just like ordinary files. The owner then signs two updates: <code>SetHeadCommit</code> on <code>lez_nft</code> with the collection's creator key (pinning <code>head_epoch</code> and <code>head_commit = SHA-256("lns-gate/v1/head" ‖ K_head)</code>), and the normal <code>names profile</code> update setting <code>cid</code>, <code>cid.sha256</code>, <code>cid.type=links</code> plus <code>gate=nft</code>, <code>gate.collection=&lt;id&gt;</code> and <code>gate.paths=&lt;prefixes&gt;</code>. Because the ring rides inside the published tree, no extra record update is needed.</li>
+</ol>
+<h3 id="s9-13-1"><span class="n">9.13.1</span> Optional box office</h3>
+<p>For automatic first sales without keeping the owner's main wallet online, the owner mints one non-transferable house ticket (<code>MintHouseTicket</code>) and runs <code>lns gate box-office</code> (for example as a cron or <code>launchd</code> job on their machine). It holds <strong>only</strong> the collection's creator account and the house ticket's key: <strong>never the name's wallet and never the epoch chain seed</strong>. It learns each new epoch key from its own entry in <code>/lns-gate.ring</code>, polls for buyer offers (every 30 seconds or slower), and signs <code>AcceptOffer</code> at the listed term price (section 12.4). Without a box office, the owner accepts offers directly from their own wallet.</p>
+<p><strong>Safety note.</strong> If you publish to both <code>https://</code> and LNS from the same folder, exclude plaintext gated folders from your <code>https://</code> deploy (or publish with <code>--lns-only</code>) so members-only files are not deployed in the clear on your web host. Keep the epoch chain seed off any machine running the box office (section 10.2.7).</p>
 
 <nav class="pn">
 <a href="../gateway/"><small>Previous</small>8. Gateways</a>

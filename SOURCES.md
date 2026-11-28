@@ -602,3 +602,61 @@ Rewritten 2026-11-28. **B** = Names Browser source, branch `release-0.4.7`, comm
 | §4.10.3 (`site/names/index.html`) | Resale: LNS names are transferable; each LNS name has a tied 1-of-1 NFT in the 0.4 registry and moving one moves the other; atomic on-chain sales through the name-NFT sell/buy path pay 97.5% to the seller's payment account and a fixed 2.5% fee to the treasury while transferring the name in the same transaction (clearing old records, page and receiving keys); plain transfers and gifts stay free (off-chain sales avoiding the fee accepted); no marketplace, custody or dispute service — Names Wallet and `nameswallet.app` only show listings and run on-chain buys. | Design decisions 2026-11-27 (`notes/LNS-NAME-ECONOMICS.md` §4–§6; `notes/lns-04-subnames-and-fees.md`) |
 | §4.10.4 (`site/names/index.html`) | Subnames (tidied): one level (`label.parent`); revocable or permanent per subname (shown on record); permanent stay on parent transfer/release, revocable follow parent; transaction fee only; parent sales at one set price (payment to parent in same transaction, sold subnames always permanent, sales can be switched off); gateway form `blog--alice.lnsweb.online`, real address `lns://blog.alice`; `--` banned in new LNS names. | Design decisions 2026-11-27 (`notes/lns-04-subnames-and-fees.md`) |
 | §4.10 (`site/names/index.html`) | Open items before deployment: permanent price multiple (20–25× yearly proposed) and keeping ownership private for private holders on the tied NFT side. | Design decisions 2026-11-27 (`notes/LNS-NAME-ECONOMICS.md` §6; `notes/lns-04-subnames-and-fees.md`) |
+
+## Raw route, video/audio and planned gated sites (2026-11-28)
+
+Read on 2026-11-28. Where the first draft and the code disagreed, the code won (list at the end).
+
+Path keys for this section:
+
+- **GW** = LNS gateway source (github.com/jefdiesel/lns-gateway) at `430449a` (on `main`). The live gateway runs this commit: its `serve.mjs` and `sanitize.mjs` SHA-256 match `430449a` exactly (`8d741c3c…`, `3d6ccd9d…`). HEAD `3b61953` (subnames) is not deployed and changes nothing cited here.
+- **AN** = `jefdiesel/logos-node-android` branch `wallet-04-fix` at `efa7619`; `AN/k/` = `android/app/src/main/java/io/github/jefdiesel/logosnode/`. Video merged from `browser-video` in `d015115` (0.5.36); raw route in `61c3afb` (0.5.34). No release tag contains either; the latest release is `android-v0.5.32` (pre-release).
+- **NB10** = Names Browser source, branch `video-0.4.10` at `27a11fb` (Names Browser 0.4.10 / core 0.3.10, local, not pushed, not released). `NB10/rs/` = `basecamp-module/rust-lib/src/`. **NB9** = Names Browser source at `fe39a8f` (0.4.9).
+- **GATE** = LNS Gate v1 design notes, `LNS-GATE-DESIGN.md` and `BROWSER-UNLOCK.md` (design only, 2026-11-28, not yet published); **GATEJS** = the LNS Gate v1 publisher draft `gate.mjs` at `85c3245` ("not compiled" draft; formats checked against GATE).
+- **LIVE** = `curl` against `https://web.lnsweb.online/` on 2026-11-28.
+
+| Page / section | Fact | Source |
+|---|---|---|
+| §1 status, builds | Gateway raw route and Range/media live | GW (deployed hash match above) |
+| §1 builds, §6.2.4, §7, §10 | Android browser: branch `wallet-04-fix`, raw route from 0.5.34, video/audio from 0.5.36, not released (latest 0.5.32 test build) | AN `git log` (`61c3afb`, `d015115`), `git tag --contains 61c3afb` (none), `gh release list` |
+| §1 builds, §7.11, §7.11.1, B.3 | Names Browser 0.4.10 in progress: card, Play downloads whole file, checks SHA-256, opens checked copy with the default player; captions as a text panel | NB10 commit `dc3970d` message; NB10 `STATIC-PROFILE.md`; NB10/rs `media.rs:379` (`/usr/bin/open`), `:394` (`xdg-open`) |
+| §1.4 | Desktop Names Browser does not use the raw route (clause removed) | `grep -r lns/raw` over NB10 `basecamp*`: no match |
+| §4.4, §5.12, §6.12, §9.13, §10.2.7, §12, B.5 | Gate keys, tree files, formats (`LNSR1` 78 B header + 1,168 B entries, 3,500 per shard, `LNSG1`, domains `lns-gate/v1/*`), moves, wallet calls, box office, privacy, threats; all planned | GATE §1–§5; BROWSER-UNLOCK §1–§7; GATEJS `RING_HEADER_LEN`, `MAX_RING_ENTRIES_PER_SHARD`, `DOMAIN_*` constants, `gate.paths` validation |
+| §5.12.3 | `lns.json` gate schema not frozen | GATEJS is an uncompiled draft; no shipped `lns publish` reads gate config |
+| §6.2.4 | Android order: own Storage node (`/network/stream`, then `/data/<cid>`), then raw route unless `gateway=off`, else refused; gateway bytes checked like Storage bytes; sanitized pages never fetched | AN `BROWSER.md` "Byte sources"; AN/k `LnsVerifier.kt:187` `GatewayByteSource`, `fetchVerified` (`fallback = if (gatewayOff) null`), `:996` `fetchAndVerifyFromSources` |
+| §6.3, §7.11 rule 4, §7.11.1, §10.2.6 | Checked media copies: Android `cache/lns-media`, deleted on leaving the page or closing the browser, budget `max(2 × cap, 100 MB)`; 0.4.10 deletes on exit, next start or after 24 h, folder 0700 / files 0600 | AN `BROWSER.md` "Video and audio"; AN/k `BrowserActivity.kt:160`, `:1134`; NB10/rs `media.rs:21` `MEDIA_TMP_MAX_AGE`, `:62`, `:257`; NB10 `dc3970d` message |
+| §6.10, §8.5.4 | Raw route: current tree only, same no-site 404, 502 `no-store` on mismatch or incomplete tree, headers, immutable cache, takedown 451, purge of served raw URLs | GW `serve.mjs:1925–2004` (handler), `:1495` `buildRawIndex`, `:1563` `rememberRawServed`, `:87` `RAW_HTTP_CSP`; GW `GATEWAY.md` §8; GW `test/raw-route.test.mjs`; LIVE (bogus CID → 404, `max-age=300`) |
+| §8.5.4 | `HEAD` fetches and checks the whole blob before answering | GW `serve.mjs` raw handler: `fetchVerifiedBlob` runs before the method is looked at; `sendBytesWithRanges` ends without a body on `HEAD` |
+| §8.3, §8.5.3, §8.5.5 | Single range → 206 from the checked copy; bad range → 416 `no-store` with `bytes */size`; several ranges, other units, stale or weak `If-Range` → 200; sanitized HTML/CSS/SVG not ranged at the origin | GW `serve.mjs:170` `parseByteRange`, `:195` `sendBytesWithRanges`, `:1750` (only non-sanitized kinds call it); GW `test/media-range.test.mjs`; GW `GATEWAY.md` "Media and byte ranges" |
+| §8.5.3, §8.5.5 | The CDN can still answer ranges on cached sanitized files | LIVE: `curl -r 0-99 https://web.lnsweb.online/` → `206`, `content-range: bytes 0-99/25899` (and `og.png` → 206) |
+| §8.5.1, §8.9, B.3 | `.vtt` = `text/vtt; charset=utf-8` with `ACAO: *`; media (`.mp4 .webm .mp3 .ogg .wav`) capped at the download cap, 25 MiB | GW `serve.mjs:97–152` `SERVED_TYPES`, `CORS_ASSET_EXTENSIONS`, `MEDIA_EXTENSIONS`, `:161` `maxBytesForSitePath`; GW `GATEWAY.md` `GATEWAY_MAX_DOWNLOAD` row |
+| §8.5.6, §12.6 | Gateway notice under `gate.paths` planned; raw route unchanged | GATE §2.5 "HTTPS gateway"; nothing in GW handles `gate` |
+| §8.8 | Raw route purge rule | GW `GATEWAY.md` §8 "Takedowns and the edge cache"; the live gateway sets no `GATEWAY_CF_ZONE`, so the whole-zone purge applies |
+| §7.10.1 | Gateway keeps `autoplay`/`preload` and `<track>` | Ran GW `sanitize.mjs` `sanitizeHtml` on `<video autoplay muted preload="auto"><track …>`: output keeps all three |
+| §7.2, §7.2.2 | Released browsers still remove `audio video source track` with content | NB9/rs `static_render.rs:66` `STRIP_CONTENT_TAGS` (20 tags incl. the four); NB10/rs `static_render.rs:71` drops them (16 tags) |
+| §7.11 rules 1–3, §7.11.1 (Android) | Same-site only, refused forms, extension list, rebuilt tag `controls preload="none" controlslist="nodownload"` + `playsinline` (video), kept attributes, `<track>` dropped, stray tags → space, 50 MB default / 10–200 / Off, metered ask > 10 MB or unknown, 16 per page, size hint from `datasetSize` or raw `HEAD` | AN/k `LnsMedia.kt:13–60` (rules, `MEDIA_MIME`, `DEFAULT_CAP_MB`, `CAP_CHOICES_MB`, `ASK_ON_METERED_OVER_BYTES`, `MAX_MEDIA_PER_PAGE`), `:100` `STRAY_RE`, `:209–235` `render`; `LnsVerifier.kt` `probeSize` (Storage `network/manifest`, raw `HEAD`); `BrowserActivity.kt:958`, `:1148` |
+| §7.11 rule 6, §8.9 | Android message for a file too big for the gateway | AN/k `LnsMedia.kt:250` and `BrowserActivity.kt` ("the public gateway doesn't serve files this big. Your own Storage node can") |
+| §7.11.1, §7.9 (0.4.10) | 50 MiB default, 1–500 MiB; 32 media per page; WebVTT ≤ 512 KiB; kept attributes; `loop`/`muted` ignored; first same-site `source`, 8 sources / 8 tracks | NB10/rs `lib.rs:271–273` (MiB: `* 1024 * 1024` at `:1132`), `static_render.rs:50` `MAX_PAGE_MEDIA`, `cache.rs:721` `MAX_VTT_BYTES`; NB10 `STATIC-PROFILE.md` media rows |
+| §7.9 (0.4.10) | Over-cap file gives a plain "exceeds the configured limit" message | NB10/rs `lib.rs:3923`, `:4170`, `:4195` |
+| §10.2.6 | Android status line and refusal are native views; strings "Checking the video before it plays… 40%" and "Video refused: it doesn't match the hash in the site's record." | AN/k `BrowserActivity.kt:1077`, `:1093`, `:1108–1122` (`showMediaStatus`, a native `TextView`, `:1214`) |
+| §10.2.6 | Metered question is a native dialog | AN/k `BrowserActivity.kt:1153–1176` |
+
+### Changes made to the first draft after checking the code (2026-11-28)
+
+1. Branch `browser-video` → `wallet-04-fix`, and "not yet released" added everywhere (AN tags).
+2. "The desktop Names Browser opens the verified file in the computer's own player" was written as current; it is 0.4.10, in progress. Marked so on every page.
+3. §7.2 and §7.2.2: the draft allowed `video audio source track` and took them off the removed list. Released builds still remove them (NB9), so the list is restored and 0.4.10's change is noted.
+4. §7.2.1: the draft's attribute lists were wrong for both clients (Android adds `playsinline` itself and drops `<track>`; 0.4.10 ignores `loop`/`muted` and shows captions). Replaced by the per-client table §7.11.1.
+5. "Names clients do not yet draw captions": false for 0.4.10 (captions panel). Removed.
+6. §1.4: the raw-route clause sat on the desktop Names Browser bullet; desktop does not use the raw route. Removed.
+7. "Sanitized files are never ranged": true at the origin only; the CDN answers 206 on `/` (LIVE). Scoped.
+8. Quoted UI strings corrected to the real Android text.
+9. §12: present-tense Android unlock reworded as planned; proof time marked as an estimate not yet run on 0.4; renewal-reopens listed as a decision still to confirm (GATE §5 decision 2); "unlinkable" and ML-KEM ciphertext privacy hedged as in GATE §3; "browser's 4 MiB asset cap" (no such general cap in the spec) → "a ring file under 4 MiB".
+10. Citations of private, unpublished notes (gateway working notes not in its repository, and the GATE notes) replaced on the pages by code, `GATEWAY.md` and tests.
+11. Prose em dashes in the new text replaced (the base pages use none in prose).
+
+### Not confirmed (2026-11-28)
+
+- The Android raw-route and video builds are not in a published release, so outside users cannot run them yet.
+- Names Browser 0.4.10 is local only (not pushed, not released).
+- Every gate fact is design: `lez_nft` v3 is not deployed on the v0.4 testnet, the private path has not been run on 0.4, and GATEJS is not compiled.

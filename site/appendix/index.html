@@ -46,6 +46,7 @@
 <a class="s1" href="../publishing/">9. Publishing</a>
 <a class="s1" href="../security/">10. Security</a>
 <a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../gated/">12. Gated sites</a>
 <a class="s1 here" href="../appendix/">Appendices</a>
 <a class="s2" href="#a">Appendix A. lns-links/1 grammar</a>
 <a class="s2" href="#b">Appendix B. Limits</a>
@@ -66,6 +67,7 @@
 <a class="m1" href="../publishing/">9. Publishing</a>
 <a class="m1" href="../security/">10. Security</a>
 <a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../gated/">12. Gated sites</a>
 <a class="m1 here" href="../appendix/">Appendices</a>
 <a class="m2" href="#a">Appendix A. lns-links/1 grammar</a>
 <a class="m2" href="#b">Appendix B. Limits</a>
@@ -154,7 +156,8 @@ seg-char     = &lt;any Unicode scalar value except
 <div class="tw"><table>
 <thead><tr><th>Limit</th><th>Names Browser</th><th>Gateway</th><th><code>lns publish</code></th></tr></thead>
 <tbody>
-<tr><td>One file</td><td>cached only up to 16 MiB</td><td>10 MiB shown inline, 25 MiB as a download</td><td>100 MiB</td></tr>
+<tr><td>One file</td><td>cached only up to 16 MiB</td><td>10 MiB shown inline; 25 MiB as a download or audio/video (<code>.mp4</code> <code>.webm</code> <code>.mp3</code> <code>.ogg</code> <code>.wav</code>); same caps on raw route</td><td>100 MiB</td></tr>
+<tr><td>Video or audio file</td><td>0.4.6: not played. 0.4.10 (in progress): 50 MiB default (1 to 500 MiB), 32 per page, opened in the computer's own player. Android browser (0.5.36, not released): 50 MB default (Off, or 10 to 200 MB), 16 per page (section 7.11.1)</td><td>25 MiB (Range/206 on verified copy; <code>.vtt</code> as <code>text/vtt</code>)</td><td>100 MiB (default)</td></tr>
 <tr><td>Whole site</td><td>—</td><td>—</td><td>2,000 files, 200 MiB</td></tr>
 <tr><td>Root or folder list fetched</td><td>2 MiB</td><td>2 MiB</td><td>—</td></tr>
 <tr><td>On-chain page body</td><td>—</td><td>80 KiB</td><td>—</td></tr>
@@ -192,6 +195,21 @@ seg-char     = &lt;any Unicode scalar value except
 </tbody>
 </table></div>
 <p>Values from <code>static_render.rs</code>, <code>sanitize.rs</code>, <code>cache.rs</code> and <code>logic.mjs</code>. The Static Profile document gives 512 draw operations per SVG; the code allows 256, and the code is what runs. Section 7 has the full content profile.</p>
+
+<h3 id="b-5">B.5 Gated sites (planned)</h3>
+<div class="tw"><table>
+<thead><tr><th>Limit or constant</th><th>Value</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td><code>NftRecord.sealed</code> wrap</td><td>1,141 bytes (within 8 KiB <code>sealed</code> cap)</td><td>LNS Gate v1 (section 12.3)</td></tr>
+<tr><td><code>holder_key</code> (ML-KEM-768 public key)</td><td>1,184 bytes</td><td><code>lez_nft</code> v3 <code>NftRecord</code> (section 12.3)</td></tr>
+<tr><td>Ring header / entry (<code>LNSR1</code>)</td><td>78-byte header; 1,168 bytes per live ticket (~1.1 KiB)</td><td><code>/lns-gate.ring</code> (section 12.3)</td></tr>
+<tr><td>Unsharded ring capacity</td><td>3,500 live tickets (under 4 MiB asset cap; sharded JSON index beyond 3,500)</td><td><code>/lns-gate.ring</code> (section 12.3)</td></tr>
+<tr><td>Protocol sale fee</td><td>2.5% (<code>fee_bps = 250</code>; 97.5% payee, 2.5% treasury)</td><td><code>lez_nft</code> v3 <code>Config</code> (section 12.4)</td></tr>
+<tr><td>Subscription terms</td><td>30 days, 1 year (renewable)</td><td><code>CollectionRecord.terms</code> (section 12.4)</td></tr>
+<tr><td>Box-office poll interval / offer expiry</td><td>30 s or slower / suggested 1 hour</td><td><code>lns gate box-office</code> (section 12.1)</td></tr>
+<tr><td>Seed-restore key gap limit</td><td>20 misses in a row</td><td>Wallet holder-key restore (section 12.3)</td></tr>
+</tbody>
+</table></div>
 
 <h2 id="c">Appendix C. A worked example</h2>
 <p>A three-file site for the name <code>alice</code>. The SHA-256 values are real, computed from the files shown. The CIDs are placeholders: real ones come from the Logos Storage node at upload time and look like <code>zDvZRwzm…</code>.</p>
@@ -288,6 +306,8 @@ style.css CIDstylecss e78baba75d251d30dcb66c13397bd8f0600205b9c20bec3f1a8bc6d6b5
 <dd>NIST, "Secure Hash Standard (SHS)", August 2015. Defines SHA-256.</dd>
 <dt>RFC 9106</dt>
 <dd>A. Biryukov and others, "Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications", September 2021. Used to derive a name's keys.</dd>
+<dt>FIPS 203</dt>
+<dd>NIST, "Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)", August 2024. Planned for per-ticket holder keys in LNS Gate v1 (section 12).</dd>
 <dt>Logos Names specification</dt>
 <dd>"Logos Names: specification", version 2, draft (<code>SPEC.md</code> in the Logos Names repository). Names, derivation, record and page layouts, text entries, changing a name.</dd>
 <dt>LNS Static Profile v1</dt>
@@ -309,9 +329,18 @@ style.css CIDstylecss e78baba75d251d30dcb66c13397bd8f0600205b9c20bec3f1a8bc6d6b5
 <dd>The Logos Execution Zone, the chain that holds the LNS registry. Version 0.4 testnet line (rc3); JSON-RPC <code>getAccountView</code>.</dd>
 <dt>borsh</dt>
 <dd>The binary encoding used for records and pages. <code>https://borsh.io</code></dd>
+<dt>Android phone client</dt>
+<dd><code>jefdiesel/logos-node-android</code>, branch <code>wallet-04-fix</code> (<code>LnsVerifier.kt</code>, <code>LnsMedia.kt</code>, <code>BrowserActivity.kt</code>, <code>android/BROWSER.md</code>). The browser in Names Wallet for Android: raw-route fetching from 0.5.34, inline video and audio from 0.5.36. Not yet in a published release.</dd>
+<dt>LNS Gate v1 design</dt>
+<dd>Design notes of 28 November 2026 for gated sites and their unlock in the browser (not yet published). The raw route and media serving are documented in the gateway's <code>GATEWAY.md</code>, sections 1 and 8.</dd>
 </dl>
 
 <h2 id="changes">Changes</h2>
+<div class="entry">
+<p class="when">28 November 2026 · Raw bytes, video and gated sites</p>
+<h3>Gateway raw route, video and audio rules, and planned gated sites (§12)</h3>
+<p>2026-11-28: Added the live gateway raw-bytes route <code>/.lns/raw/&lt;cid&gt;</code> and client byte-source fallback (§6.2.4, §6.10, §8.3, §8.5.4, §8.6, §8.8). Added the video and audio rules (§7.11: same-site files only, tap to play, no autoplay, a size cap, the whole file checked before it plays) with what each client does (§7.11.1): inline in the Android browser (0.5.36, not yet released) and in the computer's own player in Names Browser 0.4.10 (in progress); released Names Browsers still remove the tags (§7.2.2). Also gateway Range/206 media serving, <code>.vtt</code> as <code>text/vtt</code> and the 25 MiB media/raw cap (§7, §8.5.1, §8.5.5, §8.9), and media security mitigations and claim wording (§10.1, §10.2.6, §10.6). Added planned LNS Gate v1 (members-only ticket-NFT sites, pending <code>lez_nft</code> v3 deployment on the LEZ 0.4 testnet): new section 12 (<a href="../gated/">Gated sites</a>), gate record and tree format (§4.4, §5.12), ciphertext/commitment/plaintext verification (§6.12), gateway static members-only notice (§8.5.6), gated-folder publishing and optional box office (§9.13), gate threat model (§10.2.7), and Appendix B.5 limits.</p>
+</div>
 <div class="entry">
 <p class="when">28 November 2026 · Accessibility</p>
 <h3>Accessibility: what is fixed, what remains; publish checks; where to get lns publish</h3>
@@ -343,7 +372,7 @@ style.css CIDstylecss e78baba75d251d30dcb66c13397bd8f0600205b9c20bec3f1a8bc6d6b5
 <p>Replaces the one-page "LNS web standards" summary first published at <code>lns://web</code> earlier the same day. New: abstract, status, terminology and RFC 2119 requirements; numbered sections on names and records, the <code>lns-links/1</code> format, verification, the content profile, gateways, publishing, security and privacy; the review log kept from the earlier page; the grammar, limits and example appendices.</p>
 </div>
 <nav class="pn">
-<a href="../reviews/"><small>Previous</small>11. Reviews</a>
+<a href="../gated/"><small>Previous</small>12. Gated sites</a>
 </nav>
 </main>
 </div>

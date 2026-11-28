@@ -58,6 +58,7 @@
 <a class="s1" href="../publishing/">9. Publishing</a>
 <a class="s1" href="../security/">10. Security</a>
 <a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../gated/">12. Gated sites</a>
 <a class="s1" href="../appendix/">Appendices</a>
 </nav>
 <details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">8. Gateways</span></summary>
@@ -85,12 +86,13 @@
 <a class="m1" href="../publishing/">9. Publishing</a>
 <a class="m1" href="../security/">10. Security</a>
 <a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../gated/">12. Gated sites</a>
 <a class="m1" href="../appendix/">Appendices</a>
 </nav></details><!--/side-->
 <main class="doc" id="main">
 <h1><span class="n">8.</span> Gateways</h1>
 <p class="lede">A gateway is an HTTP view of LNS sites for ordinary web browsers. It resolves an LNS name, checks every byte against the hashes the record pins, and serves the result with no page code and a banner that says it is a user site.</p>
-<p class="status">Describes the gateway at <code>&lt;name&gt;.lnsweb.online</code>, round 3 (<code>serve.mjs</code> with sanitizer revision <code>s4</code>, <code>reserved.mjs</code>, <code>gateway-config.mjs</code>), live. Source: <a href="https://github.com/jefdiesel/lns-gateway">github.com/jefdiesel/lns-gateway</a> (Node 24 or newer, no npm dependencies). Numbers are this gateway's defaults. Only the requirements marked in boxes apply to every gateway.</p>
+<p class="status">Describes the gateway at <code>&lt;name&gt;.lnsweb.online</code>, round 3 (<code>serve.mjs</code> with sanitizer revision <code>s4</code>, <code>reserved.mjs</code>, <code>gateway-config.mjs</code>), live, including the raw-bytes route (<code>/.lns/raw/&lt;cid&gt;</code>) and byte-range media serving (8.5.4, 8.5.5). The members-only notice for gated paths (8.5.6) is planned until <code>lez_nft</code> v3 is deployed on the LEZ 0.4 testnet. Source: <a href="https://github.com/jefdiesel/lns-gateway">github.com/jefdiesel/lns-gateway</a> (Node 24 or newer, no npm dependencies). Numbers are this gateway's defaults. Only the requirements marked in boxes apply to every gateway.</p>
 
 <h2 id="s8-1"><span class="n">8.1</span> What a gateway is</h2>
 <p>A web browser cannot resolve <code>lns://</code> addresses or check a Logos Storage hash. A gateway does both on the browser's behalf and answers over HTTPS. Anyone can run one. This page specifies what every gateway must do, then describes the one at <code>lnsweb.online</code>.</p>
@@ -137,6 +139,8 @@
 <li><strong>One spelling per file.</strong> The path must be in canonical form: no empty segments except a trailing <code>/</code>, no <code>.</code> or <code>..</code>, no encoded <code>/</code>, and each segment percent-encoded exactly as the gateway itself would encode it. Any other spelling, such as <code>%62rowser</code> for <code>browser</code>, is a 404. This keeps one CDN cache entry per file.</li>
 <li><strong>Resolution.</strong> A canonical path is resolved through the lists as in section 5.7, so <code>/docs</code> and <code>/docs/</code> both serve the folder's index.</li>
 <li><strong>Hashed asset paths.</strong> <code>/_imm/&lt;sha256&gt;/&lt;filename&gt;</code> serves one file of the current site by its hash. The hash must be 64 lower-case hex digits, and the filename must be that file's own name. The gateway writes these URLs itself when it rewrites a page's stylesheets, images and fonts (section 8.5), and only for files it has already seen in a verified list of the site.</li>
+<li><strong>Raw stored bytes.</strong> <code>/.lns/raw/&lt;cid&gt;</code> (GET or HEAD, live) returns the unmodified stored bytes of one blob in the name's current published tree, for clients that verify SHA-256 hashes themselves (section 8.5.4).</li>
+<li><strong>Byte ranges.</strong> On unsanitized files (media, images, fonts, <code>.vtt</code> captions, downloads and the raw route), the origin answers a single <code>Range: bytes=…</code> request with 206 Partial Content, cut from the already hash-checked copy (section 8.5.5).</li>
 </ul>
 
 <h2 id="s8-4"><span class="n">8.4</span> Checks</h2>
@@ -165,7 +169,8 @@
 <tr><td><code>.svg</code></td><td><code>image/svg+xml; charset=utf-8</code>, sanitized</td></tr>
 <tr><td><code>.png</code> <code>.jpg</code> <code>.jpeg</code> <code>.gif</code> <code>.webp</code> <code>.avif</code> <code>.ico</code></td><td>the matching <code>image/</code> type</td></tr>
 <tr><td><code>.woff</code> <code>.woff2</code> <code>.ttf</code> <code>.otf</code></td><td>the matching <code>font/</code> type</td></tr>
-<tr><td><code>.mp3</code> <code>.ogg</code> <code>.wav</code> <code>.mp4</code> <code>.webm</code></td><td>the matching <code>audio/</code> or <code>video/</code> type</td></tr>
+<tr><td><code>.mp3</code> <code>.ogg</code> <code>.wav</code> <code>.mp4</code> <code>.webm</code></td><td>the matching <code>audio/</code> or <code>video/</code> type (with <code>Access-Control-Allow-Origin: *</code> and <code>Accept-Ranges: bytes</code>; up to 25 MiB)</td></tr>
+<tr><td><code>.vtt</code></td><td><code>text/vtt; charset=utf-8</code>, for <code>&lt;track&gt;</code> captions (with <code>Access-Control-Allow-Origin: *</code> and <code>Accept-Ranges: bytes</code>)</td></tr>
 <tr><td><code>.txt</code> <code>.md</code></td><td><code>text/plain; charset=utf-8</code></td></tr>
 <tr><td><code>.json</code></td><td><code>application/json; charset=utf-8</code></td></tr>
 <tr><td><code>.js</code> <code>.mjs</code></td><td><code>text/plain; charset=utf-8</code> as a download (<code>Content-Disposition: attachment</code>), so the source can never load as a script</td></tr>
@@ -200,10 +205,45 @@
 <tr><td><code>Cross-Origin-Opener-Policy</code></td><td><code>same-origin</code></td></tr>
 <tr><td><code>Permissions-Policy</code></td><td>camera, microphone, geolocation, payment, USB and motion sensors all off</td></tr>
 <tr><td><code>X-Robots-Tag</code></td><td><code>noindex, nofollow</code>, unless the owner sets <code>gateway.index=on</code> (8.7)</td></tr>
-<tr><td><code>Access-Control-Allow-Origin</code></td><td><code>*</code> on CSS, images, fonts and media only; never on HTML, JSON or scripts</td></tr>
+<tr><td><code>Access-Control-Allow-Origin</code></td><td><code>*</code> on CSS, images, fonts, media, <code>.vtt</code> captions and the raw route; never on HTML, JSON or scripts</td></tr>
+<tr><td><code>Accept-Ranges</code></td><td><code>bytes</code> from the origin on unsanitized files (media, images, fonts, <code>.vtt</code>, downloads and the raw route). The origin never ranges sanitized HTML, CSS or SVG; the CDN may still answer a range from its cached copy of the sanitized file</td></tr>
 </tbody>
 </table></div>
 <p>The <code>sandbox</code> directive gives every page an opaque origin, with no scripts and no form submission. This gateway never sends <code>Set-Cookie</code>, and the profile removes <code>&lt;meta http-equiv&gt;</code>, so a page cannot set one either.</p>
+
+<h3 id="s8-5-4"><span class="n">8.5.4</span> Raw stored bytes (<code>/.lns/raw/&lt;cid&gt;</code>)</h3>
+<p>Besides its sanitized pages, the gateway serves the unmodified stored bytes of any blob in a name's current published tree at <code>https://&lt;name&gt;.lnsweb.online/.lns/raw/&lt;cid&gt;</code> (<code>GET</code> or <code>HEAD</code>, <strong>live</strong>). This route is for clients that verify every byte themselves against the hashes in the name record, such as a phone app with no local Logos Storage node (section 6.2.4). Sanitized gateway pages are rewritten (scripts stripped, banner added) and can never match the pinned hash; raw bytes do.</p>
+<ul>
+<li><strong>Current tree only.</strong> The gateway resolves the name exactly as for pages, then walks the current tree (root <code>cid</code>, every folder list, every listed file; manifest sites and on-chain <code>lns-links/1</code> roots included) and serves a CID only if it is in that tree. Any other CID, any other <code>/.lns/</code> path, a name with no site, and <code>gateway=off</code> all get the identical no-site 404 page, so the route reveals nothing about a name that pages do not. On-chain HTML pages have no CIDs and no raw URLs. If Storage cannot supply a subfolder list right now, a CID that may lie below it gets 502 (<code>no-store</code>), not 404.</li>
+<li><strong>Verified before sending.</strong> The gateway checks the bytes against the SHA-256 pinned for that CID in the tree before sending a single byte, and answers 502 (<code>no-store</code>) rather than send bytes that do not match.</li>
+<li><strong>Headers (never rendered).</strong> <code>Content-Type: application/octet-stream</code>, <code>Content-Disposition: attachment</code>, <code>X-Content-Type-Options: nosniff</code>, <code>Content-Security-Policy: sandbox; default-src 'none'</code>, <code>Cache-Control: public, max-age=31536000, immutable</code>, <code>ETag</code> and <code>X-LNS-SHA256</code> (the pinned hash), <code>Access-Control-Allow-Origin: *</code>, <code>Accept-Ranges: bytes</code> and <code>X-Robots-Tag: noindex, nofollow</code>. Nothing is ever rendered from this route.</li>
+<li><strong>Same limits and takedowns.</strong> Name, root, blob and folder takedowns return the same 451 at the origin; the same per-path size limits (section 8.9: 10 MiB inline types, 25 MiB downloads and audio/video, 2 MiB lists) and the same Storage and Argon2id flood limits apply. A <code>HEAD</code> size probe that misses the CDN cache causes the origin to fetch and check the whole blob before answering, bounded by the size cap and download limiter (8 at once, 2 per site).</li>
+<li><strong>Gated sites (planned).</strong> For a gated site (section 12), the raw route stays unchanged and serves only ciphertext blobs (<code>LNSG1</code>) and key rings (<code>LNSR1</code>) to apps that unlock them locally.</li>
+</ul>
+<div class="req">
+<p>A gateway serving raw bytes <span class="kw">MUST</span> serve only CIDs in the name's current verified tree, <span class="kw">MUST</span> verify each blob against its pinned SHA-256 before sending any byte, and <span class="kw">MUST</span> send headers that prevent browser rendering (<code>application/octet-stream</code>, <code>Content-Disposition: attachment</code>, <code>nosniff</code> and a sandboxed <code>default-src 'none'</code> CSP).</p>
+<p>The gateway remains only a byte source: a client <span class="kw">MUST</span> verify every blob against the hashes in the name record read from its own LEZ RPC, and <span class="kw">MUST NOT</span> treat <code>ETag</code> or <code>X-LNS-SHA256</code> as proof.</p>
+<span class="src">Live in <code>serve.mjs</code> (<code>buildRawIndex</code> and the <code>/.lns/raw/&lt;cid&gt;</code> handler, commit <code>430449a</code>); documented in <code>GATEWAY.md</code> §8; tested in <code>test/raw-route.test.mjs</code>.</span>
+</div>
+
+<h3 id="s8-5-5"><span class="n">8.5.5</span> Media and byte ranges</h3>
+<p>Unsanitized files (audio and video: <code>.mp3</code>, <code>.ogg</code>, <code>.wav</code>, <code>.mp4</code>, <code>.webm</code>; images, fonts, <code>.vtt</code> captions, downloads and the raw route) are sent with <code>Accept-Ranges: bytes</code> (<strong>live</strong>, <code>sendBytesWithRanges</code> in <code>serve.mjs</code>):</p>
+<ul>
+<li>A single <code>Range: bytes=…</code> request receives <code>206 Partial Content</code> with <code>Content-Range</code>, sliced from the verified copy whose whole-file SHA-256 has already passed. A byte range is never served from unchecked bytes.</li>
+<li>An unsatisfiable or malformed <code>bytes=</code> range receives <code>416 Range Not Satisfiable</code> with <code>Content-Range: bytes */&lt;size&gt;</code> and <code>Cache-Control: no-store</code>.</li>
+<li>Multiple ranges, another range unit, or a stale <code>If-Range</code> receive the whole file (<code>200 OK</code>).</li>
+<li>The origin never ranges sanitized HTML, CSS or SVG. The CDN in front of it may still answer a range request from its cached copy of the sanitized file, which is the same sanitized output.</li>
+<li><code>.vtt</code> caption files are served as <code>text/vtt; charset=utf-8</code> with <code>Access-Control-Allow-Origin: *</code> for <code>&lt;track&gt;</code>. The page CSP includes <code>media-src 'self'</code>, so a page can only play media from its own site.</li>
+</ul>
+<p>The Android browser does not use the gateway's byte ranges for playback: it downloads the whole raw blob, checks its SHA-256, and serves ranges to its player from the checked copy (section 7.11). Media files sit behind the CDN with no Worker, so cache hits cost nothing.</p>
+
+<h3 id="s8-5-6"><span class="n">8.5.6</span> Gated paths: members-only notice (planned)</h3>
+<div class="note">
+<p><strong>Planned, not deployed.</strong> Applies once LNS Gate v1 and <code>lez_nft</code> v3 are deployed on the LEZ 0.4 testnet (section 12).</p>
+</div>
+<p>The HTTPS gateway <strong>never</strong> unlocks gated pages, holds no ticket or content keys, and runs no page code (so it cannot perform a client-side unlock in an ordinary browser either). For any page request under a site's <code>gate.paths</code> when the record sets <code>gate=nft</code>, the gateway serves a fixed, static, CDN-cached notice page:</p>
+<pre><code>Members only. Open lns://&lt;name&gt;/&lt;path&gt; in the Names Browser.</code></pre>
+<p>Because the notice page is static and cached at the CDN, a flood of requests to gated paths costs nothing at the CDN. The raw route (section 8.5.4) is unaffected and continues to serve ciphertext blobs and <code>lns-gate.ring</code> to apps.</p>
 
 <h2 id="s8-6"><span class="n">8.6</span> Caching</h2>
 <p>This gateway sits behind a CDN and tells it what to keep with <code>Cache-Control</code>:</p>
@@ -211,10 +251,10 @@
 <thead><tr><th>Response</th><th><code>Cache-Control</code></th></tr></thead>
 <tbody>
 <tr><td>Pages and files at their normal path</td><td><code>public, max-age=60, s-maxage=120, stale-while-revalidate=300, stale-if-error=86400</code></td></tr>
-<tr><td><code>/_imm/&lt;sha256&gt;/…</code></td><td><code>public, max-age=31536000, immutable</code></td></tr>
+<tr><td><code>/_imm/&lt;sha256&gt;/…</code> and <code>/.lns/raw/&lt;cid&gt;</code></td><td><code>public, max-age=31536000, immutable</code></td></tr>
 <tr><td>404 and other "not here" answers</td><td><code>public, max-age=300, s-maxage=300</code></td></tr>
 <tr><td>451 (removed)</td><td><code>public, max-age=300, s-maxage=3600</code></td></tr>
-<tr><td>405, 5xx, busy, and a 404 under <code>/_imm/</code></td><td><code>no-store</code></td></tr>
+<tr><td>405, 416, 5xx, busy, and a 404 under <code>/_imm/</code></td><td><code>no-store</code></td></tr>
 </tbody>
 </table></div>
 <p>Each 200 response has an <code>ETag</code>, and a matching <code>If-None-Match</code> gets 304. A file's ETag comes from its SHA-256 (for HTML, from the root's and the page's). For HTML, CSS and SVG it also carries the sanitizer revision (<code>-s4</code>), so an upgraded sanitizer is never answered with a stale 304.</p>
@@ -242,6 +282,7 @@
 <li><code>roots</code> and <code>blobs</code>: SHA-256 hashes. A blocked root removes the whole site. A blocked file or folder list removes that file, or everything under that folder.</li>
 </ul>
 <p>A blocked request gets 451 "Site removed". The file is reloaded within about a second of a change, or at once on <code>SIGHUP</code>; if the file is briefly missing or invalid while being edited, the gateway keeps its last valid list during a 10-second grace window before clearing it. When an entry is added, the gateway drops what it has cached for the affected sites and, if a purge token is set, asks the CDN to purge the affected URLs. Blocking by hash means a takedown follows the content: it holds even if the owner points another name at the same bytes.</p>
+<p><strong>Raw route and the edge cache.</strong> Because raw <code>200</code> responses at <code>/.lns/raw/&lt;cid&gt;</code> are cached at the Cloudflare edge for a year (<code>immutable</code>), a takedown or <code>gateway=off</code> must be followed by a cache purge. When the purge hook is configured, a takedown purges the raw URLs served since the gateway last started (kept in memory only); otherwise, or after a restart, purge the whole zone after every takedown.</p>
 <div class="note">
 <p>A takedown only stops this gateway from serving the content (and lets the operator delete locally held illegal material from their own Storage node). The site stays on chain and on any other Logos Storage node that still holds it, and the Names Browser keeps showing it. A gateway cannot change what an LNS name points to.</p>
 </div>
@@ -256,8 +297,8 @@
 <tr><td>RPC lookups for unknown names</td><td>20 a second; 5 s timeout per RPC call</td></tr>
 <tr><td>Names known not to exist</td><td>remembered for 5 minutes, up to 50,000</td></tr>
 <tr><td>Storage downloads</td><td>8 at once, at most 2 per site; queues of 256, at most 16 per site, served in turn</td></tr>
-<tr><td>One file shown inline (HTML, CSS, SVG, images, fonts, media)</td><td>10 MiB</td></tr>
-<tr><td>One download</td><td>25 MiB</td></tr>
+<tr><td>One file shown inline (HTML, CSS, SVG, images, fonts)</td><td>10 MiB</td></tr>
+<tr><td>One download, or one audio or video file (<code>.mp4</code> <code>.webm</code> <code>.mp3</code> <code>.ogg</code> <code>.wav</code>)</td><td>25 MiB</td></tr>
 <tr><td>Root or folder list</td><td>2 MiB</td></tr>
 <tr><td>On-chain page</td><td>80 KiB</td></tr>
 <tr><td>Storage fetch timeout</td><td>2 s local check, then 10 s network fetch; then 504, and 30 s before the same CID is tried again</td></tr>
@@ -265,7 +306,7 @@
 <tr><td>Process memory caches</td><td>4,096 site records, 4,096 derived keys, 2,000 folder lists (16 MiB), 64 MiB blobs, 4,096 rendered pages (32 MiB)</td></tr>
 </tbody>
 </table></div>
-<p>A file over a size limit gets 413, "Open it in LNS Browser instead." Two requests for the same file share one download.</p>
+<p>A file over a size limit gets 413, "Open it in LNS Browser instead." Two requests for the same file share one download. The raw route applies the same per-path cap (<code>maxBytesForSitePath</code> / <code>GATEWAY_MAX_DOWNLOAD</code>), so a phone with no Storage node can play audio or video up to 25 MiB through the gateway. For a larger file the Android browser says the public gateway does not serve files this big and that your own Storage node can.</p>
 <p>In front of the origin, the CDN serves cached answers and ignores the query string, so <code>?x=1</code> cannot bypass the cache. An edge firewall rule drops requests that are not GET or HEAD, Punycode and nested hosts, reserved labels, and common scanner paths.</p>
 <div class="gap">
 <p><strong>Not yet protected.</strong> There is no edge rate limit on site hostnames (finding G35, open). A flood costs nothing at the CDN, but requests that miss the cache use the origin's bandwidth and CPU, held back only by the limits above.</p>

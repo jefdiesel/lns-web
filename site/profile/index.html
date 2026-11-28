@@ -52,10 +52,12 @@
 <a class="s2" href="#s7-8">7.8 Images and SVG</a>
 <a class="s2" href="#s7-9">7.9 Caps</a>
 <a class="s2" href="#s7-10">7.10 Authoring advice</a>
+<a class="s2" href="#s7-11">7.11 Video and audio</a>
 <a class="s1" href="../gateway/">8. Gateways</a>
 <a class="s1" href="../publishing/">9. Publishing</a>
 <a class="s1" href="../security/">10. Security</a>
 <a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../gated/">12. Gated sites</a>
 <a class="s1" href="../appendix/">Appendices</a>
 </nav>
 <details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">7. Content profile</span></summary>
@@ -77,16 +79,18 @@
 <a class="m2" href="#s7-8">7.8 Images and SVG</a>
 <a class="m2" href="#s7-9">7.9 Caps</a>
 <a class="m2" href="#s7-10">7.10 Authoring advice</a>
+<a class="m2" href="#s7-11">7.11 Video and audio</a>
 <a class="m1" href="../gateway/">8. Gateways</a>
 <a class="m1" href="../publishing/">9. Publishing</a>
 <a class="m1" href="../security/">10. Security</a>
 <a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../gated/">12. Gated sites</a>
 <a class="m1" href="../appendix/">Appendices</a>
 </nav></details><!--/side-->
 <main class="doc" id="main">
 <h1><span class="n">7.</span> Content profile</h1>
 <p class="lede">The Names Browser has no web engine. It draws a fixed subset of HTML and CSS, called LNS Static Profile v1, with Qt Quick. Anything outside the subset is ignored: never run, never fetched.</p>
-<p class="status">Describes the profile as implemented in Names Browser core 0.3.6 (<code>static_render.rs</code>, <code>sanitize.rs</code>, <code>cache.rs</code>, <code>lib.rs</code> at <code>4a3c32a</code>) and written up in <code>STATIC-PROFILE.md</code>. Where the two differ, this page follows the code and says so. The gateway's behaviour is from the round-3 <code>sanitize.mjs</code>.</p>
+<p class="status">Describes the profile as implemented in Names Browser core 0.3.6 (<code>static_render.rs</code>, <code>sanitize.rs</code>, <code>cache.rs</code>, <code>lib.rs</code> at <code>4a3c32a</code>) and written up in <code>STATIC-PROFILE.md</code>. Section 7.11 (video and audio, added 28 November 2026) also covers the browser in Names Wallet for Android (branch <code>wallet-04-fix</code>, not yet released) and Names Browser 0.4.10 (in progress, not released). Where the code and the docs differ, this page follows the code and says so. The gateway's behaviour is from the round-3 <code>sanitize.mjs</code>.</p>
 
 <h2 id="s7-1"><span class="n">7.1</span> Rules</h2>
 <p>A page is an HTML file: either a file from Logos Storage, verified as in section 6, or the name's on-chain page (section 6.8). The core parses it into a bounded tree, applies the page's CSS, and returns a render tree. The interface draws that tree with native Qt items: boxes, text, images, a canvas for SVG, rows, columns, grids and a scroll view.</p>
@@ -100,7 +104,7 @@
 <h3 id="s7-1-1"><span class="n">7.1.1</span> Rules every client keeps</h3>
 <div class="req">
 <p>A client <span class="kw">MUST NOT</span> run page scripts. <code>&lt;script&gt;</code>, inline <code>on*</code> handlers, <code>javascript:</code> URLs and CSS <code>expression()</code> are removed.</p>
-<p>A client <span class="kw">MUST NOT</span> load a subresource from outside the site. <code>http://</code>, <code>https://</code> and <code>//</code> URLs in <code>&lt;link&gt;</code>, <code>&lt;img&gt;</code>, <code>@font-face</code> and CSS <code>url()</code> are refused.</p>
+<p>A client <span class="kw">MUST NOT</span> load a subresource from outside the site. <code>http://</code>, <code>https://</code> and <code>//</code> URLs in <code>&lt;link&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;video&gt;</code>, <code>&lt;audio&gt;</code>, <code>&lt;source&gt;</code>, <code>&lt;track&gt;</code>, <code>@font-face</code> and CSS <code>url()</code> are refused.</p>
 <span class="src">Browser: <code>STRIP_CONTENT_TAGS</code> and the URL checks in <code>static_render.rs</code>. Gateway: <code>sanitizeHtml</code>, <code>sanitizeCss</code>, <code>sanitizeSvg</code> and the CSP in <code>sanitize.mjs</code>.</span>
 </div>
 <p>The Names Browser also caps every input (section 7.9). A page over a cap is cut short or the item is dropped. Basecamp does not stall or crash.</p>
@@ -114,7 +118,7 @@
 <tr><td>Text</td><td><code>h1</code>–<code>h6</code> <code>p</code> <code>a</code> <code>strong</code> <code>b</code> <code>em</code> <code>i</code> <code>small</code> <code>code</code> <code>pre</code> <code>blockquote</code> <code>br</code> <code>hr</code></td></tr>
 <tr><td>Lists</td><td><code>ul</code> <code>ol</code> <code>li</code> <code>dl</code> <code>dt</code> <code>dd</code></td></tr>
 <tr><td>Tables</td><td><code>table</code> <code>thead</code> <code>tbody</code> <code>tr</code> <code>th</code> <code>td</code></td></tr>
-<tr><td>Media</td><td><code>img</code> <code>figure</code> <code>figcaption</code> <code>svg</code></td></tr>
+<tr><td>Media</td><td><code>img</code> <code>figure</code> <code>figcaption</code> <code>svg</code> (video and audio: section 7.11)</td></tr>
 <tr><td>Disclosure</td><td><code>details</code> (with <code>open</code>) <code>summary</code></td></tr>
 </tbody>
 </table></div>
@@ -132,6 +136,7 @@
 <p><strong>Ignored, content kept:</strong> any other tag, such as <code>form</code>, <code>label</code>, <code>u</code> or a custom element. The tag has no effect, and the text inside it is drawn as ordinary text.</p>
 <div class="note">
 <p><code>STATIC-PROFILE.md</code> lists <code>button</code> as ignored. The code removes it with its content (<code>STRIP_CONTENT_TAGS</code> in <code>static_render.rs</code>).</p>
+<p>Every released Names Browser (0.4.6 to 0.4.9) removes <code>audio</code>, <code>video</code>, <code>source</code> and <code>track</code> with their content, as listed. Names Browser 0.4.10 (in progress, not released) takes them off this list and draws a same-site <code>video</code> or <code>audio</code> as a card instead (section 7.11).</p>
 </div>
 <h3 id="s7-2-3"><span class="n">7.2.3</span> Hidden content</h3>
 <p>The Names Browser drops content that CSS hides or moves out of sight: <code>display: none</code>, <code>visibility: hidden</code> or <code>collapse</code>, <code>clip: rect(…)</code>, <code>clip-path: inset(50%)</code>, a 1 × 1 box with <code>overflow: hidden</code>, and an <code>absolute</code> or <code>fixed</code> box moved off the top or left. It reads <code>position</code>, <code>top</code>, <code>left</code>, <code>overflow</code>, <code>visibility</code>, <code>clip</code> and <code>clip-path</code> only for this test. It does not position boxes, so a positioned box that stays visible is drawn in normal flow.</p>
@@ -273,6 +278,9 @@
 <tr><td>CSS value nesting (<code>calc</code>, <code>repeat</code>, <code>color-mix</code>)</td><td>8</td><td>Dropped</td></tr>
 <tr><td>Images</td><td>section 7.8.1</td><td>Not drawn</td></tr>
 <tr><td>SVG</td><td>section 7.8.2</td><td>Not drawn or cut short</td></tr>
+<tr><td>Video or audio file (0.4.10, in progress)</td><td>50 MiB by default (1 to 500 MiB in Settings)</td><td>Not downloaded, or the download is stopped; a plain message says the file is over the limit</td></tr>
+<tr><td>Media elements per page (0.4.10, in progress)</td><td>32</td><td>The rest are not drawn</td></tr>
+<tr><td>WebVTT captions file (0.4.10, in progress)</td><td>512 KiB</td><td>Captions not shown</td></tr>
 <tr><td>Download buttons</td><td>16 per page</td><td>Not shown</td></tr>
 <tr><td>Title</td><td>200 characters</td><td>Cut short</td></tr>
 </tbody>
@@ -292,11 +300,15 @@
 <tr><td>SVG</td><td>Small subset drawn on a canvas</td><td>A wide allowlist of SVG elements; scripts, animation, <code>foreignObject</code> and outside loads removed</td></tr>
 <tr><td><code>meta</code></td><td><code>charset</code> only</td><td>A short allowlist of names; no <code>http-equiv</code></td></tr>
 <tr><td>Forms</td><td>Tag ignored, <code>input</code>, <code>select</code>, <code>button</code> removed</td><td>Cannot submit: <code>form-action 'none'</code> and a sandbox without forms</td></tr>
+<tr><td>Video and audio</td><td>Removed with their content in 0.4.6. In 0.4.10 (in progress): a card with a Play button; the whole file is downloaded and hash-checked, then opened in the computer's own player (section 7.11)</td><td>Passed through to the visitor's browser (media served with Range/206 up to 25 MiB, <code>.vtt</code> as <code>text/vtt</code>). The sanitizer keeps the page's <code>autoplay</code> and <code>preload</code> attributes, so a muted <code>autoplay</code> video can start downloading when the page loads</td></tr>
 <tr><td>Outside links</td><td>Confirm bar</td><td>Ordinary links, with <code>noopener noreferrer</code></td></tr>
 <tr><td>Interface added</td><td>Badge and address bar outside the page</td><td>A banner inside the page that the page cannot hide</td></tr>
 </tbody>
 </table></div>
 <p>The gateway's page CSP is <code>default-src 'none'</code> with <code>style-src 'self' 'unsafe-inline'</code>, <code>img-src 'self' data:</code>, <code>font-src 'self' data:</code>, <code>media-src 'self'</code>, and <code>'none'</code> for scripts, connections, objects, frames, form actions and base URIs. The HTTP header adds <code>frame-ancestors 'none'</code> and <code>sandbox allow-downloads</code>. Section 8 has the full list.</p>
+<div class="note">
+<p><strong>Proposed gateway change (not yet made).</strong> To match the tap-to-play rule of section 7.11, the gateway sanitizer should drop <code>autoplay</code> and write <code>preload="none"</code> on <code>&lt;video&gt;</code> and <code>&lt;audio&gt;</code>.</p>
+</div>
 
 <h3 id="s7-10-2"><span class="n">7.10.2</span> Pages that look the same in both</h3>
 <ul>
@@ -312,8 +324,43 @@
 <li>Use <code>details</code> and <code>summary</code> for anything you would toggle with a script.</li>
 <li>Do not count on same-page <code>#id</code> links. The Names Browser removes a link whose target is only a fragment.</li>
 <li>Write a real page for every path. Neither client runs a script, so a client-side router shows nothing.</li>
+<li>For video and audio, use site-relative paths in <code>.mp4</code>, <code>.webm</code>, <code>.mp3</code>, <code>.ogg</code> or <code>.wav</code>, stay at or under 25 MiB if gateway visitors or phones without a Storage node should play the file, and do not rely on <code>autoplay</code> (section 7.11). Released Names Browsers show no video or audio, so also say in the page's text what the file shows.</li>
 </ul>
 <p>This specification's own pages follow this advice. Their stylesheet uses two declarations outside the profile, <code>overflow-x</code> and <code>border-collapse</code>, for ordinary browsers only.</p>
+
+<h2 id="s7-11"><span class="n">7.11</span> Video and audio</h2>
+<p>A page may include video and audio files from its own site. A client that plays them <span class="kw">MUST</span> keep the six rules below. A client <span class="kw">MAY</span> refuse video and audio altogether, or refuse one file or format; it then shows a plain line where the player would be, and the rest of the page still draws.</p>
+<div class="note">
+<p><strong>Status.</strong> Rules approved 28 November 2026. Released Names Browsers (0.4.6 to 0.4.9) do not play video or audio: they remove the tags with their content (section 7.2.2). The browser in Names Wallet for Android plays checked files inline from 0.5.36 (branch <code>wallet-04-fix</code>, not yet in a published release). Names Browser 0.4.10 (in progress, not released) has no web engine and no player of its own: it checks the whole file and opens the checked copy in the computer's own player. The gateway serves media with <code>Range</code>/206 up to 25 MiB (section 8.5.5, live).</p>
+</div>
+<div class="req">
+<p>A client that plays video or audio <span class="kw">MUST</span> allow same-site pinned files only, <span class="kw">MUST NOT</span> download or play before the person acts (ignoring <code>autoplay</code> and <code>preload</code>), <span class="kw">MUST</span> enforce a byte-counted size cap, and <span class="kw">MUST</span> check the whole file's SHA-256 against its pinned hash before any byte reaches a demuxer, decoder or outside player.</p>
+<span class="src">Android: <code>LnsMedia.kt</code> and the player in <code>BrowserActivity.kt</code>, branch <code>wallet-04-fix</code>. Names Browser 0.4.10: <code>media.rs</code>, <code>static_render.rs</code> and <code>MediaBlock.qml</code> on the in-progress branch. Gateway: <code>media-src 'self'</code> in <code>sanitize.mjs</code>; whole-file SHA-256 check and 25 MiB cap in <code>serve.mjs</code>.</span>
+</div>
+<ol class="steps">
+<li><strong>Same-site files only.</strong> A <code>src</code> (or, when the element has none, the first <code>source src</code>) <span class="kw">MUST</span> be a site-relative path that resolves to a pinned entry of the site's tree, with a media file extension. Any other source is not loaded: <code>http:</code>, <code>https:</code> and <code>//</code> URLs, <code>data:</code>, <code>blob:</code>, <code>cid://</code>, <code>lns://</code>, and paths outside the tree. Authors <span class="kw">SHOULD</span> use <code>.mp4</code>, <code>.webm</code>, <code>.mp3</code>, <code>.ogg</code> or <code>.wav</code>, the types the gateway serves as media (section 8.5.1). The Android browser also plays <code>.m4v</code>, <code>.ogv</code>, <code>.m4a</code>, <code>.aac</code>, <code>.oga</code>, <code>.opus</code> and <code>.flac</code>.</li>
+<li><strong>Tap to play.</strong> A client <span class="kw">MUST NOT</span> download or play a file until the person acts on its player. It <span class="kw">MUST</span> ignore <code>autoplay</code>, muted or not, and every <code>preload</code> value. A client that rebuilds the element <span class="kw">MUST</span> write a new tag with its own <code>controls</code> and <code>preload="none"</code> and only the attributes it keeps (section 7.11.1). It <span class="kw">MUST NOT</span> append its attributes to the page's tag: in HTML the first copy of a repeated attribute wins, so a <code>preload="none"</code> added after the page's <code>preload="auto"</code> would not count. Nothing else on the page may start a download of a media file: not an <code>img</code>, not a stylesheet, not a link. When a client removes a media tag it cannot use, the text on either side <span class="kw">MUST NOT</span> join into a new tag (Android replaces the tag with a space, so <code>&lt;vid&lt;video&gt;eo autoplay&gt;</code> cannot become <code>&lt;video autoplay&gt;</code>).</li>
+<li><strong>A size cap, shown before playing.</strong> A client <span class="kw">MUST</span> cap each media file (section 7.11.1 gives each client's cap). A client <span class="kw">SHOULD</span> show the file's size before the tap. The size comes from the tree when the tree pins it (a v1 manifest's <code>size</code>); otherwise it may be asked of a source: the Storage node's <code>datasetSize</code> or the <code>Content-Length</code> of a <code>HEAD</code> on the gateway's raw route. A size from a source is only a hint: the client <span class="kw">MUST</span> still count bytes as they arrive and stop the download once it passes the cap, whatever size the source declared. A file known to be over the cap gets a plain line instead of a player. On a metered network, a client <span class="kw">SHOULD</span> ask before downloading more than 10 MB, or a file whose size is unknown.</li>
+<li><strong>Only checked bytes play.</strong> On the tap or click, the client <span class="kw">MUST</span> download the whole file and check its SHA-256 against the hash pinned for it in the tree (and its length, when the tree pins one). Only after the check passes may any byte go to a demuxer, decoder or player. A mismatch is refused with a plain line, and the next source may be tried. There is no playback of unchecked bytes while they arrive. Seeking (byte ranges) is served from the checked copy. The checked copy is a temporary file, never added to the shared verified cache (section 7.11.1 says when each client deletes it).</li>
+<li><strong>The platform's own decoders.</strong> A client <span class="kw">SHOULD</span> play through the platform's media stack and <span class="kw">SHOULD NOT</span> bundle its own codec library. The Android browser plays the checked file inline through the WebView's own player (Android's <code>MediaCodec</code>). Names Browser 0.4.10 opens the checked copy with the computer's default player (<code>/usr/bin/open</code> on macOS, <code>xdg-open</code> on Linux), and hashes the file again before every open.</li>
+<li><strong>Byte sources.</strong> As for every other file. On Android (section 6.2.4): the configured Logos Storage node first, then the gateway's raw route <code>https://&lt;name&gt;.lnsweb.online/.lns/raw/&lt;cid&gt;</code> unless the record says <code>gateway=off</code>. The raw route caps media at 25 MiB; when a file is known to be bigger, the Android browser says the public gateway does not serve files this big and that your own Storage node can. Names Browser 0.4.10 fetches through Logos Storage in Basecamp.</li>
+</ol>
+
+<h3 id="s7-11-1"><span class="n">7.11.1</span> What each client does</h3>
+<div class="tw"><table>
+<thead><tr><th>Rule</th><th>Android browser (0.5.36, branch <code>wallet-04-fix</code>, not released)</th><th>Names Browser 0.4.10 (in progress, not released)</th></tr></thead>
+<tbody>
+<tr><td>How it is shown</td><td>An inline player, rebuilt with <code>controls preload="none" controlslist="nodownload"</code>, plus <code>playsinline</code> on video. A line under it gives the size</td><td>A card: the poster, the title (<code>aria-label</code>, then <code>title</code>, then the file name), the size when the site lists it, and a Play button</td></tr>
+<tr><td>Page attributes kept</td><td><code>width</code>, <code>height</code>, <code>loop</code>, <code>muted</code>, a same-site image <code>poster</code> (video), <code>id</code>, <code>class</code>, <code>style</code>, <code>title</code>, <code>aria-label</code></td><td><code>src</code>, <code>poster</code> (video, same-site, checked like any image), <code>width</code>, <code>height</code>, <code>title</code>, <code>aria-label</code>. <code>loop</code> and <code>muted</code> are ignored</td></tr>
+<tr><td><code>source</code></td><td>The first <code>source src</code>, only when the element has no <code>src</code></td><td>The first same-site <code>source</code> (<code>src</code>, <code>type</code>); at most 8 per element</td></tr>
+<tr><td>Captions (<code>track</code>)</td><td>Dropped</td><td><code>kind="captions"</code> WebVTT from the same site, up to 512 KiB, fetched on request, checked, and shown as text in a panel. The outside player is not given the track</td></tr>
+<tr><td>Size cap</td><td>50 MB (50,000,000 bytes) by default; Settings &gt; Browser offers 10, 25, 50, 100 or 200 MB, or Off</td><td>50 MiB by default; Settings &gt; Media size limit, 1 to 500 MiB</td></tr>
+<tr><td>Media per page</td><td>16</td><td>32</td></tr>
+<tr><td>Metered network</td><td>Asks "Download on mobile data?" above 10 MB, or when the size is unknown</td><td>Not asked</td></tr>
+<tr><td>Checked copies</td><td>In the app's cache, at most <code>max(2 × cap, 100 MB)</code> for one page (least recently played go first); deleted when you leave the page or close the browser</td><td>In the browser's own media folder (folder mode 0700, files 0600); deleted when the browser exits, at its next start, or after 24 hours, since the outside player may still have one open</td></tr>
+<tr><td>Player address</td><td><code>https://lns-site.invalid/.lns-media/&lt;token&gt;/&lt;file&gt;</code>, with a random token for each page view, so no other tag can name it</td><td>The interface holds only an opaque token; the core hashes the file again before every open</td></tr>
+</tbody>
+</table></div>
 
 <nav class="pn">
 <a href="../verification/"><small>Previous</small>6. Verification</a>

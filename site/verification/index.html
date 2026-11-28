@@ -52,11 +52,13 @@
 <a class="s2" href="#s6-9">6.9 Size caps while fetching</a>
 <a class="s2" href="#s6-10">6.10 The gateway</a>
 <a class="s2" href="#s6-11">6.11 What is not verified</a>
+<a class="s2" href="#s6-12">6.12 Gated pages (planned)</a>
 <a class="s1" href="../profile/">7. Content profile</a>
 <a class="s1" href="../gateway/">8. Gateways</a>
 <a class="s1" href="../publishing/">9. Publishing</a>
 <a class="s1" href="../security/">10. Security</a>
 <a class="s1" href="../reviews/">11. Reviews</a>
+<a class="s1" href="../gated/">12. Gated sites</a>
 <a class="s1" href="../appendix/">Appendices</a>
 </nav>
 <details class="mnav"><summary><span class="burger">&#9776;</span> Sections <span class="mcur">6. Verification</span></summary>
@@ -78,17 +80,19 @@
 <a class="m2" href="#s6-9">6.9 Size caps while fetching</a>
 <a class="m2" href="#s6-10">6.10 The gateway</a>
 <a class="m2" href="#s6-11">6.11 What is not verified</a>
+<a class="m2" href="#s6-12">6.12 Gated pages (planned)</a>
 <a class="m1" href="../profile/">7. Content profile</a>
 <a class="m1" href="../gateway/">8. Gateways</a>
 <a class="m1" href="../publishing/">9. Publishing</a>
 <a class="m1" href="../security/">10. Security</a>
 <a class="m1" href="../reviews/">11. Reviews</a>
+<a class="m1" href="../gated/">12. Gated sites</a>
 <a class="m1" href="../appendix/">Appendices</a>
 </nav></details><!--/side-->
 <main class="doc" id="main">
 <h1><span class="n">6.</span> Verification</h1>
 <p class="lede">A client accepts a file from Logos Storage only if its bytes hash to the SHA-256 pinned above it. The record pins the root list, and each list pins what it contains. Nothing from Storage is fetched or shown without a pin. On-chain pages and name icons are the exception: they come with the record (section 6.8).</p>
-<p class="status">Describes Names Browser 0.4.6 / core 0.3.6 (source commit <code>4a3c32a</code>: <code>Main.qml</code>, <code>logic.mjs</code>, <code>storage.rs</code>, <code>lib.rs</code>, <code>links.rs</code>, <code>cache.rs</code>) and the round-3 gateway (<code>serve.mjs</code>, <code>storage.mjs</code>). Verification here means SHA-256 checks only. The record itself is not verified (section 6.11).</p>
+<p class="status">Describes Names Browser 0.4.6 / core 0.3.6 (source commit <code>4a3c32a</code>: <code>Main.qml</code>, <code>logic.mjs</code>, <code>storage.rs</code>, <code>lib.rs</code>, <code>links.rs</code>, <code>cache.rs</code>), the browser in Names Wallet for Android (branch <code>wallet-04-fix</code>, not yet in a published release), and the round-3 gateway (<code>serve.mjs</code>, <code>storage.mjs</code>, including the live <code>/.lns/raw/&lt;cid&gt;</code> raw-bytes route). Verification here means SHA-256 checks only (plus authenticated decryption and plaintext hash checks for planned gated sites in section 6.12). The record itself is not verified (section 6.11).</p>
 
 <h2 id="s6-1"><span class="n">6.1</span> The hash chain</h2>
 <p>A <strong>pinned hash</strong> is a SHA-256 written above the bytes it names: in the record for the root list, or in a list entry for a file or subfolder. A client fetches bytes by CID from Logos Storage, hashes them, and compares the result with the pinned hash. Only bytes that match are parsed, drawn, cached or saved.</p>
@@ -159,6 +163,20 @@ file bytes  → drawn, cached or saved</code></pre>
 <p>A client <span class="kw">MUST NOT</span> fetch a file or folder whose entry has no SHA-256, and <span class="kw">MUST NOT</span> parse a folder list before its hash matches.</p>
 <span class="src">Browser: <code>resolveLinksSync</code> in <code>logic.mjs</code>, <code>resolve_links_tree</code> callers in <code>lib.rs</code>, "Unverified file skipped — entry has no pinned SHA-256 hash" in <code>Main.qml</code>. Gateway: <code>requireSha256: true</code> in <code>serve.mjs</code>.</span>
 </div>
+
+<h3 id="s6-2-4"><span class="n">6.2.4</span> Where bytes come from: Storage and the raw route</h3>
+<p>The browser in Names Wallet for Android (branch <code>wallet-04-fix</code>, from 0.5.34, not yet released) fetches each blob of a Storage site (root list, folder lists, files and media) by CID in this order. Names Browser 0.4.6 on the desktop does not use the raw route: it fetches through Logos Storage in Basecamp.</p>
+<ol>
+<li>The Logos Storage node the user configured, if any (<code>&lt;api&gt;/data/&lt;cid&gt;/network/stream</code>, then <code>&lt;api&gt;/data/&lt;cid&gt;</code>).</li>
+<li>The public gateway's raw route for that name, <code>https://&lt;name&gt;.lnsweb.online/.lns/raw/&lt;cid&gt;</code>, unless the name's record sets <code>gateway=off</code>.</li>
+<li>Otherwise the file is refused.</li>
+</ol>
+<p>The gateway is still only a byte source. Every blob, from either source, is checked against the SHA-256 pinned in the record or folder list read from the client's own LEZ RPC before it is parsed, drawn, played or saved. A mismatch from one source is never shown: the client may try the next source and check those bytes the same way, and if no source returns matching bytes it refuses the file with a plain error. A client never fetches the gateway's sanitized pages (<code>https://&lt;name&gt;.lnsweb.online/&lt;path&gt;</code>) as verified bytes: those bytes are rewritten and can never match the pinned hash.</p>
+<div class="req">
+<p>A client fetching from the gateway's raw route <span class="kw">MUST</span> verify every blob against the SHA-256 pinned in the name record and folder lists read from its own LEZ RPC, and <span class="kw">MUST NOT</span> treat the gateway's <code>ETag</code> or <code>X-LNS-SHA256</code> headers as proof.</p>
+<p>For video and audio files (section 7.11), a client <span class="kw">MUST</span> download the whole file and check its SHA-256 (and pinned length, when a manifest pins one) before passing any byte to a demuxer, decoder or external player.</p>
+<span class="src">Gateway: the <code>/.lns/raw/&lt;cid&gt;</code> handler in <code>serve.mjs</code> (section 8.5.4). Android: <code>GatewayByteSource</code> and <code>fetchVerified</code> in <code>LnsVerifier.kt</code>, and <code>LnsMedia.kt</code>, on branch <code>wallet-04-fix</code>.</span>
+</div>
 <h2 id="s6-3"><span class="n">6.3</span> Caches</h2>
 <p>Verified bytes are cached under their SHA-256, never under a CID. Two sites that pin the same bytes share one entry. A site cannot place bytes under another site's hash, because an entry is written only when the bytes hash to its key.</p>
 <ul>
@@ -166,6 +184,7 @@ file bytes  → drawn, cached or saved</code></pre>
 <li><strong>Every read re-hashes.</strong> On a mismatch the file is deleted and fetched again from Storage. Symlinks, dotfiles and paths outside the folder are refused.</li>
 <li><strong>Memory caches (browser).</strong> Folder lists, images and stylesheets are also kept in memory, keyed by SHA-256: 64 folder lists in the core, 128 entries per cache in the interface, and 16 MiB in the core's byte cache.</li>
 <li><strong>Gateway.</strong> Verified blobs are kept in a byte-bounded cache keyed by SHA-256. Section 8 describes its other caches.</li>
+<li><strong>Media and planned gated files.</strong> Checked video and audio copies are temporary files, never added to the shared verified cache. On Android they are deleted when you leave the page or close the browser; Names Browser 0.4.10 (in progress) deletes them when it exits, at its next start, or after 24 hours (section 7.11). On planned gated sites, only ciphertext blobs, encrypted maps and key rings are cached on disk by their pinned SHA-256; unwrapped keys and decrypted plaintext stay in RAM only (section 6.12).</li>
 </ul>
 <div class="req">
 <p>A client that caches verified bytes <span class="kw">MUST</span> key the cache by SHA-256 and <span class="kw">MUST NOT</span> write bytes that do not hash to the key.</p>
@@ -268,6 +287,7 @@ file bytes  → drawn, cached or saved</code></pre>
 <li>It downloads the whole file, hashes it, and answers 502 if the hash differs. Only then does it start the response.</li>
 <li>When a JSON manifest also gives a size, the size must match too.</li>
 <li>It checks the pinned hash against its blocklist before fetching, and answers 451 for a blocked hash.</li>
+<li>On its raw-bytes route (<code>/.lns/raw/&lt;cid&gt;</code>, live, section 8.5.4), it verifies the unmodified blob against its pinned SHA-256 before sending and answers 502 on a mismatch. Clients that use the raw route still repeat the SHA-256 check themselves (section 6.2.4).</li>
 </ul>
 <p>Section 8 covers what the gateway does after verification: sanitizing, headers and caching.</p>
 
@@ -277,13 +297,47 @@ file bytes  → drawn, cached or saved</code></pre>
 <li><strong>The CID.</strong> Its multihash is not compared with the bytes (section 6.2.1).</li>
 <li><strong>On-chain pages and avatars.</strong> They come straight from the record through the RPC (section 6.8).</li>
 <li><strong>Availability.</strong> Logos Storage, including the browser's built-in seed peer, can withhold or slow files. It cannot change them.</li>
-<li><strong>The gateway itself, for its visitors.</strong> A gateway visitor trusts the gateway operator and the TLS endpoint in front of it. The visitor's browser does not repeat the hash checks.</li>
+<li><strong>The gateway itself, for its visitors.</strong> A gateway visitor trusts the gateway operator and the TLS endpoint in front of it. The visitor's browser does not repeat the hash checks. (A client using the raw route does repeat the hash checks itself, ignoring the gateway's <code>ETag</code> and <code>X-LNS-SHA256</code> headers as proof.)</li>
 </ul>
 <div class="note">
 <p><strong>True claim wording.</strong> "Every file from Logos Storage is checked against the SHA-256 pinned in the LNS record (or its folder list) returned by your LEZ RPC before it is shown or saved, and a mismatch is refused. Small on-chain pages and name icons come directly from the LNS record through the RPC."</p>
 <p>Use "returned by your LEZ RPC". Do not say a file is checked against "the on-chain record" without it.</p>
 </div>
 <p><a href="../security/">Section 10</a> covers the trust model in full.</p>
+
+<h2 id="s6-12"><span class="n">6.12</span> Gated pages (planned)</h2>
+<div class="note">
+<p><strong>Planned, not deployed.</strong> This section specifies how clients verify encrypted members-only pages under LNS Gate v1 (section 12), once the <code>lez_nft</code> v3 program is deployed on the LEZ 0.4 testnet.</p>
+</div>
+<p>At the storage layer, section 6 verification is unchanged: the record pins the root list, and every plain <code>lns-links/1</code> folder list pins its entries by SHA-256. For a gated folder, those pins cover the <strong>ciphertext</strong> and the key ring. Decryption then adds two more integrity checks before any plaintext is drawn.</p>
+<pre><code>record (from your LEZ RPC)
+  cid, cid.sha256, gate=nft, gate.collection, gate.paths
+  │  fetch root list, check SHA-256 == cid.sha256
+  ▼
+root list
+  ├─ /lns-gate.ring (and shard, if sharded)
+  │    fetch, check pinned SHA-256 → unwrap K(epoch) via wallet
+  │    check SHA-256("lns-gate/v1/head" ‖ K) == head_commit
+  ▼
+gated folder list (plain lns-links/1)
+  │  fetch, check pinned SHA-256 before parsing
+  ├─ lns-gate.map (LNSG1 ciphertext)
+  │    fetch, check pinned ciphertext SHA-256
+  │    AES-256-GCM decrypt (checks tag + folder path + map_epoch)
+  ▼
+opaque file blob g-*.bin (LNSG1 ciphertext)
+  │  fetch, check pinned ciphertext SHA-256 BEFORE decrypting
+  │  AES-256-GCM decrypt (checks tag + canonical site path + file_epoch)
+  │  if map entry has plaintextSha256: check SHA-256(plaintext) == plaintextSha256
+  ▼
+plaintext bytes → RAM only → static sanitizer &amp; renderer</code></pre>
+<ol class="steps">
+<li><strong>Before decryption (ciphertext and ring hashes).</strong> Every blob (the root list, <code>/lns-gate.ring</code> (and the selected shard file if sharded), each plain <code>lns-links/1</code> folder list, <code>&lt;folder&gt;/lns-gate.map</code>, and each opaque file blob) is fetched from Logos Storage or <code>/.lns/raw/&lt;cid&gt;</code> and checked against its pinned SHA-256 in the record or parent list before parsing or decrypting. Any mismatch is refused.</li>
+<li><strong>Key commitment check.</strong> After the wallet unwraps candidate epoch keys from the ring entry and from <code>NftRecord.sealed</code>, the client checks <code>SHA-256("lns-gate/v1/head" ‖ K)</code> against <code>ring.head_commit</code> (and, when <code>opened.epoch == collection.head_epoch</code>, against <code>CollectionRecord.head_commit</code>). If a key from <code>sealed</code> alone fails this check, it is rejected as a bad seller wrap (section 12.5).</li>
+<li><strong>Authenticated decryption.</strong> Both <code>lns-gate.map</code> and each member file (and gated subresource) are decrypted with AES-256-GCM using keys derived from <code>K(epoch)</code> and associated data binding the domain (<code>lns-gate/v1/map\0</code> or <code>lns-gate/v1/file\0</code>), the canonical folder or site path, and the 32-bit epoch. A failed authentication tag refuses the map or file.</li>
+<li><strong>After decryption (plaintext hash).</strong> Each entry in the decrypted <code>lns-gate.map</code> records <code>ciphertextSha256</code> and <code>plaintextSha256</code>. When <code>plaintextSha256</code> is present, the client computes <code>SHA-256(plaintext)</code> and requires it to equal <code>entry.plaintextSha256</code> before passing the bytes to the renderer.</li>
+</ol>
+<p><strong>Memory-only plaintext.</strong> Verified ciphertext blobs (<code>LNSG1</code>), encrypted maps and rings (<code>LNSR1</code>) are cached on disk under their pinned ciphertext SHA-256 as in section 6.3. Unwrapped epoch keys <code>K(epoch)</code>, decrypted maps, file keys and decrypted plaintext are kept in RAM only, never written to the disk cache, WebView HTTP cache or temporary files, and cleared when the wallet locks or the tab or app closes (section 12.5).</p>
 
 <nav class="pn">
 <a href="../format/"><small>Previous</small>5. Site format</a>
