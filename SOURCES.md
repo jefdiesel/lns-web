@@ -16,7 +16,7 @@ Path keys:
 
 | Fact | Source |
 |---|---|
-| Builds: Names Browser 0.4.6 / core 0.3.6; gateway round 3 live; sanitizer revision `s3` | R §1, §2; G `sanitize.mjs` `SANITIZER_REVISION = "s3"` |
+| Builds: Names Browser 0.4.6 / core 0.3.6; gateway round 3 live; sanitizer revision `s4` (was `s3` until 2026-11-28) | R §1, §2; G `sanitize.mjs` `SANITIZER_REVISION = "s3"` |
 | Registry `6Yxj5k8AiuBSuMAYVQFGrYKjJGUSSaWWgoB9D9XXN3gA`, LEZ 0.4 rc3 | W `lns.json`; B `README.md`; G `README.md` (`registry` default) |
 | Default RPC `https://lez.nameswallet.app/` | G `README.md` `rpc` field; G `GATEWAY.md` `LNS_SEQUENCER_URL` |
 | "no web engine for pages: no WebKit, no Chromium, no JavaScript engine for pages" | R §9 claim 1 (true wording) |
@@ -250,7 +250,7 @@ Other sources: `gateway deployment notes` (live Cloudflare setup), `LNS web secu
 | MUST verify before sending: whole blob hashed, 502 on mismatch | `lns-gateway/serve.mjs:865` `downloadVerified`, `:896` ("Content SHA-256 did not match its pinned hash."); `lns-gateway/storage.mjs:360` (hash check after full read) |
 | MUST refuse entries with no SHA-256 | `serve.mjs:906` ("missing a valid pinned SHA-256"); `serve.mjs:1787` `requireSha256: true` |
 | MUST NOT run scripts | `lns-gateway/sanitize.mjs:59` `DROP_WITH_BODY` (script, iframe, object, …); `sanitize.mjs:21` `GATEWAY_HTTP_CSP` with `script-src 'none'` |
-| MUST show user site (banner) | `sanitize.mjs:1288` `buildHeaderBar`; `:1300` banner text "User site: lns://… · verified … · from …"; `:1306` "Open in LNS Browser" |
+| MUST show user site (banner) | `sanitize.mjs:1311` `buildHeaderBar`; `:1300` banner text "User site: lns://… · verified … · from …"; `:1306` "Open in LNS Browser" |
 | Domain setting `GATEWAY_DOMAIN`, default `nameswallet.app` | `lns-gateway/gateway-config.mjs:7` |
 | Host parsing: length > 260 refused | `lns-gateway/reserved.mjs:159` |
 | Host parsing: control chars, space, `/ \ ? # @ [ ]` refused | `reserved.mjs:162` |
@@ -285,8 +285,8 @@ Other sources: `gateway deployment notes` (live Cloudflare setup), `LNS web secu
 | Binary download extensions (lgx, wasm, zip, tar, gz, tgz, xz, bz2, bin, dmg, deb, rpm, appimage, exe, msi, apk, pdf) | `lns-browser/basecamp/qml/logic.mjs:1687`–`1689` `isBinaryDownloadPath` |
 | Refused 415: .xhtml .xht .xml .xsl .xslt .shtml .svgz .mhtml .mht | `sanitize.mjs:37` `REFUSED_ACTIVE_EXTENSIONS`; `serve.mjs:516` |
 | `lns://bob/x` → `https://bob.<domain>/x`; same name stays local | `sanitize.mjs:185` `rewriteHref`; subdomain rewrite at `sanitize.mjs:208` |
-| Gateway writes the page frame; banner first child of `<body>` | `sanitize.mjs:1737` `sanitizeHtml`, comment `:1767` |
-| Protecting stylesheet | `sanitize.mjs:1266` `buildProtectStyle` |
+| Gateway writes the page frame; banner first child of `<body>` | `sanitize.mjs:1769` `sanitizeHtml`, comment `:1767` |
+| Protecting stylesheet | `sanitize.mjs:1288` `buildProtectStyle` |
 | Short hash = first 12 hex digits | `sanitize.mjs:1221`–`1223` `shortHash` |
 | Page z-index clamped below banner (2147483000 vs 2147483647) | `sanitize.mjs:328`, `:329` |
 | Top-layer attributes removed | `sanitize.mjs:88` |
@@ -551,39 +551,34 @@ Sections renumbered: Privacy §2, Accessibility §3 (written separately), names 
 
 ## §3 Accessibility (`site/accessibility/index.html`)
 
-Code read on 2026-11-27 in **N** = `Names Browser source (commit 4a3c32a) `. Its `Main.qml`, `StaticNode.qml`, `StaticPage.qml`, `logic.mjs`, `static_render.rs` and `sanitize.rs` are identical to **B** (`diff -q`), so the line numbers hold for both; only `STATIC-PROFILE.md` differs (B is newer). `N/qml/` = `basecamp/qml/`, `N/rs/` = `basecamp-module/rust-lib/src/`.
+Rewritten 2026-11-28. **B** = Names Browser source, branch `release-0.4.7`, commit `25519c2` (0.4.9 / core 0.3.9; `basecamp/qml/` and `basecamp-module/rust-lib/src/`). **G** = gateway source as deployed 2026-11-28 (github.com/jefdiesel/lns-gateway, commit `00dbdcd`).
 
 | Fact | Source |
 |---|---|
-| No `Accessible.*` in any QML file; QML never reads the render tree's `tag` | `grep -c Accessible` = 0 in all four N/qml files; no `node.tag` in `StaticNode.qml`/`logic.mjs` |
-| No `activeFocusOnTab`, `KeyNavigation` or `Keys.` handlers; links are MouseArea / `onLinkActivated` | N/qml `StaticNode.qml:751-765`, `:821`, `:928`, `:971`, `:1037`; `Main.qml:4221-4232` (Back button) |
-| Only text fields show focus (border colour) | N/qml `Main.qml:4320`, `:5556`, `:6222`, `:6244`, `:6317` |
-| Page scroll: Flickable + ScrollBar, no key handling | N/qml `StaticPage.qml:145-156` |
-| Zoom 50–200% in 10% steps, Ctrl+plus/minus/0, per tab | N/qml `Main.qml:944`, `:4054-4056`; `logic.mjs:3411-3414` |
-| Page text 16px default × zoom, min 9px; not selectable (`Text`) | N/qml `StaticNode.qml:235`, `:772` |
-| Interface text uses `Theme.typography.scale` | N/qml `Main.qml:143` |
-| Theme → `colorSchemeName` → renderer; re-render on change | N/qml `Main.qml:142`, `:254-257` `rerenderTabStatic`, `:1936`, `:2669` |
-| Default colours `#18202c`/`#ffffff`, `#e6edf7`/`#0f172a` | N/rs `static_render.rs:238-240` |
-| Media features: only min/max-width and prefers-color-scheme | N/rs `static_render.rs:2094-2113` `eval_media_feature` |
-| Shortcuts list | N/qml `Main.qml:4035-4070`, `:4371` |
-| Heading UA styles (h1 32px, h2 24px, h3 20px, h4 16px/600); heading tag kept in text node | N/rs `static_render.rs:2389-2410`, `:4955-4970` |
-| Alt drawn only when image not ready and box ≥ 48×24; `#94a3b8` on default `#1e293b` | N/qml `StaticNode.qml:875-877`, `:908-926` |
-| Refused image dropped with its alt | N/rs `static_render.rs:4436-4485` `resolve_img_node` (`return None`) |
-| `aria-label` read only on SVG, becomes `alt`; SVG canvas does not draw it | N/rs `sanitize.rs:1189`; `static_render.rs:4534`; N/qml `StaticNode.qml:940-980` |
-| `lang` never read by the core | `grep -w lang` in N/rs: only `cache.rs` (unrelated) |
-| Table: equal cell widths; only rows under table/thead/tbody drawn (caption text lost) | N/qml `StaticNode.qml:1092`; N/rs `static_render.rs:5058` `collect_table_rows` |
-| Interface animations 320 ms, 120 ms | N/qml `Main.qml:4337`, `:4446` |
-| Gateway attribute block list | G `sanitize.mjs:89-100` `isForbiddenAttr`, `:1673-1684` |
-| Gateway keeps lang/dir, alt, title, role, aria-*, tabindex, caption, scope, headers, label | `sanitizeHtml` run on a test page in subdomain mode, 2026-11-27 (a local test script); G `sanitize.mjs:1718`, `:1769` |
-| SVG keeps role, tabindex, lang, title, desc, aria-* | G `sanitize.mjs:876-909`, `:1152` |
-| No accessibility test in the gateway suite | `grep -c -E 'aria\|alt='` G `test/sanitize.test.mjs` = 0 |
-| Banner: `role="banner"`, first in body, fixed, `all:initial!important`, 12px font, 34px spacer, links not underlined | G `sanitize.mjs:1241-1257`, `:1288-1320` |
-| Banner contrast 15.3:1, 10.1:1, 9.6:1; alt text 5.7:1 | computed with the WCAG relative-luminance formula from the colours above |
-| Banner focus ring removed by `all:initial` | CSS cascade reasoning only; **not checked in a browser** |
-| No-such-page page: `lang="en"`, `role="main"` | G `sanitize.mjs:1786`, `:1795` |
-| `lns publish` warnings and `--strict` | G `single-publish.mjs:282-390` `inspectContentForBrowserWarnings`, `:598`, `:1177` |
-| Profile facts (elements, attributes, hidden content, fragment links) | W `site/profile/index.html` §7.2, §7.2.1–7.2.3, §7.10.1–7.10.2 |
-| Not confirmed | What Qt Quick exposes by default to VoiceOver/Orca; whether Basecamp's theme follows OS dark mode, contrast or text size; whether page `Text` can be selected (expected not); banner text under a text-size-only browser setting |
+| Tab path to links, summary toggles and controls; Enter/Space; scroll keys | B `StaticNode.qml:425`, `:603`, `:1073`; `StaticPage.qml:576-600`; `Main.qml:4326-4363`; headless Qt tests `test/qml-a11y/tst_items.qml` (6/6), `tst_a11y` (7/7) on Qt 6.9.2, 2026-11-28 |
+| Two-tone focus ring drawn by the browser | B `StaticNode.qml:34-35`, `:628`; `logic.mjs:5576` `focusRingColor` |
+| Roles and names from the render tree; aria-label names links, images, svg, details, tables, lists, regions; cell names include headers | B `StaticNode.qml:129` `qtAccessibleRole`; `logic.mjs:5795` `computeTableCellHeaders`, `:5970` `computeNodeAccessibleInfo`; JS tests "a11y 0.4.9: aria-label names …" |
+| Page lang → locale + description; element lang kept where it differs, inherited, said in description | B `StaticPage.qml:553-556`; `static_render.rs:1139-1160` `element_lang`, `apply_effective_lang`; `logic.mjs:5959-5980`; Rust test `element_lang_is_kept_where_it_differs_from_the_page` |
+| Qt 6.9 has no per-item language for accessibility | Qt 6.9.2 headers: `QQuickAccessibleAttached` properties are role, name, description, id, ignored and the state flags; `QAccessible::Attribute` is only Custom, Level |
+| Select, Select all, copy plain text | B `StaticPage.qml:337` `selectAllText`, `:361` `copySelection`; `tst_select` (8/8) |
+| Page text size 80–200% × Basecamp scale | B `Main.qml:168`, `:172`, `:4271`; `lib.rs:638`; `tst_textsize` (3/3) |
+| Zoom 50–200%, per tab | B `Main.qml:1114` `setZoom`; `logic.mjs:3475` `clampZoomPercent` |
+| prefers-contrast: more from theme, Qt 6.10+ system hint, or Settings > More contrast | B `Main.qml:149-162`; `static_render.rs:2239` `eval_media_feature`; `tst_motion` (3/3) |
+| Reduce motion setting: prefers-reduced-motion: reduce, chrome animations (320 ms badge, 120 ms load bar) off; default off | B `Main.qml:155-162`, `:4249`, `:4843`, `:5076`, `:5694`; `lib.rs` `reduce_motion`; `tst_motion` (3/3); Rust test `a11y_reduce_motion_and_more_contrast_settings_persist` |
+| Refused images keep alt; alt drawn at ≥ 48×24 | B `static_render.rs:4666`; `StaticNode.qml:1457-1475` |
+| Caption kept and named; column widths from content | B `static_render.rs:5432`; `logic.mjs:5877` `computeTableColumnWidths`; `StaticNode.qml:1748`; JS test "table column widths follow the content" |
+| Visually hidden text kept; same-page #id links | B `static_render.rs:4570` `hidden_mode`, `:4597` `clean_anchor_id` |
+| Reading view, Ctrl+Shift+R | B `ReadingPage.qml`; `Main.qml:4345` |
+| Real Basecamp: lns://web loads with the browser opened first and with Storage started first | M2 test Basecamp 0.3.2, 2026-11-28, with 0.4.9 / 0.3.9 installed; screenshots and logs kept with the release notes |
+| Gateway attribute block list | G `sanitize.mjs:89-100` `isForbiddenAttr`, `:1705-1716` |
+| Gateway keeps lang/dir, alt, title, role, aria-*, tabindex, caption, scope, headers, label; SVG keeps role, tabindex, title, desc, aria-* | G `test/a11y.test.mjs` "the sanitiser keeps …"; `sanitize.mjs:1750`, `:1801`, `:876-909`, `:1152` |
+| No-such-page page: `lang="en"`, `main` | G `sanitize.mjs:1818`, `:1827` |
+| Banner: role="region" aria-label="LNS gateway", underlined links, focus ring via custom property + first layer, clamp(12px, 0.75rem, 32px), invisible-copy spacer | G `sanitize.mjs:1243`, `:1262`, `:1266-1277`, `:1306`, `:1311-1353`; `test/a11y.test.mjs` |
+| Banner measurements (ring 3px #fde68a on first Tab, incl. a page with `*{outline:0!important}`; 71 px banner = 71 px spacer at 390 px; 12 px with `html{font-size:1px}`; 18 px with a 24 px default) | Headless Chrome over the DevTools protocol, web.lnsweb.online and local test pages, 2026-11-28 |
+| Sanitizer revision `s4` changes ETags so caches revalidate to the new banner | G `sanitize.mjs:323`, `serve.mjs:1477-1479` |
+| Banner contrast 15.3:1, 10.1:1, 9.6:1 | WCAG relative-luminance formula on the colours above |
+| `lns publish` accessibility checks (§3.4.1 box, §3.5 items 6 and 8, §3.6) | G `a11y-check.mjs`, `single-publish.mjs` step 1, `test/a11y-check.test.mjs`; this spec's 12 pages: 0 errors, 0 warnings on publish, 2026-11-28 |
+| Not confirmed | Any screen reader (VoiceOver, Orca); a keyboard-only or low-vision pass by a person; the banner in browsers other than Chrome |
 
 ## Gateway move to lnsweb.online (2026-11-27)
 

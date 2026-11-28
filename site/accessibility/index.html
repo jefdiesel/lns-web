@@ -131,12 +131,12 @@
 <p>The gateway serves pages to ordinary web browsers (section 8). The visitor's own browser draws the HTML, so its zoom, text size, dark mode, high contrast, reading mode, keyboard navigation and screen reader support apply to the page as they would on any static site. How well they work then depends on the page.</p>
 
 <h3 id="s3-3-1"><span class="n">3.3.1</span> What sanitising keeps</h3>
-<p>The gateway's HTML sanitiser removes attributes by a short block list, not an allow list. It removes <code>on*</code> handlers, the <code>popover</code> and <code>command</code> attributes that could cover its banner, <code>srcdoc</code>, <code>ping</code>, <code>formaction</code> and <code>action</code>, and <code>inert</code> or <code>hidden</code> on <code>html</code> and <code>body</code> (<code>isForbiddenAttr</code> and the attribute loop, <code>sanitize.mjs:89-100</code>, <code>:1673-1684</code>). Everything else passes through.</p>
+<p>The gateway's HTML sanitiser removes attributes by a short block list, not an allow list. It removes <code>on*</code> handlers, the <code>popover</code> and <code>command</code> attributes that could cover its banner, <code>srcdoc</code>, <code>ping</code>, <code>formaction</code> and <code>action</code>, and <code>inert</code> or <code>hidden</code> on <code>html</code> and <code>body</code> (<code>isForbiddenAttr</code> and the attribute loop, <code>sanitize.mjs:89-100</code>, <code>:1705-1716</code>). Everything else passes through.</p>
 <p>A test page run through <code>sanitizeHtml</code> in subdomain mode on 27 November 2026 came out with all of these unchanged:</p>
 <div class="tw"><table>
 <thead><tr><th>Kept</th><th>Examples</th></tr></thead>
 <tbody>
-<tr><td>Language</td><td><code>lang</code> and <code>dir</code> on <code>html</code> (carried to the page the gateway writes, <code>sanitize.mjs:1718</code>, <code>:1769</code>), <code>lang</code> on any element</td></tr>
+<tr><td>Language</td><td><code>lang</code> and <code>dir</code> on <code>html</code> (carried to the page the gateway writes, <code>sanitize.mjs:1750</code>, <code>:1801</code>), <code>lang</code> on any element</td></tr>
 <tr><td>Images</td><td><code>alt</code>, <code>title</code></td></tr>
 <tr><td>ARIA</td><td><code>role</code>, <code>aria-label</code>, <code>aria-current</code>, <code>aria-hidden</code>, <code>aria-describedby</code>, <code>aria-expanded</code>, <code>aria-live</code></td></tr>
 <tr><td>Focus</td><td><code>tabindex</code></td></tr>
@@ -144,7 +144,7 @@
 <tr><td>Labels and landmarks</td><td><code>&lt;label for&gt;</code>, <code>nav</code>, <code>main</code>, skip links to <code>#id</code></td></tr>
 </tbody>
 </table></div>
-<p>Inline SVG keeps <code>role</code>, <code>tabindex</code>, <code>lang</code>, <code>title</code>, <code>desc</code> and every <code>aria-*</code> attribute (<code>SVG_ALLOWED_TAGS</code>, <code>SVG_ALLOWED_ATTRS</code>, <code>sanitize.mjs:876-909</code>, <code>:1152</code>). The gateway's own "No such page" page sets <code>lang="en"</code> and a <code>main</code> landmark (<code>sanitize.mjs:1786</code>, <code>:1795</code>).</p>
+<p>Inline SVG keeps <code>role</code>, <code>tabindex</code>, <code>lang</code>, <code>title</code>, <code>desc</code> and every <code>aria-*</code> attribute (<code>SVG_ALLOWED_TAGS</code>, <code>SVG_ALLOWED_ATTRS</code>, <code>sanitize.mjs:876-909</code>, <code>:1152</code>). The gateway's own "No such page" page sets <code>lang="en"</code> and a <code>main</code> landmark (<code>sanitize.mjs:1818</code>, <code>:1827</code>).</p>
 <div class="note">
 <p>Since 28 November 2026 the gateway's tests check that every attribute and element in this table, and inline SVG's <code>role</code>, <code>aria-label</code>, <code>tabindex</code>, <code>title</code> and <code>desc</code>, come through unchanged (<code>test/a11y.test.mjs</code>). The sanitiser still works by a block list, so a future change could drop one; the test would then fail.</p>
 </div>
@@ -159,7 +159,7 @@
 <li><strong>Underlined links</strong>, so they are not told apart by colour alone.</li>
 <li>It holds two links and no <code>tabindex</code>, so it does not trap focus. Contrast is high: text <code>#e6edf3</code> on <code>#11161f</code> (15.3:1), links <code>#93c5fd</code> (10.1:1) and <code>#fca5a5</code> (9.7:1).</li>
 </ul>
-<p>Checked in headless Chrome on 28 November 2026, on <code>web.lnsweb.online</code> and on test pages: the first Tab lands on Open in LNS Browser with a 3 px ring, also on a page with <code>*{outline:0!important}</code>; at 390 px wide the banner wraps to 71 px and the spacer is 71 px; with <code>html{font-size:1px}</code> the text stays 12 px. The gateway's tests check all of this (<code>test/a11y.test.mjs</code>).</p>
+<p>Checked in headless Chrome on 28 November 2026, on <code>web.lnsweb.online</code> and on test pages: the first Tab lands on Open in LNS Browser with a 3 px ring, also on a page with <code>*{outline:0!important}</code>; at 390 px wide the banner wraps to 71 px and the spacer is 71 px; with <code>html{font-size:1px}</code> the text stays 12 px. The gateway's tests check the markup behind each of these points (<code>test/a11y.test.mjs</code>); the measurements are from the Chrome run only.</p>
 <p>Still open: while scrolling, the fixed banner can cover a link that has focus near the top of the window. Not yet tested with a screen reader.</p>
 
 <h2 id="s3-4"><span class="n">3.4</span> Content profile and authoring</h2>
