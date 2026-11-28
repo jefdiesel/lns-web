@@ -76,7 +76,7 @@
 <main class="doc" id="main">
 <h1>LNS web: the lns:// protocol</h1>
 <p class="lede">How an LNS name points to a website, how the site's files are stored and checked, and how they are shown. Written as a specification, in plain English.</p>
-<p class="status">Draft, 27 November 2026. Describes Names Browser 0.4.6 with core 0.3.6, the gateway at <code>&lt;name&gt;.lnsweb.online</code> (round 3, live), and <code>lns publish</code>, on the LEZ 0.4 testnet line.</p>
+<p class="status">Draft, 27 November 2026, updated 28 November. Describes Names Browser 0.4.6 with core 0.3.6 (section 3: 0.4.9 with core 0.3.9), the gateway at <code>&lt;name&gt;.lnsweb.online</code> (round 3, live), and <code>lns publish</code>, on the LEZ 0.4 testnet line. Gateway and <code>lns publish</code> source: <a href="https://github.com/jefdiesel/lns-gateway">github.com/jefdiesel/lns-gateway</a>.</p>
 
 <h2 id="abstract">Abstract</h2>
 <p>LNS is built for privacy first. The chain never learns a name: the registry knows each one only by an identifier derived with a slow, memory-hard hash, and keeps what it resolves to encrypted. It does not store who holds a name, and a private holder's account is never shown (a path specified but not yet run on LEZ 0.4). Pages run no code, so they cannot track the people who read them. Accessibility is the second core goal: a site must be readable by everyone, including people who use assistive technology (section 3).</p>
@@ -98,9 +98,9 @@
 <li><strong>Draft</strong>, dated 27 November 2026. This is the first edition written as a specification. It replaces the one-page "LNS web standards" summary that was published here before.</li>
 <li>It describes these builds:
 <ul>
-<li><strong>Names Browser 0.4.6</strong> with <strong>core 0.3.6</strong>, the Logos Basecamp app (native renderer, no web engine). The earlier WebKit browser line (LNS Browser 0.3.0 / core 0.2.0) is superseded and not covered here.</li>
-<li>The <strong>gateway</strong> at <code>&lt;name&gt;.lnsweb.online</code>, round 3 (sanitizer revision <code>s3</code>), live.</li>
-<li><strong><code>lns publish</code></strong> from the same source as the gateway.</li>
+<li><strong>Names Browser 0.4.6</strong> with <strong>core 0.3.6</strong>, the Logos Basecamp app (native renderer, no web engine); section 3 (accessibility) describes <strong>0.4.9</strong> with <strong>core 0.3.9</strong>. The earlier WebKit browser line (LNS Browser 0.3.0 / core 0.2.0) is superseded and not covered here.</li>
+<li>The <strong>gateway</strong> at <code>&lt;name&gt;.lnsweb.online</code>, round 3 (sanitizer revision <code>s3</code>), live. Its source is public: <a href="https://github.com/jefdiesel/lns-gateway">github.com/jefdiesel/lns-gateway</a>.</li>
+<li><strong><code>lns publish</code></strong> from the same source as the gateway (how to get it: section 9.1).</li>
 <li>The <strong>LNS registry</strong> currently deployed on the <strong>LEZ 0.4 testnet</strong> line (rc3), program account <code>6Yxj5k8A…XXN3gA</code> (in full in Appendix C.5). LEZ 0.4.0 is released and the registry moves to it in a new deployment (section 1.6 and section 4.9). Tokens and names on testnet have no money value.</li>
 </ul>
 </li>

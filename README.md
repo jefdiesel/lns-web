@@ -3,7 +3,7 @@
 The specification of **LNS web**: how an LNS name points to a website on Logos, and how every file is stored, checked and shown. Privacy first; accessibility as a core goal.
 
 - **Read it:** [web.lnsweb.online](https://web.lnsweb.online/) in any browser, or `lns://web` in the Names Browser (Logos Basecamp).
-- **Status:** draft, 27 November 2026. Describes Names Browser 0.4.6 (core 0.3.6), the gateway at `<name>.lnsweb.online`, and `lns publish`, on the LEZ 0.4 test line.
+- **Status:** draft, 27 November 2026. Describes Names Browser 0.4.6 (core 0.3.6; section 3 describes 0.4.9 / core 0.3.9), the gateway at `<name>.lnsweb.online`, and `lns publish`, on the LEZ 0.4 test line.
 
 ## What's here
 
@@ -21,8 +21,9 @@ The specification of **LNS web**: how an LNS name points to a website on Logos, 
 
 ```sh
 python3 tools-sidebar.py && python3 tools-meta.py
-node <lns-gateway>/lns.mjs publish --lns-only --dry-run --strict   # check
-node <lns-gateway>/lns.mjs publish --lns-only                      # sign with your names CLI
+git clone https://github.com/jefdiesel/lns-gateway                # Node 24+, no npm install
+node lns-gateway/lns.mjs publish --lns-only --dry-run --strict     # check
+node lns-gateway/lns.mjs publish --lns-only                        # sign with your names CLI
 ```
 
 ## Feedback

@@ -44,16 +44,18 @@
 <a class="s1" href="../profile/">7. Content profile</a>
 <a class="s1" href="../gateway/">8. Gateways</a>
 <a class="s1 here" href="../publishing/">9. Publishing</a>
-<a class="s2" href="#s9-1">9.1 Overview</a>
-<a class="s2" href="#s9-2">9.2 lns.json</a>
-<a class="s2" href="#s9-3">9.3 The six steps</a>
-<a class="s2" href="#s9-4">9.4 Flags</a>
-<a class="s2" href="#s9-5">9.5 Icon and avatar</a>
-<a class="s2" href="#s9-6">9.6 Costs</a>
-<a class="s2" href="#s9-7">9.7 Re-runs and failures</a>
-<a class="s2" href="#s9-8">9.8 Script pages</a>
-<a class="s2" href="#s9-9">9.9 Examples</a>
-<a class="s2" href="#s9-10">9.10 Safety</a>
+<a class="s2" href="#s9-1">9.1 Get lns publish</a>
+<a class="s2" href="#s9-2">9.2 Overview</a>
+<a class="s2" href="#s9-3">9.3 lns.json</a>
+<a class="s2" href="#s9-4">9.4 The six steps</a>
+<a class="s2" href="#s9-5">9.5 Flags</a>
+<a class="s2" href="#s9-6">9.6 Icon and avatar</a>
+<a class="s2" href="#s9-7">9.7 Costs</a>
+<a class="s2" href="#s9-8">9.8 Re-runs and failures</a>
+<a class="s2" href="#s9-9">9.9 Script pages</a>
+<a class="s2" href="#s9-10">9.10 Examples</a>
+<a class="s2" href="#s9-11">9.11 Safety</a>
+<a class="s2" href="#s9-12">9.12 Accessibility checks</a>
 <a class="s1" href="../security/">10. Security</a>
 <a class="s1" href="../reviews/">11. Reviews</a>
 <a class="s1" href="../appendix/">Appendices</a>
@@ -69,16 +71,18 @@
 <a class="m1" href="../profile/">7. Content profile</a>
 <a class="m1" href="../gateway/">8. Gateways</a>
 <a class="m1 here" href="../publishing/">9. Publishing</a>
-<a class="m2" href="#s9-1">9.1 Overview</a>
-<a class="m2" href="#s9-2">9.2 lns.json</a>
-<a class="m2" href="#s9-3">9.3 The six steps</a>
-<a class="m2" href="#s9-4">9.4 Flags</a>
-<a class="m2" href="#s9-5">9.5 Icon and avatar</a>
-<a class="m2" href="#s9-6">9.6 Costs</a>
-<a class="m2" href="#s9-7">9.7 Re-runs and failures</a>
-<a class="m2" href="#s9-8">9.8 Script pages</a>
-<a class="m2" href="#s9-9">9.9 Examples</a>
-<a class="m2" href="#s9-10">9.10 Safety</a>
+<a class="m2" href="#s9-1">9.1 Get lns publish</a>
+<a class="m2" href="#s9-2">9.2 Overview</a>
+<a class="m2" href="#s9-3">9.3 lns.json</a>
+<a class="m2" href="#s9-4">9.4 The six steps</a>
+<a class="m2" href="#s9-5">9.5 Flags</a>
+<a class="m2" href="#s9-6">9.6 Icon and avatar</a>
+<a class="m2" href="#s9-7">9.7 Costs</a>
+<a class="m2" href="#s9-8">9.8 Re-runs and failures</a>
+<a class="m2" href="#s9-9">9.9 Script pages</a>
+<a class="m2" href="#s9-10">9.10 Examples</a>
+<a class="m2" href="#s9-11">9.11 Safety</a>
+<a class="m2" href="#s9-12">9.12 Accessibility checks</a>
 <a class="m1" href="../security/">10. Security</a>
 <a class="m1" href="../reviews/">11. Reviews</a>
 <a class="m1" href="../appendix/">Appendices</a>
@@ -88,9 +92,15 @@
 <p class="lede">A publisher turns a folder into <code>lns-links/1</code> lists, uploads the files and lists to Logos Storage, and points the LNS name's record at the root list. <code>lns publish</code> does this in one command, and can deploy the same folder to an <code>https://</code> host in the same run.</p>
 <p class="status">Describes <code>lns publish</code> from the same source as the gateway, round 3 (<code>single-publish.mjs</code>, <code>publish.mjs</code>, <code>icon.mjs</code>), with the <code>names</code> CLI for LEZ 0.4. Other publishers may work differently; only the boxed requirements apply to all of them.</p>
 
-<h2 id="s9-1"><span class="n">9.1</span> Overview</h2>
-<p><code>lns publish</code> runs from the root of a site's repository, where a file called <code>lns.json</code> says what to publish and where. It needs Node 24 or newer, a Logos Storage node to upload to, and the <code>names</code> CLI with the wallet that owns the name. It has no npm dependencies.</p>
-<pre><code>node /path/to/lns-gateway/lns.mjs publish [--dry-run] [--lns-only] [--https-only] [--yes] [--strict] [--no-avatar]</code></pre>
+<h2 id="s9-1"><span class="n">9.1</span> Get <code>lns publish</code></h2>
+<p><code>lns publish</code> is part of the LNS gateway source, which is public: <a href="https://github.com/jefdiesel/lns-gateway">github.com/jefdiesel/lns-gateway</a>. It needs Node 24 or newer and nothing else: no <code>npm install</code>, no build step.</p>
+<pre><code>git clone https://github.com/jefdiesel/lns-gateway
+node lns-gateway/lns.mjs publish --dry-run</code></pre>
+<p>Run it from the root of your site's repository, next to its <code>lns.json</code> (9.3). <code>--dry-run</code> shows every step without changing anything; drop it to publish. To publish you also need a Logos Storage node to upload to and the <code>names</code> CLI with the wallet that owns the name (9.2).</p>
+
+<h2 id="s9-2"><span class="n">9.2</span> Overview</h2>
+<p><code>lns publish</code> runs from the root of a site's repository, where a file called <code>lns.json</code> says what to publish and where. It needs Node 24 or newer, a Logos Storage node to upload to, and the <code>names</code> CLI with the wallet that owns the name. It has no npm dependencies (how to get it: 9.1).</p>
+<pre><code>node lns-gateway/lns.mjs publish [--dry-run] [--lns-only] [--https-only] [--yes] [--strict] [--no-avatar] [--no-a11y]</code></pre>
 <p>It never signs anything itself. The record update is done by your own <code>names</code> CLI, which uses your own wallet. <code>lns publish</code> never reads, prints or passes private keys or passwords. Because Logos Storage has no storage rent or marketplace yet, files stay reachable only while a Storage node keeps them (section 5.11). If the name is held privately, signing the record update also requires a local proof that takes minutes (section 4.9).</p>
 <div class="req">
 <p>A publisher <span class="kw">MUST</span> compute the SHA-256 of every file and list from the bytes on its own machine, write it on every list entry, and set <code>cid.sha256</code> to the root list's SHA-256 in the same record update that sets <code>cid</code>.</p>
@@ -101,7 +111,7 @@
 <span class="src"><code>lns publish</code> uploads in step 2 and signs in step 5, and stops before signing if the upload fails.</span>
 </div>
 
-<h2 id="s9-2"><span class="n">9.2</span> <code>lns.json</code></h2>
+<h2 id="s9-3"><span class="n">9.3</span> <code>lns.json</code></h2>
 <div class="tw"><table>
 <thead><tr><th>Field</th><th>Required</th><th>Meaning</th></tr></thead>
 <tbody>
@@ -109,23 +119,23 @@
 <tr><td><code>folder</code></td><td>yes</td><td>The site folder, relative to <code>lns.json</code>.</td></tr>
 <tr><td><code>title</code></td><td>no</td><td>Written as <code># title</code> on the root list (section 5.4).</td></tr>
 <tr><td><code>exclude</code></td><td>no</td><td>Glob patterns (<code>*</code>, <code>**</code>, <code>?</code>) left out of the LNS tree but kept for <code>https://</code>, for example <code>["_headers"]</code>. A pattern ending in <code>/</code> matches folders only.</td></tr>
-<tr><td><code>icon</code></td><td>no</td><td>A PNG, JPEG, GIF or WebP inside <code>folder</code>, used as the <code>https://</code> favicon and the LNS avatar (9.5).</td></tr>
+<tr><td><code>icon</code></td><td>no</td><td>A PNG, JPEG, GIF or WebP inside <code>folder</code>, used as the <code>https://</code> favicon and the LNS avatar (9.6).</td></tr>
 <tr><td><code>storage</code></td><td>for LNS</td><td>The Logos Storage REST API URL. <code>/api/storage/v1</code> is added if missing. Falls back to <code>LOGOS_STORAGE_API</code>.</td></tr>
 <tr><td><code>rpc</code></td><td>no</td><td>LEZ sequencer JSON-RPC URL. Default <code>https://lez.nameswallet.app/</code>, or <code>LNS_SEQUENCER_URL</code>.</td></tr>
 <tr><td><code>registry</code></td><td>no</td><td>LNS registry program ID. Default <code>6Yxj5k8AiuBSuMAYVQFGrYKjJGUSSaWWgoB9D9XXN3gA</code>, or <code>LNS_REGISTRY</code>.</td></tr>
 <tr><td><code>names</code></td><td>no</td><td>The <code>names</code> CLI command or path. Default <code>names</code>.</td></tr>
 <tr><td><code>https.url</code></td><td>unless <code>--lns-only</code></td><td>The public <code>https://</code> base URL of the same site.</td></tr>
 <tr><td><code>https.command</code></td><td>unless <code>--lns-only</code></td><td>Your deploy command. It runs in the repository root through a shell, with <code>LNS_ROOT_CID</code> and <code>LNS_ROOT_SHA256</code> set. Its exit code decides success.</td></tr>
-<tr><td><code>lns.replace</code></td><td>no</td><td>Map of site paths to <code>{ "command", "output" }</code>: a static file that replaces that path in the LNS tree only (9.8). <code>command</code> is optional when <code>output</code> already exists.</td></tr>
+<tr><td><code>lns.replace</code></td><td>no</td><td>Map of site paths to <code>{ "command", "output" }</code>: a static file that replaces that path in the LNS tree only (9.9). <code>command</code> is optional when <code>output</code> already exists.</td></tr>
 <tr><td><code>lns.excludeScripts</code></td><td>no</td><td><code>true</code> leaves <code>.js</code> and <code>.mjs</code> files and <code>&lt;script&gt;</code> tags out of the LNS tree only. Default <code>false</code>.</td></tr>
 <tr><td><code>maxFiles</code>, <code>maxBytes</code>, <code>maxFileBytes</code></td><td>no</td><td>Size limits checked before upload. Defaults 2,000 files, 200 MiB in all, 100 MiB per file.</td></tr>
 </tbody>
 </table></div>
 <p>Dotfiles and dot-folders, including <code>.well-known/</code>, never enter the LNS tree. Empty folders are skipped. Symbolic links are refused, so a tree is never published with parts silently missing.</p>
 
-<h2 id="s9-3"><span class="n">9.3</span> The six steps</h2>
+<h2 id="s9-4"><span class="n">9.4</span> The six steps</h2>
 <ol class="steps">
-<li><strong>Check.</strong> The folder exists, every name in it is a valid <code>lns-links/1</code> name (section 5.5), there are no symbolic links, and the sizes are within limits. The icon is checked. Anything the content profile (section 7) would remove or block is reported as a warning, and so is every page with a <code>&lt;script&gt;</code> tag and no <code>lns.replace</code> entry ("shows without its scripts on LNS"). Warnings do not stop the run unless <code>--strict</code> is set. Nothing has been sent yet.</li>
+<li><strong>Check.</strong> The folder exists, every name in it is a valid <code>lns-links/1</code> name (section 5.5), there are no symbolic links, and the sizes are within limits. The icon is checked. Anything the content profile (section 7) would remove or block is reported as a warning, and so is every page with a <code>&lt;script&gt;</code> tag and no <code>lns.replace</code> entry ("shows without its scripts on LNS"). Then every page is checked for accessibility (9.12). In an interactive run, you can type missing alt text there. Warnings and accessibility errors do not stop the run unless <code>--strict</code> is set. Accessibility warnings never stop it. Nothing has been sent yet.</li>
 <li><strong>LNS upload.</strong> If <code>icon</code> is set, a <code>&lt;link rel="icon"&gt;</code> is added to pages that have none. <code>lns.replace</code> commands run. Then the lists are built bottom-up in canonical form (section 5.6), compared with the tree the name points to now, and only new or changed files and the lists above them are uploaded.</li>
 <li><strong>Proof.</strong> <code>&lt;folder&gt;/.well-known/lns.json</code> is written for the <code>https://</code> copy: a JSON object with the fields <code>version</code> (1), <code>name</code>, <code>rootCid</code>, <code>rootSha256</code> and <code>publishedAt</code>. It is left alone if it already matches.</li>
 <li><strong>https.</strong> <code>https.command</code> runs. It is skipped when nothing changed and <code>&lt;https.url&gt;/.well-known/lns.json</code> already shows the same root.</li>
@@ -136,7 +146,7 @@ This sets <code>cid</code>, <code>cid.sha256</code>, <code>cid.type</code> and, 
 </ol>
 <p>The order is chosen so the chain never gets ahead of the <code>https://</code> copy by accident: if the deploy fails, <code>lns publish</code> stops before signing.</p>
 
-<h2 id="s9-4"><span class="n">9.4</span> Flags</h2>
+<h2 id="s9-5"><span class="n">9.5</span> Flags</h2>
 <div class="tw"><table>
 <thead><tr><th>Flag</th><th>Effect</th></tr></thead>
 <tbody>
@@ -144,13 +154,14 @@ This sets <code>cid</code>, <code>cid.sha256</code>, <code>cid.type</code> and, 
 <tr><td><code>--lns-only</code></td><td>Check, LNS upload, sign and the LNS half of verify. No favicons, proof or <code>https.command</code>.</td></tr>
 <tr><td><code>--https-only</code></td><td>Check, favicons, proof, <code>https.command</code> and the <code>https</code> half of verify. No upload and no signing.</td></tr>
 <tr><td><code>--yes</code>, <code>-y</code></td><td>Signs without asking.</td></tr>
-<tr><td><code>--strict</code></td><td>Any content-profile warning stops the run at step 1.</td></tr>
+<tr><td><code>--strict</code></td><td>Any content-profile warning or accessibility error stops the run at step 1.</td></tr>
 <tr><td><code>--no-avatar</code></td><td>Leaves <code>--avatar</code> out. An avatar already on chain is kept.</td></tr>
+<tr><td><code>--no-a11y</code></td><td>Skips the accessibility checks (9.12).</td></tr>
 <tr><td><code>--icon</code>, <code>--config</code>, <code>--storage</code>, <code>--rpc</code>, <code>--registry</code>, <code>--names</code>, <code>--json</code></td><td>Override the matching setting, or print JSON.</td></tr>
 </tbody>
 </table></div>
 
-<h2 id="s9-5"><span class="n">9.5</span> Icon and avatar</h2>
+<h2 id="s9-6"><span class="n">9.6</span> Icon and avatar</h2>
 <p>One <code>icon</code> serves both copies. On <code>https://</code> it becomes the favicon of every page that has no icon link of its own. On LNS it becomes the record's <code>avatar</code> (section 4.6), which the Names Browser shows on tiles, history and tabs.</p>
 <ul>
 <li>Format: PNG, JPEG, GIF or WebP, read from the file's own header. <code>.ico</code> and <code>.svg</code> are refused, because SVG can carry script.</li>
@@ -159,7 +170,7 @@ This sets <code>cid</code>, <code>cid.sha256</code>, <code>cid.type</code> and, 
 </ul>
 <p>If a configured icon fails, <code>lns publish</code> stops before anything is sent, with a plain reason such as <code>assets/icon.png is 31 KB; the avatar limit is 12 KB: use a 64x64 PNG</code>. With no <code>icon</code> set, it tries the <code>&lt;link rel="icon"&gt;</code> of the root <code>index.html</code>, then <code>favicon.png</code> at the site root. If that file is unusable, it warns and goes on without an avatar.</p>
 
-<h2 id="s9-6"><span class="n">9.6</span> Costs</h2>
+<h2 id="s9-7"><span class="n">9.7</span> Costs</h2>
 <div class="tw"><table>
 <thead><tr><th>Action</th><th>Cost on the LEZ 0.4 testnet</th></tr></thead>
 <tbody>
@@ -171,13 +182,13 @@ This sets <code>cid</code>, <code>cid.sha256</code>, <code>cid.type</code> and, 
 </table></div>
 <p>The 250,000 figure is the estimate <code>lns publish</code> shows before you confirm. The <code>names</code> CLI and the chain decide the real fee.</p>
 
-<h2 id="s9-7"><span class="n">9.7</span> Re-runs and failures</h2>
+<h2 id="s9-8"><span class="n">9.8</span> Re-runs and failures</h2>
 <p>Running <code>lns publish</code> again is always safe. Unchanged files and folders are reused by hash and not uploaded again (it reads up to 50,000 files and 50,000 folders of the old tree to compare). An unchanged proof file is left as it is, an up-to-date <code>https://</code> host is not redeployed, and an unchanged record gets no transaction.</p>
 <p>When a step fails, the message says which copy is ahead and how to finish:</p>
 <div class="tw"><table>
 <thead><tr><th>Failure</th><th>State</th><th>To finish</th></tr></thead>
 <tbody>
-<tr><td>Check, icon, <code>--strict</code> or a replacement command</td><td>Nothing was changed.</td><td>Fix it and run again.</td></tr>
+<tr><td>Check, icon, <code>--strict</code> or a replacement command</td><td>Nothing was changed, except alt text you confirmed (9.12.3). With <code>--strict</code>, the message names both counts, for example <code>Check aborted due to --strict (2 browser warning(s), 3 accessibility error(s)).</code></td><td>Fix it and run again.</td></tr>
 <tr><td>Upload</td><td>Neither <code>https://</code> nor the record was changed.</td><td>Check the Storage node and run again.</td></tr>
 <tr><td><code>https.command</code></td><td>LNS Storage is ahead; the record was not changed.</td><td>Fix the deploy and run again.</td></tr>
 <tr><td>Signing declined or the <code>names</code> CLI failed</td><td><code>https://</code> is ahead; the record still points at the old root.</td><td>Run the printed <code>names profile …</code> command, or run again.</td></tr>
@@ -185,7 +196,7 @@ This sets <code>cid</code>, <code>cid.sha256</code>, <code>cid.type</code> and, 
 </tbody>
 </table></div>
 
-<h2 id="s9-8"><span class="n">9.8</span> Script pages</h2>
+<h2 id="s9-9"><span class="n">9.9</span> Script pages</h2>
 <p>LNS clients run no page code (section 7), so a page that builds itself with JavaScript shows empty on LNS. There are two tools for this:</p>
 <ul>
 <li><code>lns.replace</code> maps a site path to a command and an output file. The command runs in the repository root before upload, with <code>LNS_NAME</code> and <code>LNS_RPC</code> set, and its output takes that path's place in the LNS tree only. A non-zero exit or a missing output stops the run before anything is uploaded.</li>
@@ -193,8 +204,8 @@ This sets <code>cid</code>, <code>cid.sha256</code>, <code>cid.type</code> and, 
 </ul>
 <p>Step 1 lists every page that still has a <code>&lt;script&gt;</code> tag and no replacement, so you can see what will show without its scripts.</p>
 
-<h2 id="s9-9"><span class="n">9.9</span> Examples</h2>
-<h3 id="s9-9-1"><span class="n">9.9.1</span> LNS only</h3>
+<h2 id="s9-10"><span class="n">9.10</span> Examples</h2>
+<h3 id="s9-10-1"><span class="n">9.10.1</span> LNS only</h3>
 <p>The site in Appendix C: three files for <code>alice</code>, with this <code>lns.json</code>:</p>
 <pre><code>{
   "name": "alice",
@@ -203,15 +214,15 @@ This sets <code>cid</code>, <code>cid.sha256</code>, <code>cid.type</code> and, 
   "storage": "http://127.0.0.1:8183"
 }</code></pre>
 <p>Preview, then publish:</p>
-<pre><code>node /path/to/lns-gateway/lns.mjs publish --lns-only --dry-run
-node /path/to/lns-gateway/lns.mjs publish --lns-only</code></pre>
+<pre><code>node lns-gateway/lns.mjs publish --lns-only --dry-run
+node lns-gateway/lns.mjs publish --lns-only</code></pre>
 <p>The first run uploads five blobs (three files, two lists) and asks to run:</p>
 <pre><code>names profile alice --cid CIDrootlist \
   --set cid.sha256=46e9b7064d5ff69a69d2cd6a40235c933f35955d254d5fefd47f00c5b12a07f8 \
   --set cid.type=links</code></pre>
 <p>Here <code>CIDrootlist</code> stands for the real root CID that Storage returned. After it lands, <code>lns://alice/</code> works in the Names Browser and <code>https://alice.lnsweb.online/</code> on the gateway. Change only <code>docs/intro.html</code> and run again: it uploads the new file, the <code>docs</code> list and the root list, reuses <code>index.html</code> and <code>style.css</code>, and sends one more record update.</p>
 
-<h3 id="s9-9-2"><span class="n">9.9.2</span> <code>https://</code> and LNS together</h3>
+<h3 id="s9-10-2"><span class="n">9.10.2</span> <code>https://</code> and LNS together</h3>
 <pre><code>{
   "name": "nameswallet",
   "folder": "site",
@@ -235,7 +246,7 @@ node /path/to/lns-gateway/lns.mjs publish --lns-only</code></pre>
 <p>One run builds a static <code>apps/index.html</code> for LNS, uploads what changed, writes the proof, deploys with <code>npx cf deploy</code>, updates the record with the new root and the icon as avatar, and checks that both copies serve the same root. If nothing changed, it uploads nothing, deploys nothing and sends no transaction.</p>
 <p>This document is published the LNS-only way. Its <code>lns.json</code> is in Appendix C.5.</p>
 
-<h2 id="s9-10"><span class="n">9.10</span> Safety</h2>
+<h2 id="s9-11"><span class="n">9.11</span> Safety</h2>
 <ul>
 <li><strong>Keys.</strong> <code>lns publish</code> never reads, prints or passes keys or passwords. Signing happens in your <code>names</code> CLI, which is started directly, not through a shell.</li>
 <li><strong>Hashes.</strong> Every SHA-256 is computed on your machine. The Storage node cannot change your site, because the record pins the root's hash and each list pins what is below it. It can lose or withhold files.</li>
@@ -246,6 +257,45 @@ node /path/to/lns-gateway/lns.mjs publish --lns-only</code></pre>
 <p>A publisher <span class="kw">SHOULD</span> show the exact record update and ask for confirmation before it signs.</p>
 <span class="src"><code>single-publish.mjs</code> step 5 prints the <code>names profile</code> command and fee, asks unless <code>--yes</code>, and refuses without a terminal.</span>
 </div>
+
+<h2 id="s9-12"><span class="n">9.12</span> Accessibility checks</h2>
+<p>In step 1, <code>lns publish</code> checks every HTML page in the folder for accessibility problems that can be found from the files alone. It reads only local files: <code>style=""</code> attributes, <code>&lt;style&gt;</code> blocks and the site's own stylesheets. It makes no network request and runs no browser. Pages left out by <code>exclude</code>, dotfiles and symbolic links are skipped, as in the upload. For a path in <code>lns.replace</code>, the original page (the <code>https://</code> copy) is checked, not the generated LNS file.</p>
+<div class="req">
+<p>A publisher <span class="kw">SHOULD</span> check each page before upload for low text contrast, heading order, missing names on links, buttons, images and form fields, and a missing <code>lang</code> or <code>&lt;title&gt;</code>, and <span class="kw">SHOULD</span> show the results before it changes anything.</p>
+<span class="src"><code>checkSiteAccessibility</code> in <code>a11y-check.mjs</code>, called from <code>singlePublish</code> step 1 in <code>single-publish.mjs</code>, before favicons, <code>lns.replace</code> commands or any upload.</span>
+</div>
+<p>The thresholds are WCAG 2.2 Level AA's. This is an automated subset, not a conformance test: it does not test keyboard use, focus, screen readers, reading order, reflow at 200% zoom or text in images (section 3.5, item 8).</p>
+<div class="tw"><table>
+<thead><tr><th>Check</th><th>Error</th><th>Warning</th></tr></thead>
+<tbody>
+<tr><td>Contrast</td><td>Text below 4.5:1, or below 3:1 for large text (24 px, or 18.66 px and bold), in the light colours, or in the dark colours when the page sets the background</td><td>In the dark colours only, when the page sets no background and the Names Browser's dark one is used: "set a background colour for dark mode"</td></tr>
+<tr><td>Headings</td><td>A level skipped going down, such as <code>h2</code> then <code>h4</code>; an empty heading</td><td>No <code>h1</code>, or more than one</td></tr>
+<tr><td>Links and controls</td><td>A link, button, form field, <code>svg role="img"</code> or <code>iframe</code> with no name</td><td>Link text that is only "click here", "here", "read more" or "link"; the same link text going to different places</td></tr>
+<tr><td>Images</td><td>An <code>img</code> with no <code>alt</code>, even if it has <code>aria-label</code>; <code>alt=""</code> on an image that is the only content of a link or of a <code>figure</code></td><td>The same <code>alt</code> on different images; <code>alt</code> under 4 words; <code>alt</code> that is a file name, only "image", "photo", "picture" or "logo", or starts "image of", "photo of" or "picture of"; promotional words in <code>alt</code> such as "stunning", "best", "unlock" or "experience", or a "!"</td></tr>
+<tr><td>Page</td><td>No <code>lang</code> on <code>html</code>; no <code>&lt;title&gt;</code>, or an empty one; a <code>meta viewport</code> with <code>user-scalable=no</code> or a <code>maximum-scale</code> below 2</td><td></td></tr>
+</tbody>
+</table></div>
+<p>Each image finding comes with one line of advice: "Describe the image as if to someone who has never seen it: what is in it, what is happening, any text it shows. Plain words, no selling."</p>
+
+<h3 id="s9-12-1"><span class="n">9.12.1</span> Contrast</h3>
+<p>Colours come from the page's own cascade: specificity, source order, <code>!important</code>, inheritance, custom properties with <code>var()</code>, and the <code>background</code> and <code>font</code> shorthands. A semi-transparent colour is mixed over the backgrounds behind it. Rules for a state, such as <code>:hover</code> or <code>:focus</code>, and pseudo-elements such as <code>::before</code>, are not applied, since they do not describe the page as first drawn. Width media queries are read at a 1280 px window.</p>
+<p>Each page is checked twice:</p>
+<ul>
+<li><strong>Light.</strong> Without <code>prefers-color-scheme: dark</code> rules. A page that sets no colours is black on white, with <code>#0000ee</code> links, as in ordinary browsers.</li>
+<li><strong>Dark.</strong> With <code>@media (prefers-color-scheme: dark)</code> rules applied. A page that sets no colours gets the Names Browser's dark theme: <code>#e6edf7</code> text on <code>#0f172a</code>, with <code>#60a5fa</code> links (section 3.2.1). The Names Browser uses these in dark mode whether or not the page has dark rules, so a page that sets a text colour but no background can fail this pass. That failure is a warning ("set a background colour for dark mode"), not an error. A failure where the page sets both colours is an error, as in the light pass.</li>
+</ul>
+<p>Hidden text (<code>display: none</code>, <code>visibility: hidden</code>, the <code>hidden</code> attribute) is skipped. When the colours cannot be worked out, the text is listed as <strong>not checked</strong>, with the reason, and is never counted as a pass. The reasons are: a background image or gradient, opacity below 1, a <code>var()</code> that is not set, a colour function the checker does not read (such as <code>oklch()</code> or <code>color-mix()</code>), a text size it cannot work out when the ratio is between 3:1 and 4.5:1, form controls in the browser's own colours, and text inside <code>svg</code>.</p>
+<p class="src"><code>checkContrast</code> and <code>computeStyles</code> in <code>a11y-check.mjs</code>. Defaults: <code>SCHEMES</code> in <code>a11y-check.mjs</code>. The dark values match <code>ua_defaults_for_tag</code> in the Names Browser's <code>static_render.rs</code>.</p>
+
+<h3 id="s9-12-2"><span class="n">9.12.2</span> Output and <code>--strict</code></h3>
+<p>Findings are listed per file as <code>path:line</code>, followed by one summary line with the counts of errors, warnings and text not checked. Without <code>--strict</code>, nothing stops the run. With <code>--strict</code>, any accessibility <strong>error</strong> stops the run at step 1, before anything is written, uploaded or signed. Warnings never stop it. <code>--no-a11y</code> skips the checks.</p>
+
+<h3 id="s9-12-3"><span class="n">9.12.3</span> Typing missing alt text</h3>
+<p>In an interactive terminal, when <code>--yes</code>, <code>--json</code> and <code>--dry-run</code> are all unset, <code>lns publish</code> stops at each <code>img</code> that has no <code>alt</code>. It shows the file, the line and the <code>src</code>, and asks for the alt text. Enter skips the image, and <code>-</code> marks it as decoration (<code>alt=""</code>). It then shows the exact change, before and after:</p>
+<pre><code>- &lt;img src="door.png"&gt;
++ &lt;img src="door.png" alt="A red front door with a brass handle"&gt;</code></pre>
+<p>It writes the HTML file only if the answer is <code>y</code>, and not if the file changed on disk while you were answering. The pages are then checked again, so a fixed page no longer stops <code>--strict</code>. With <code>--yes</code> or without a terminal, it never asks and never edits a file.</p>
+<p class="src"><code>offerAltFixes</code> in <code>a11y-check.mjs</code>; prompts from <code>defaultAltFixPrompts</code> in <code>single-publish.mjs</code>, passed only when stdin and stdout are terminals and <code>--yes</code>, <code>--json</code> and <code>--dry-run</code> are unset.</p>
 
 <nav class="pn">
 <a href="../gateway/"><small>Previous</small>8. Gateways</a>
