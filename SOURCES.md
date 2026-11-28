@@ -640,6 +640,11 @@ Path keys for this section:
 | §7.9 (0.4.10) | Over-cap file gives a plain "exceeds the configured limit" message | NB10/rs `lib.rs:3923`, `:4170`, `:4195` |
 | §10.2.6 | Android status line and refusal are native views; strings "Checking the video before it plays… 40%" and "Video refused: it doesn't match the hash in the site's record." | AN/k `BrowserActivity.kt:1077`, `:1093`, `:1108–1122` (`showMediaStatus`, a native `TextView`, `:1214`) |
 | §10.2.6 | Metered question is a native dialog | AN/k `BrowserActivity.kt:1153–1176` |
+| §10.2.6 decoder and tracking rows, §7.11 rule 5 | Android plays through the WebView's own player, no media library; browser in its own `:browser` process apart from the wallet; outside URLs refused in markup and by `shouldInterceptRequest`; random per-view player token | AN `BROWSER.md` "Video and audio" ("The phone's own decoders", "No other way in") and "WebView lock-down"; AN/k `LnsMedia.kt:13–28` |
+| §8.6 | `/.lns/raw/<cid>` cached `public, max-age=31536000, immutable`; 416 `no-store` | GW `serve.mjs:73` `CACHE_CONTROL_IMMUTABLE`, `:77` `CACHE_CONTROL_NO_STORE`, raw handler and `sendBytesWithRanges` |
+| §8.5.4, LIVE | New root's raw URL: `HEAD /.lns/raw/zDvZRwzm769i…` → 200, `application/octet-stream`, `immutable`, `x-lns-sha256: c5550d95…` | LIVE, after the publish of 2026-11-28 (block 84907) |
+| §10.1, §10.3.1, §10.6 | Restatements of §6.2.4, §7.11 and §12 (media threats, raw route as a byte source, claim wording) | Same rows as §6.2.4, §7.11, §10.2.6 and GATE §3 above |
+| §7.11 status, §7.2.2, §10.2.6 | 0.4.6 is the build offered for download; 0.4.7 to 0.4.9 are not on the download page | `curl -sL https://nameswallet.app/browser`: mentions 0.4.6 only (2026-11-28) |
 
 ### Changes made to the first draft after checking the code (2026-11-28)
 
@@ -651,9 +656,10 @@ Path keys for this section:
 6. §1.4: the raw-route clause sat on the desktop Names Browser bullet; desktop does not use the raw route. Removed.
 7. "Sanitized files are never ranged": true at the origin only; the CDN answers 206 on `/` (LIVE). Scoped.
 8. Quoted UI strings corrected to the real Android text.
-9. §12: present-tense Android unlock reworded as planned; proof time marked as an estimate not yet run on 0.4; renewal-reopens listed as a decision still to confirm (GATE §5 decision 2); "unlinkable" and ML-KEM ciphertext privacy hedged as in GATE §3; "browser's 4 MiB asset cap" (no such general cap in the spec) → "a ring file under 4 MiB".
-10. Citations of private, unpublished notes (gateway working notes not in its repository, and the GATE notes) replaced on the pages by code, `GATEWAY.md` and tests.
-11. Prose em dashes in the new text replaced (the base pages use none in prose).
+9. "Released Names Browsers (0.4.6 to 0.4.9)": only 0.4.6 is offered for download, so "released" was dropped; the "WebView renderer sandbox" clause had no source and was cut.
+10. §12: present-tense Android unlock reworded as planned; proof time marked as an estimate not yet run on 0.4; renewal-reopens listed as a decision still to confirm (GATE §5 decision 2); "unlinkable" and ML-KEM ciphertext privacy hedged as in GATE §3; "browser's 4 MiB asset cap" (no such general cap in the spec) → "a ring file under 4 MiB".
+11. Citations of private, unpublished notes (gateway working notes not in its repository, and the GATE notes) replaced on the pages by code, `GATEWAY.md` and tests.
+12. Prose em dashes in the new text replaced (the base pages use none in prose).
 
 ### Not confirmed (2026-11-28)
 
