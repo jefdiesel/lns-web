@@ -252,7 +252,7 @@
 <tr><td>Names Browser has no web engine: no WebKit, no Chromium, and no JavaScript engine for pages.</td><td>"No JavaScript engine." Qt Quick runs its own interface code.</td></tr>
 <tr><td>A page's scripts are never run.</td><td></td></tr>
 <tr><td>Every file from Logos Storage is checked against the SHA-256 pinned in the LNS record (or its folder list) returned by your LEZ RPC before it is shown or saved, and a mismatch is refused. Small on-chain pages and name icons come directly from the LNS record through the RPC.</td><td>"Checked against the name's on-chain record", with no mention of the RPC.</td></tr>
-<tr><td>Pages cannot make internet requests, load trackers, or fetch arbitrary files. The browser itself asks your LEZ RPC for the name and fetches the site's files privately from Logos Storage, including the built-in seed peer unless you turn it off.</td><td>"Zero external network leaks."</td></tr>
+<tr><td>Pages cannot make internet requests, load trackers, or fetch arbitrary files. The browser itself asks your LEZ RPC for the name and fetches the site's files from Logos Storage: privately through Mix when it can, otherwise directly, and then the page says "Fetched directly" (section 2.7). This includes the built-in seed peer unless you turn it off.</td><td>"Zero external network leaks." "Always private." "Fetched privately" for a direct fetch.</td></tr>
 <tr><td>When the last version this browser verified is still in its cache, it shows that version, marked as older, while it fetches the new one.</td><td>A promise that the last verified version is always shown.</td></tr>
 <tr><td>A site's video plays only after you tap play, and only once the whole file has matched the hash pinned in the site's tree.</td><td>"Videos are safe."</td></tr>
 <tr><td>Video is played by your device's own media decoders (inline on Android; in the computer's own player from Names Browser 0.4.10, in progress).</td><td>"Sandboxed video."</td></tr>
@@ -266,7 +266,7 @@
 <li>Publish the 0.4.6 source, and label or archive the WebKit line on GitHub (X4). Commit the live gateway source to a public repository.</li>
 <li>Confirm the one-time Cloudflare purge of files cleaned by the older sanitizer (G36, partly), and add a rate-limit rule for <code>*.lnsweb.online</code> (G35).</li>
 <li>Get an independent re-check of the 14 gateway fixes so far checked only by the fixer's tests.</li>
-<li>Run 0.4.6 inside Basecamp against the round-3 cases (B31), and add a second seed-peer operator (section 2.7.1).</li>
+<li>Run 0.4.6 inside Basecamp against the round-3 cases (B31), and add a second seed-peer operator (section 2.7.5).</li>
 </ol>
 <nav class="pn">
 <a href="../publishing/"><small>Previous</small>9. Publishing</a>

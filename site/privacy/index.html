@@ -43,7 +43,7 @@
 <a class="s2" href="#s2-4">2.4 Registration</a>
 <a class="s2" href="#s2-5">2.5 Payments to a name</a>
 <a class="s2" href="#s2-6">2.6 Browsing: the RPC</a>
-<a class="s2" href="#s2-7">2.7 Browsing: Storage peers</a>
+<a class="s2" href="#s2-7">2.7 Browsing: Storage peers and the private route</a>
 <a class="s2" href="#s2-8">2.8 Browsing: the gateway</a>
 <a class="s2" href="#s2-9">2.9 On your machine</a>
 <a class="s2" href="#s2-10">2.10 What pages cannot learn</a>
@@ -71,7 +71,7 @@
 <a class="m2" href="#s2-4">2.4 Registration</a>
 <a class="m2" href="#s2-5">2.5 Payments to a name</a>
 <a class="m2" href="#s2-6">2.6 Browsing: the RPC</a>
-<a class="m2" href="#s2-7">2.7 Browsing: Storage peers</a>
+<a class="m2" href="#s2-7">2.7 Browsing: Storage peers and the private route</a>
 <a class="m2" href="#s2-8">2.8 Browsing: the gateway</a>
 <a class="m2" href="#s2-9">2.9 On your machine</a>
 <a class="m2" href="#s2-10">2.10 What pages cannot learn</a>
@@ -92,7 +92,7 @@
 <main class="doc" id="main">
 <h1><span class="n">2.</span> Privacy considerations</h1>
 <p class="lede">Privacy is the main promise of LNS. This section says what LNS keeps private and what it does not, for every part of it: the name on chain, who holds it, registering it, paying it, opening a site and publishing one. Pages themselves learn nothing about you.</p>
-<p class="status">Describes the LNS registry on the LEZ 0.4 testnet line (as specified in the Logos Names specification), Names Browser 0.4.6 with core 0.3.6, the gateway at <code>&lt;name&gt;.lnsweb.online</code> (round 3, live) and <code>lns publish</code>, as checked on 27 November 2026. Finding IDs are row labels in the consolidated security report of 27 November 2026, which is not yet published; section 11 summarises it.</p>
+<p class="status">Describes the LNS registry on the LEZ 0.4 testnet line (as specified in the Logos Names specification), Names Browser 0.4.6 with core 0.3.6 (section 2.7: 0.4.11 with core 0.3.11, built 28 November 2026, not yet released), the gateway at <code>&lt;name&gt;.lnsweb.online</code> (round 3, live) and <code>lns publish</code>, as checked on 27 November 2026. Finding IDs are row labels in the consolidated security report of 27 November 2026, which is not yet published; section 11 summarises it.</p>
 
 <h2 id="s2-1"><span class="n">2.1</span> Who sees what</h2>
 <p>A short map of the rest of this section. Each row links to the details.</p>
@@ -101,7 +101,7 @@
 <tbody>
 <tr><td>The chain (anyone reading it)</td><td>A 32-byte identifier per name, a sealed record, an owner tag, expiry and amounts paid; a public holder's account; any name published with <code>SetPrimary</code> (<a href="#s2-2">2.2</a> to <a href="#s2-5">2.5</a>)</td><td>The name, unless they guess it; a private holder's account; who received a private payment</td></tr>
 <tr><td>Your LEZ RPC</td><td>Which record accounts you read, when, and from which IP address (<a href="#s2-6">2.6</a>)</td><td>The names, unless it guesses them</td></tr>
-<tr><td>Logos Storage peers</td><td>Your IP address and the CIDs you fetch (<a href="#s2-7">2.7</a>)</td><td>Anything else about you</td></tr>
+<tr><td>Logos Storage peers</td><td>On a direct fetch, your Storage node's IP address and the CIDs you fetch. The Names Browser tries the private route (Mix) first and labels every page it fetched directly; Mix relays are down today, so for now that is every Storage page (<a href="#s2-7">2.7</a>)</td><td>Anything else about you</td></tr>
 <tr><td>Gateway operator and Cloudflare</td><td>A gateway visitor's IP address, the full URL and the page (<a href="#s2-8">2.8</a>). The same operator runs the default RPC and the seed peer, so Names Browser users who keep those defaults are seen as in the two rows above.</td><td>Anything a Names Browser user fetches through their own RPC and Storage peers</td></tr>
 <tr><td>The page you open</td><td>Nothing (<a href="#s2-10">2.10</a>)</td><td>Your time, tabs, history, files, input or address</td></tr>
 </tbody>
@@ -181,13 +181,51 @@
 <p><strong>Not yet protected</strong> (X3, open). The fix would be a local light client that follows LEZ state itself, or private lookups that hide which account is asked for. Until then, choose an RPC you trust, or run your own.</p>
 </div>
 
-<h2 id="s2-7"><span class="n">2.7</span> Browsing: Storage peers</h2>
+<h2 id="s2-7"><span class="n">2.7</span> Browsing: Storage peers and the private route</h2>
+<p>A site's files come from Logos Storage by one of a few paths. They differ in who can see which site you opened:</p>
+<div class="tw"><table>
+<thead><tr><th>Path</th><th>Who can see which site you opened</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td><strong>Private</strong>: through Mix, Logos Storage's mix network</td><td>Not the peers your Storage node is connected to: they are not asked. What Mix itself hides is Logos Storage's design and is not checked here.</td><td>Names Browser 0.4.11, first choice for every file</td></tr>
+<tr><td><strong>Direct</strong>: your Storage node asks the Storage network</td><td>The peers your node is connected to, and the peers that serve the file. They see your node's IP address and the CIDs. A CID names one file, so a peer that knows which site uses it can tell which site you opened.</td><td>Names Browser when Mix can't be used (below); an external Storage node set in Settings (its HTTP API is always direct); the Android browser with its own Storage node</td></tr>
+<tr><td><strong>The LNS gateway's raw route</strong></td><td>The gateway operator and Cloudflare: your IP address, the name and the CIDs (section 2.8)</td><td>The Android browser when no Storage node is set</td></tr>
+<tr><td><strong>This device's cache</strong></td><td>No one: nothing is fetched</td><td>A page or file already checked and kept on your device</td></tr>
+</tbody>
+</table></div>
+<p>Every path sends the same bytes, and every file is checked against its SHA-256 before it is shown, so the path changes who can see your request, never what you see. No path advertises the CID to the network.</p>
+
+<h3 id="s2-7-1"><span class="n">2.7.1</span> How the Names Browser chooses</h3>
 <div class="req">
-<p>The Names Browser <span class="kw">MUST</span> fetch site files from Logos Storage as private downloads that do not advertise the CID to the network.</p>
-<span class="src"><code>storage_download_chunks</code> is called with private on and advertise off (<code>Main.qml</code>; <code>lib.rs</code>). The core does not log CIDs (B11).</span>
+<p>The Names Browser <span class="kw">MUST</span> try the private route first for each file. It <span class="kw">MUST NOT</span> fetch directly while presenting the fetch as private: when any file of a page came directly, the page <span class="kw">MUST</span> say "Fetched directly: connected peers can see which site you opened".</p>
+<span class="src"><code>withStorageRoute</code>, <code>runPrivateProbe</code>, <code>fallBackToDirect</code> and <code>noteFetchRoute</code> in <code>Main.qml</code>; <code>decideFetchRoute</code>, <code>mergeFetchRoute</code> and <code>formatFetchRouteDetails</code> in <code>logic.mjs</code>; <code>storage_download_manifest</code> and <code>storage_download_chunks</code> in <code>lib.rs</code> (Names Browser 0.4.11 / core 0.3.11).</span>
 </div>
-<p>A peer that serves you a file still sees your IP address and the CID you asked for. Because a CID names one file, a peer that knows which site uses that CID can tell which site you are reading.</p>
-<h3 id="s2-7-1"><span class="n">2.7.1</span> The built-in seed peer</h3>
+<ol>
+<li><strong>Private probe.</strong> Before a file is downloaded, the browser asks Storage for its manifest privately (<code>downloadManifest</code> with private on and advertise off). A private request goes only through Mix and never asks the peers your node is connected to, so a failed probe tells them nothing.</li>
+<li><strong>Mix answers within 8 seconds:</strong> the file is downloaded privately. The Verified Site Inspector says "Fetched privately: through Mix, or from this computer's own Storage node". The second half is there because a file your Storage node already holds is served from it without asking anyone.</li>
+<li><strong>Mix does not answer</strong> (an error, or no answer in 8 seconds): the browser downloads the file directly. It first asks Storage for the manifest directly and waits up to 4 minutes for it, then downloads the file. It remembers for 2 minutes that Mix is unavailable, so the other files of the page don't each wait 8 seconds, and then it tries Mix again.</li>
+<li><strong>A private download that fails after a good probe</strong> is tried directly, once.</li>
+<li><strong>When the label is set.</strong> A page is marked "fetched directly" when a file arrives by the direct path. A direct lookup that was sent but delivered nothing, for example on a page that then failed to load, also told the connected peers the CID. No page shows that.</li>
+<li><strong>The label.</strong> One direct file makes the whole page "fetched directly"; the label is reset on the next page you open. The address-bar badge reads "✓ DIRECT" ("✓ VERIFIED · DIRECT" when expanded), its accessible name is "Verified, fetched directly", and the Verified Site Inspector shows the sentence above with how to turn the fallback off. The line is plain text in the browser's normal text colour on the inspector's background (Basecamp theme &ldquo;text&rdquo; on &ldquo;backgroundSecondary&rdquo;, about 15:1 in the light theme), above the WCAG AA minimum in light and dark themes.</li>
+</ol>
+
+<h3 id="s2-7-2"><span class="n">2.7.2</span> The setting: Only fetch privately (Mix)</h3>
+<p>Settings has <strong>Only fetch privately (Mix)</strong>, off by default. When it is on:</p>
+<ul>
+<li>The browser never fetches directly. While Mix can't be reached, a page shows "Private route unavailable" and nothing is fetched; it is not retried in a loop.</li>
+<li>The browser core enforces it too: it refuses any direct download, direct manifest request, direct video or file save, and the external Storage node's HTTP API, which is always direct (<code>PRIVATE_ROUTE_UNAVAILABLE</code> and <code>private_only</code> in <code>lib.rs</code>). The setting is saved in the browser's own <code>config.json</code>.</li>
+</ul>
+
+<h3 id="s2-7-3"><span class="n">2.7.3</span> Mix today, and why private never asks connected peers</h3>
+<ul>
+<li><strong>Mix relays are down.</strong> On 27 November 2026 all four Mix relays in Basecamp's Storage configuration could not be reached from two separate networks (Logos Storage issue <a href="https://github.com/logos-storage/logos-storage-nim/issues/1603">#1603</a>). So private fetches cannot complete today: Names Browser 0.4.11 falls back to direct fetches and labels the page, and with Only fetch privately on, Storage sites do not load.</li>
+<li><strong>Direct is slow with Basecamp's own Storage library.</strong> On the M2 test Basecamp on 28 November, each direct lookup took about 3 minutes with Basecamp 0.3.2's own library, and the downloads then stalled, so <code>lns://web</code> did not load. This is Storage issue <a href="https://github.com/logos-storage/logos-storage-nim/issues/1556">#1556</a>; our fix for its lookup part, <a href="https://github.com/logos-storage/logos-storage-nim/pull/1597">#1597</a>, is not in a Basecamp release yet. With an earlier build of our #1556 fix on the same Storage version, <code>lns://web</code> loaded in about 2 minutes, labelled "Fetched directly". That build has faster lookups, asks connected peers for manifests on direct downloads only, and adds a block-exchange change that #1597 leaves out. In its code, private downloads still go only through Mix.</li>
+<li><strong>Earlier builds.</strong> Names Browser 0.4.6 to 0.4.10 asked only for private downloads. With Basecamp's own Storage library and Mix down, Storage sites did not load in them at all.</li>
+<li><strong>Declined by design.</strong> We proposed that a private fetch first ask the peers the user had connected to, then use Mix (Logos Storage pull request <a href="https://github.com/logos-storage/logos-storage-nim/pull/1602">#1602</a>). Logos closed it on 28 November 2026 as working as intended: "if you're using mix, this means you don't want to reveal your intent directly to any other peer - connected or not." They are right. That change would have let a fetch labelled private reveal the CID to directly connected peers. So the browser keeps the two apart: private means Mix only, and a direct fetch is always named as one.</li>
+</ul>
+
+<h3 id="s2-7-4"><span class="n">2.7.4</span> The Android browser</h3>
+<p>The browser in Names Wallet for Android does not use Mix. It fetches through your own Storage node when one is set (direct), and otherwise through the LNS gateway's raw route. Its verification details name each path that delivered bytes for the page: "Fetched directly: connected peers can see which site you opened" or "Fetched through the LNS gateway: it can see which site you opened" (<code>LnsFetchPath.kt</code>, branch <code>wallet-04-fix</code>, not yet in a published release). A path that was asked but delivered nothing, such as a size check or a request that failed before the other path served the file, gets no line.</p>
+<h3 id="s2-7-5"><span class="n">2.7.5</span> The built-in seed peer</h3>
 <p>When you have set no Storage peers of your own, the browser connects to one built-in seed peer, so that sites load on a fresh install (<code>effective_storage_peers</code> in <code>lib.rs</code>). That peer is the gateway operator's own Storage node, the same one the gateway reads from. While it is in use, it sees your IP address and which files you fetch. It cannot change them.</p>
 <ul>
 <li>It is on by default and can be turned off in Settings. Basecamp's Storage node also finds other peers on its own.</li>
@@ -246,7 +284,7 @@
 <li><strong>The private-holder path has not yet been run on LEZ 0.4</strong> (Logos Names specification, section 8). Until it is, private holding and private registration are specified but not proven on this chain.</li>
 <li><strong>Amounts and times are public</strong>: deposits, fees, expiry and when a record changes (section 2.4).</li>
 <li><strong>The RPC sees your lookups</strong> (X3, section 2.6).</li>
-<li><strong>The seed peer</strong> is on by default and run by the gateway operator (B23, section 2.7.1).</li>
+<li><strong>The seed peer</strong> is on by default and run by the gateway operator (B23, section 2.7.5).</li>
 <li><strong>Gateway visitors</strong> are seen by Cloudflare and, on cache misses, by the gateway operator (section 2.8).</li>
 <li><strong>Clear history</strong> leaves Back and Forward lists, downloads and Basecamp's Storage data (section 2.9).</li>
 <li><strong>Published files stay</strong> in Storage after you remove them from a site (section 2.11).</li>

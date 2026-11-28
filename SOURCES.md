@@ -5,12 +5,12 @@ Where sources disagreed, the code wins and the disagreement is listed under "Con
 
 Path keys:
 
-- **B** = `Names Browser source (commit 4a3c32a)` at `4a3c32a` (Names Browser 0.4.6 / core 0.3.6). `B/rs/` = `basecamp-module/rust-lib/src/`, `B/qml/` = `basecamp/qml/`.
-- **G** = `LNS gateway source (round 3, as deployed) ` (live gateway round 3 and `lns publish`; temporary folder, no repo).
-- **S** = `logos-names (branch public-wait-5)` at `766595d` (Logos Names `SPEC.md`, `core/`, `seal/`, `cli/`). The `lez-0.4` branch of `logos-names` has the same `seal` limits.
-- **R** = `LNS web security report (2026-11-27)` (2026-11-27).
-- **M** = `design decision (2026-11-27)` notes (`lns-sites-design.md`, `lns-gateway-subdomains.md`, `lns-browser-capabilities-plan.md`).
-- **W** = `this repository` (this repo; `lns.json`, the previous `site/index.html` at `8455e71`).
+- **B** = `~/logos/lns-browser-fix3/lns-browser` at `4a3c32a` (Names Browser 0.4.6 / core 0.3.6). `B/rs/` = `basecamp-module/rust-lib/src/`, `B/qml/` = `basecamp/qml/`.
+- **G** = `/private/tmp/claude-501/-Users-jef-logos/5084a9c3-8788-4b77-a3dc-7427e0f50e65/scratchpad/gwdeploy3/lns-gateway/` (live gateway round 3 and `lns publish`; temporary folder, no repo).
+- **S** = `~/logos/worktrees/public-wait-5` at `766595d` (Logos Names `SPEC.md`, `core/`, `seal/`, `cli/`). The `lez-0.4` branch of `~/logos/logos-names` has the same `seal` limits.
+- **R** = `~/logos/lns-security-report/LNS-WEB-SECURITY-REPORT.md` (2026-11-27).
+- **M** = `~/.claude/projects/-Users-jef-logos/memory/` notes (`lns-sites-design.md`, `lns-gateway-subdomains.md`, `lns-browser-capabilities-plan.md`).
+- **W** = `~/logos/lns-web-site` (this repo; `lns.json`, the previous `site/index.html` at `8455e71`).
 
 ## index.html (Overview, §1)
 
@@ -21,7 +21,7 @@ Path keys:
 | Default RPC `https://lez.nameswallet.app/` | G `README.md` `rpc` field; G `GATEWAY.md` `LNS_SEQUENCER_URL` |
 | "no web engine for pages: no WebKit, no Chromium, no JavaScript engine for pages" | R §9 claim 1 (true wording) |
 | Life of a request steps | B `qml/Main.qml:1753` `loadNativeStaticNavigation`, `:1876` `fetchCidPageNative`; B `rs/links.rs:502` `resolve_links_tree`; S `SPEC.md` §3, §4, §6 |
-| Example hashes (`46e9b706…`, `46340f14…`, `8986a160…`) | computed by `examples/gen.mjs` with B `formatLinksList`; checked with `publishSite` dry run (same file hashes) |
+| Example hashes (`46e9b706…`, `46340f14…`, `8986a160…`) | computed by `scratchpad/webguide/example/gen.mjs` with B `formatLinksList`; checked with `publishSite` dry run (same file hashes) |
 | One record update, fee independent of size | M `lns-sites-design.md` ("profile update ≈250k"); G `README.md` step 5 ("~250,000 LEZ") |
 | Capabilities "planned, not built" | M `lns-browser-capabilities-plan.md` |
 | Record not checked by hash (RPC) | R §4d X1, §7 |
@@ -108,7 +108,7 @@ Path keys:
 | B.4 rendering caps (512 KiB, 256 KiB, 6,000, 64, 4,096, 16, 16, 8, 200) | B `rs/static_render.rs:28-50`; B `STATIC-PROFILE.md` §1 |
 | SVG 64 KiB, 256 ops each, 1,024 per page | B `rs/sanitize.rs:26-31`; B `qml/logic.mjs:22`, `:29` |
 | Image 4 MiB, 4,096 px, 16 MP, 64 MP/page; font 4 MiB | B `rs/cache.rs:30-32`; B `rs/lib.rs:935`, `:1130`; B `STATIC-PROFILE.md` §1 |
-| Example files, lists, sizes, hashes | `examples/` (`gen.mjs`, `pub.mjs` output) |
+| Example files, lists, sizes, hashes | `scratchpad/webguide/example/` (`gen.mjs`, `pub.mjs` output) |
 | This site's `lns.json` | W `lns.json` (title changed to "LNS web" in this commit) |
 | References | RFC numbers/titles/dates: standard citations; Logos Names spec version: S `SPEC.md:1-6`; source names/commit: R §2 |
 
@@ -119,9 +119,9 @@ Where sources disagreed, the code wins and the disagreement is listed under "Con
 
 Path keys (same as `SOURCES.md`):
 
-- **B** = `Names Browser source (commit 4a3c32a)` at `4a3c32a` (clean tree). `B/rs/` = `basecamp-module/rust-lib/src/`, `B/qml/` = `basecamp/qml/`.
-- **G** = `LNS gateway source (round 3, as deployed) ` (round-3 gateway).
-- **R** = `LNS web security report (2026-11-27)`.
+- **B** = `~/logos/lns-browser-fix3/lns-browser` at `4a3c32a` (clean tree). `B/rs/` = `basecamp-module/rust-lib/src/`, `B/qml/` = `basecamp/qml/`.
+- **G** = `/private/tmp/claude-501/-Users-jef-logos/5084a9c3-8788-4b77-a3dc-7427e0f50e65/scratchpad/gwdeploy3/lns-gateway/` (round-3 gateway).
+- **R** = `~/logos/lns-security-report/LNS-WEB-SECURITY-REPORT.md`.
 
 ### verification/ (§6)
 
@@ -238,10 +238,10 @@ Path keys (same as `SOURCES.md`):
 ## Sources for §8 Gateways and §9 Publishing
 
 Checked 2026-11-27 against the round-3 gateway source in
-`LNS gateway round-3 fix notes `.
+`/private/tmp/claude-501/-Users-jef-logos/5084a9c3-8788-4b77-a3dc-7427e0f50e65/scratchpad/gwdeploy3/`.
 Paths below are relative to that folder (`lns-gateway/…`, `lns-browser/…`). Line numbers are from `grep -n` on that copy.
 
-Other sources: `gateway deployment notes` (live Cloudflare setup), `LNS web security report (2026-11-27)` §4b (G7 shared domain, G35 no edge rate limit) and §7 (trust model), memory note `lns-sites-design.md` (≈250k LEZ profile update; on-chain page ≈185 LEZ/byte, which `names/` §4.5.1 states as "185 to 220").
+Other sources: `~/logos/gateway-review/neon-job/DEPLOYMENT.md` (live Cloudflare setup), `~/logos/lns-security-report/LNS-WEB-SECURITY-REPORT.md` §4b (G7 shared domain, G35 no edge rate limit) and §7 (trust model), memory note `lns-sites-design.md` (≈250k LEZ profile update; on-chain page ≈185 LEZ/byte, which `names/` §4.5.1 states as "185 to 220").
 
 ### §8 Gateways
 
@@ -380,18 +380,18 @@ Other sources: `gateway deployment notes` (live Cloudflare setup), `LNS web secu
 
 Written 2026-11-27. Short names used below:
 
-- **REPORT** = `LNS web security report (2026-11-27)` (2026-11-27), read in full.
-- **BR** = `Names Browser source (commit 4a3c32a) ` at commit `4a3c32a` (checked with `git log -1`).
-- **GW** = `LNS gateway source (round 3, as deployed) ` (round-3 gateway source; temp folder, no repo).
-- **OLD** = the old "Reviews, newest first" text. The old `site/index.html` had already been replaced when I started; the only copy found is `the previous edition of this spec` (line 80 onward).
-- **GRC** = `gateway re-check (2026-11-27)`.
+- **REPORT** = `~/logos/lns-security-report/LNS-WEB-SECURITY-REPORT.md` (2026-11-27), read in full.
+- **BR** = `~/logos/lns-browser-fix3/lns-browser/` at commit `4a3c32a` (checked with `git log -1`).
+- **GW** = `/private/tmp/claude-501/-Users-jef-logos/5084a9c3-8788-4b77-a3dc-7427e0f50e65/scratchpad/gwdeploy3/lns-gateway/` (round-3 gateway source; temp folder, no repo).
+- **OLD** = the old "Reviews, newest first" text. The old `site/index.html` had already been replaced when I started; the only copy found is `/private/tmp/claude-501/-Users-jef-logos/5084a9c3-8788-4b77-a3dc-7427e0f50e65/scratchpad/webguide/gw-out/index.html` (line 80 onward).
+- **GRC** = `~/logos/gateway-recheck/neon-job/RECHECK.md`.
 - **LIVE** = public GET requests I made on 2026-11-27.
 
 ### §10 Security considerations (`site/security/index.html`)
 
 | Claim | Source |
 |---|---|
-| Threat list (hostile site, RPC, Storage peer, gateway/CDN, phishing) | REPORT §7; SR1 header "Threat model: hostile site content, hostile Logos Storage node/peers, and hostile LEZ RPC" (`browser security review, round 1`) |
+| Threat list (hostile site, RPC, Storage peer, gateway/CDN, phishing) | REPORT §7; SR1 header "Threat model: hostile site content, hostile Logos Storage node/peers, and hostile LEZ RPC" (`~/logos/lns-security-review/neon-job/SECURITY-REVIEW.md`) |
 | Cloudflare ends TLS for the gateway | REPORT §7; LIVE: `curl -sI https://web.nameswallet.app/` shows `server: cloudflare`, `cf-ray` |
 | 8.2.1 SHA-256 check, `finalize_staged_download`, `requireSha256: true` | REPORT B6, §7; BR `basecamp-module/rust-lib/src/lib.rs:162` (`finalize_staged_download` doc comment); format page §3.5.1 (`serve.mjs` `requireSha256: true`) |
 | Browser caches keyed by SHA-256 (scoped to the browser), `put_verified`, `<sha256>.<ext>` | REPORT B10; BR `basecamp-module/rust-lib/src/cache.rs:6-10` |
@@ -412,7 +412,7 @@ Written 2026-11-27. Short names used below:
 | Browser still has operator + Cloudflare in the record path with the default RPC | REPORT §7 (default RPC `lez.nameswallet.app` behind Cloudflare, run by the gateway operator) |
 | `lns publish` never reads keys | OLD ("lns publish never reads your keys"); REPORT §7 "Your wallet and names CLI sign the record update" |
 | `https.command` through a shell | REPORT §7; GW `single-publish.mjs:733-737` `spawn(command, { shell: true })` |
-| Default RPC `lez.nameswallet.app` behind Cloudflare | REPORT §7; `lns.json in this repository` `rpc` |
+| Default RPC `lez.nameswallet.app` behind Cloudflare | REPORT §7; `~/logos/lns-web-site/lns.json` `rpc` |
 | 8.4 RPC forgery; key from public name; no state proof or signature; remembered as older version | REPORT X1, §1, §8 item 1; GRC #3; GW `derive.mjs:15-31` (fixed salt and domains) |
 | X1 is an "accepted limit" (not among the 6 open) | REPORT §4d, §4e |
 | Fix = state proofs (light client) or owner-signed records | REPORT §1, §8 item 1 |
@@ -478,7 +478,7 @@ Written 2026-11-27. Short names used below:
 ### Checks run
 
 - Every `href` in the three pages points to `../`, `../style.css` or one of the allowed section folders.
-- `node …/lns-gateway/lns.mjs publish --lns-only --dry-run --strict` in `this repository`: no warnings (9 files, 8 folders).
+- `node …/lns-gateway/lns.mjs publish --lns-only --dry-run --strict` in `~/logos/lns-web-site`: no warnings (9 files, 8 folders).
 - Scan for private details (seed peer IP and peer ID, machine names, scratchpad paths): none in the pages.
 
 - Finding IDs in the pages are row labels of REPORT, which is not public; the status lines say so.
@@ -524,9 +524,9 @@ Sections renumbered: Privacy §2, Accessibility §3 (written separately), names 
 | §2.8 Gateway known-names index: real names opened through it with derived `{id, key}`, max 100,000, no visitor data | G `flood.mjs:206-220` `KnownNamesIndex` (`maxEntries = 100_000`, map of name → `{id, key}`) |
 | §2.11 Publishing reveals record update, CIDs/tree, uploader IP to the Storage node | Previous privacy page §9.6 (rows above); R §7 ("Publisher") |
 | §2.12 Private-holder path not yet run on LEZ 0.4 | S `SPEC.md` §8 ("This path has not yet been run on LEZ 0.4") |
-| §4.10 Planned subnames: one level `label.parent`; revocable or permanent per subname; permanent stay on parent transfer/release, revocable follow the parent; fee only; parent may sell at one price, payment to parent, sold = permanent, sales can be switched off; `--` banned in new names | Jef's decisions 2026-11-27, `design decision (2026-11-27)` |
-| §4.10 Planned prices: charge instead of deposit; 30 days / 1 year / 5 years or permanent; tiers 5, 6–7, 8+; 1–4 stay admin-assigned; admin-adjustable table in US dollars, adjustable LEZ rate, oracle later | Jef's decisions 2026-11-27, `design decision (2026-11-27)` (placeholder prices deliberately not stated) |
-| §8.2 Planned host form `blog--alice.nameswallet.app`, one-level wildcard; `lns://blog.alice` stays the address | Jef's decisions 2026-11-27, `design decision (2026-11-27)` |
+| §4.10 Planned subnames: one level `label.parent`; revocable or permanent per subname; permanent stay on parent transfer/release, revocable follow the parent; fee only; parent may sell at one price, payment to parent, sold = permanent, sales can be switched off; `--` banned in new names | Jef's decisions 2026-11-27, `~/.claude/projects/-Users-jef-logos/memory/lns-04-subnames-and-fees.md` |
+| §4.10 Planned prices: charge instead of deposit; 30 days / 1 year / 5 years or permanent; tiers 5, 6–7, 8+; 1–4 stay admin-assigned; admin-adjustable table in US dollars, adjustable LEZ rate, oracle later | Jef's decisions 2026-11-27, `~/.claude/projects/-Users-jef-logos/memory/lns-04-subnames-and-fees.md` (placeholder prices deliberately not stated) |
+| §8.2 Planned host form `blog--alice.nameswallet.app`, one-level wildcard; `lns://blog.alice` stays the address | Jef's decisions 2026-11-27, `~/.claude/projects/-Users-jef-logos/memory/lns-04-subnames-and-fees.md` |
 | §8.5.3 `Strict-Transport-Security: max-age=31536000; includeSubDomains` (no preload) on every gateway response; same on apex `nameswallet.app`; live since 2026-11-27 | G `serve.mjs:474` `applySecurityHeaders`; `curl -sI https://nameswallet.app/` and `https://web.nameswallet.app/` on 2026-11-27 both return it |
 
 ## Contradictions found between sources
@@ -603,16 +603,17 @@ Rewritten 2026-11-28. **B** = Names Browser source, branch `release-0.4.7`, comm
 | §4.10.4 (`site/names/index.html`) | Subnames (tidied): one level (`label.parent`); revocable or permanent per subname (shown on record); permanent stay on parent transfer/release, revocable follow parent; transaction fee only; parent sales at one set price (payment to parent in same transaction, sold subnames always permanent, sales can be switched off); gateway form `blog--alice.lnsweb.online`, real address `lns://blog.alice`; `--` banned in new LNS names. | Design decisions 2026-11-27 (`notes/lns-04-subnames-and-fees.md`) |
 | §4.10 (`site/names/index.html`) | Open items before deployment: permanent price multiple (20–25× yearly proposed) and keeping ownership private for private holders on the tied NFT side. | Design decisions 2026-11-27 (`notes/LNS-NAME-ECONOMICS.md` §6; `notes/lns-04-subnames-and-fees.md`) |
 
+
 ## Raw route, video/audio and planned gated sites (2026-11-28)
 
-Read on 2026-11-28. Where the first draft and the code disagreed, the code won (list at the end).
+Read on 2026-11-28. Where a Neon draft and the code disagreed, the code won (list at the end).
 
 Path keys for this section:
 
-- **GW** = LNS gateway source (github.com/jefdiesel/lns-gateway) at `430449a` (on `main`). The live gateway runs this commit: its `serve.mjs` and `sanitize.mjs` SHA-256 match `430449a` exactly (`8d741c3c…`, `3d6ccd9d…`). HEAD `3b61953` (subnames) is not deployed and changes nothing cited here.
+- **GW** = `~/logos/lns-gateway` at `430449a` (on `origin/main`). The live gateway on the M2 runs this commit: its `serve.mjs` and `sanitize.mjs` SHA-256 match `430449a` exactly (`8d741c3c…`, `3d6ccd9d…`). HEAD `3b61953` (subnames) is not deployed and changes nothing cited here.
 - **AN** = `jefdiesel/logos-node-android` branch `wallet-04-fix` at `efa7619`; `AN/k/` = `android/app/src/main/java/io/github/jefdiesel/logosnode/`. Video merged from `browser-video` in `d015115` (0.5.36); raw route in `61c3afb` (0.5.34). No release tag contains either; the latest release is `android-v0.5.32` (pre-release).
-- **NB10** = Names Browser source, branch `video-0.4.10` at `27a11fb` (Names Browser 0.4.10 / core 0.3.10, local, not pushed, not released). `NB10/rs/` = `basecamp-module/rust-lib/src/`. **NB9** = Names Browser source at `fe39a8f` (0.4.9).
-- **GATE** = LNS Gate v1 design notes, `LNS-GATE-DESIGN.md` and `BROWSER-UNLOCK.md` (design only, 2026-11-28, not yet published); **GATEJS** = the LNS Gate v1 publisher draft `gate.mjs` at `85c3245` ("not compiled" draft; formats checked against GATE).
+- **NB10** = `~/logos/lns-browser-047/lns-browser` branch `video-0.4.10` at `27a11fb` (Names Browser 0.4.10 / core 0.3.10, local, not pushed, not released). `NB10/rs/` = `basecamp-module/rust-lib/src/`. **NB9** = `~/logos/neon-browser-gate/lns-browser` at `fe39a8f` (0.4.9 base).
+- **GATE** = `~/logos/neon-gate-impl/notes/LNS-GATE-DESIGN.md` and `BROWSER-UNLOCK.md` (design only, 2026-11-28); **GATEJS** = `~/logos/neon-gate-impl/publisher/gate.mjs` at `85c3245` ("not compiled" draft; formats checked against GATE).
 - **LIVE** = `curl` against `https://web.lnsweb.online/` on 2026-11-28.
 
 | Page / section | Fact | Source |
@@ -631,7 +632,7 @@ Path keys for this section:
 | §8.5.3, §8.5.5 | The CDN can still answer ranges on cached sanitized files | LIVE: `curl -r 0-99 https://web.lnsweb.online/` → `206`, `content-range: bytes 0-99/25899` (and `og.png` → 206) |
 | §8.5.1, §8.9, B.3 | `.vtt` = `text/vtt; charset=utf-8` with `ACAO: *`; media (`.mp4 .webm .mp3 .ogg .wav`) capped at the download cap, 25 MiB | GW `serve.mjs:97–152` `SERVED_TYPES`, `CORS_ASSET_EXTENSIONS`, `MEDIA_EXTENSIONS`, `:161` `maxBytesForSitePath`; GW `GATEWAY.md` `GATEWAY_MAX_DOWNLOAD` row |
 | §8.5.6, §12.6 | Gateway notice under `gate.paths` planned; raw route unchanged | GATE §2.5 "HTTPS gateway"; nothing in GW handles `gate` |
-| §8.8 | Raw route purge rule | GW `GATEWAY.md` §8 "Takedowns and the edge cache"; the live gateway sets no `GATEWAY_CF_ZONE`, so the whole-zone purge applies |
+| §8.8 | Raw route purge rule | GW `GATEWAY.md` §8 "Takedowns and the edge cache"; the live LaunchAgent sets no `GATEWAY_CF_ZONE`, so the whole-zone purge applies |
 | §7.10.1 | Gateway keeps `autoplay`/`preload` and `<track>` | Ran GW `sanitize.mjs` `sanitizeHtml` on `<video autoplay muted preload="auto"><track …>`: output keeps all three |
 | §7.2, §7.2.2 | Released browsers still remove `audio video source track` with content | NB9/rs `static_render.rs:66` `STRIP_CONTENT_TAGS` (20 tags incl. the four); NB10/rs `static_render.rs:71` drops them (16 tags) |
 | §7.11 rules 1–3, §7.11.1 (Android) | Same-site only, refused forms, extension list, rebuilt tag `controls preload="none" controlslist="nodownload"` + `playsinline` (video), kept attributes, `<track>` dropped, stray tags → space, 50 MB default / 10–200 / Off, metered ask > 10 MB or unknown, 16 per page, size hint from `datasetSize` or raw `HEAD` | AN/k `LnsMedia.kt:13–60` (rules, `MEDIA_MIME`, `DEFAULT_CAP_MB`, `CAP_CHOICES_MB`, `ASK_ON_METERED_OVER_BYTES`, `MAX_MEDIA_PER_PAGE`), `:100` `STRAY_RE`, `:209–235` `render`; `LnsVerifier.kt` `probeSize` (Storage `network/manifest`, raw `HEAD`); `BrowserActivity.kt:958`, `:1148` |
@@ -646,7 +647,7 @@ Path keys for this section:
 | §10.1, §10.3.1, §10.6 | Restatements of §6.2.4, §7.11 and §12 (media threats, raw route as a byte source, claim wording) | Same rows as §6.2.4, §7.11, §10.2.6 and GATE §3 above |
 | §7.11 status, §7.2.2, §10.2.6 | 0.4.6 is the build offered for download; 0.4.7 to 0.4.9 are not on the download page | `curl -sL https://nameswallet.app/browser`: mentions 0.4.6 only (2026-11-28) |
 
-### Changes made to the first draft after checking the code (2026-11-28)
+### Changes made to the Neon draft after checking the code (2026-11-28)
 
 1. Branch `browser-video` → `wallet-04-fix`, and "not yet released" added everywhere (AN tags).
 2. "The desktop Names Browser opens the verified file in the computer's own player" was written as current; it is 0.4.10, in progress. Marked so on every page.
@@ -658,7 +659,7 @@ Path keys for this section:
 8. Quoted UI strings corrected to the real Android text.
 9. "Released Names Browsers (0.4.6 to 0.4.9)": only 0.4.6 is offered for download, so "released" was dropped; the "WebView renderer sandbox" clause had no source and was cut.
 10. §12: present-tense Android unlock reworded as planned; proof time marked as an estimate not yet run on 0.4; renewal-reopens listed as a decision still to confirm (GATE §5 decision 2); "unlinkable" and ML-KEM ciphertext privacy hedged as in GATE §3; "browser's 4 MiB asset cap" (no such general cap in the spec) → "a ring file under 4 MiB".
-11. Citations of private, unpublished notes (gateway working notes not in its repository, and the GATE notes) replaced on the pages by code, `GATEWAY.md` and tests.
+11. Citations of private, unpublished notes (`RAW-ROUTE-SPEC.md` is git-excluded in GW, `VIDEO-SPEC.md` untracked, the GATE notes) replaced on the pages by code, `GATEWAY.md` and tests.
 12. Prose em dashes in the new text replaced (the base pages use none in prose).
 
 ### Not confirmed (2026-11-28)
@@ -666,3 +667,22 @@ Path keys for this section:
 - The Android raw-route and video builds are not in a published release, so outside users cannot run them yet.
 - Names Browser 0.4.10 is local only (not pushed, not released).
 - Every gate fact is design: `lez_nft` v3 is not deployed on the v0.4 testnet, the private path has not been run on 0.4, and GATEJS is not compiled.
+
+## Private route and direct fallback (2026-11-28, §2.7)
+
+Path key **B11** = `~/logos/lns-browser-047/lns-browser`, branch `fetch-honest-0.4.11` (Names Browser 0.4.11 / core 0.3.11). **A** = `jefdiesel/logos-node-android` branch `wallet-04-fix` at `5e9ec16`. **SM** = `logos-co/logos-storage-module` at `7548f41` (the commit in Basecamp 0.3.2's build list), `src/storage_module_plugin.cpp`.
+
+| Fact | Source |
+|---|---|
+| Private probe = asynchronous `downloadManifest(cid, isPrivate=true, advertise=false)`, answered by `storageDownloadManifestDone` | B11 `qml/Main.qml` `runPrivateProbe`; B11 `rs/lib.rs` `storage_download_manifest`; SM `downloadManifest` (async, `FetchManifestCtx`) |
+| `isPrivate=true` tunnels over Mix; a private download asks no connected peer | SM method doc strings ("if true, tunnels the download over Mix"); Storage PR #1602 description (connected peers are never asked on the Mix path) and its closing comment |
+| 8 s probe, 2 min memory, one direct retry after a failed private download | B11 `qml/logic.mjs` `MIX_PROBE_TIMEOUT_MS`, `MIX_DOWN_REMEMBER_MS`; `Main.qml` `fallBackToDirect` |
+| Sticky per page, reset on navigation; badge "✓ DIRECT" / "✓ VERIFIED · DIRECT"; accessible name "Verified, fetched directly"; inspector sentences | B11 `logic.mjs` `mergeFetchRoute`, `beginTabNavigationState` (`fetchRoute: ""`), `formatBadgeState`, `formatBadgeAccessibleInfo`, `formatFetchRouteDetails`; `logic.test.mjs` "0.4.11 fetch route" |
+| Only fetch privately (Mix), off by default; core refuses direct calls and the HTTP backend | B11 `rs/lib.rs` `private_only`, `PRIVATE_ROUTE_UNAVAILABLE`, test `fetch_route_direct_fallback_and_only_fetch_privately_setting` |
+| Inspector text colours | B11 `Main.qml` (`root.ink` = `Theme.palette.text`, `root.card` = `Theme.palette.backgroundSecondary`); design system LightTheme `#1B1A17` on `#F1EDE4` |
+| Private downloads hung ~28 s and failed with Basecamp's stock library (0.4.6 to 0.4.10) | M2 log 2026-11-28 12:52 (`~/logos/reviews/evidence-2026-11-28-lns-browser-0410/m2-049-comparison.log`: "All Mix lookup proxies failed", "Failed to INIT … Failed to fetch manifest") |
+| Mix relays unreachable | Storage issue #1603 (filed 2026-11-27) |
+| #1602 closed by design, quote | Logos maintainer comment on PR #1602, 2026-11-28 |
+| Android labels, delivered-bytes-only rule | A `LnsFetchPath.kt`, `BrowserActivity.kt` `showVerificationDetails`; CI run 46179241374 |
+| Real check on the M2 test Basecamp: stock 5e8b39ab, direct lookup ~170 s and stalled downloads, lns://web not loaded; d662cbbb (v0.5.3 + bac50f6: lookup fix, connected-peer manifest ask only when `transport == Direct` in `manifest/protocol.nim`, bounded want-have in `blockexchange/engine/engine.nim`), lns://web loaded in ~2 min with ✓ DIRECT, the private probe never answered although the connected seed held the files | `~/logos/reviews/evidence-2026-11-28-lns-browser-0411/` (logs and screenshots); `~/Downloads/basecamp-apps/INSTALL-0.4.11.md` |
+| Direct manifest wait up to 4 min | B11 `logic.mjs` `DIRECT_MANIFEST_TIMEOUT_MS`; `Main.qml` `fetchDirectManifest` |

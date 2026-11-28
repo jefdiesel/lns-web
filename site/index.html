@@ -90,7 +90,7 @@
 <li><strong>Holders:</strong> the record keeps a tag, not an account. A private holder is hidden (not yet run on LEZ 0.4); a public one can be found (section 2.3).</li>
 <li><strong>Registration:</strong> commit, then reveal; the commitment shows nothing. A private registration hides the account, once that path runs on LEZ 0.4 (section 2.4).</li>
 <li><strong>Payments:</strong> private by default when a name has receiving keys. A public account on a name shows its balance (section 2.5).</li>
-<li><strong>Browsing:</strong> your RPC sees which names you open, Storage peers see your IP address and CIDs, and pages see nothing (sections 2.6 to 2.10).</li>
+<li><strong>Browsing:</strong> your RPC sees which names you open, and pages see nothing. The Names Browser fetches a site's files privately through Mix when it can; when it can't, it fetches directly, where Storage peers see your IP address and CIDs, and it says so on the page. A setting turns that fallback off (sections 2.6 to 2.10).</li>
 <li><strong>Publishing:</strong> the record update, the whole file tree and your address to your Storage node are public (section 2.11).</li>
 <li><strong>Accessibility</strong> is the second core goal, next to privacy (section 3).</li>
 </ul>
@@ -104,6 +104,7 @@
 <li>The <strong>gateway</strong> at <code>&lt;name&gt;.lnsweb.online</code>, round 3 (sanitizer revision <code>s4</code>), live, including its raw-bytes route (<code>/.lns/raw/&lt;cid&gt;</code>) and byte-range media serving (section 8.5.4 and section 8.5.5). Its source is public: <a href="https://github.com/jefdiesel/lns-gateway">github.com/jefdiesel/lns-gateway</a>.</li>
 <li>The <strong>browser in Names Wallet for Android</strong> (<code>jefdiesel/logos-node-android</code>, branch <code>wallet-04-fix</code>). From 0.5.34 it fetches files through the gateway's raw route when no Storage node is set (section 6.2.4), and from 0.5.36 it plays checked video and audio inline under the rules of section 7.11. Neither is in a published release yet: the latest is the 0.5.32 test build.</li>
 <li><strong>Names Browser 0.4.10</strong> with <strong>core 0.3.10</strong> (in progress, not released), only where section 7.11 names it: it adds video and audio through the computer's own player.</li>
+<li><strong>Names Browser 0.4.11</strong> with <strong>core 0.3.11</strong> (built 28 November 2026, not released), only in section 2.7: private (Mix) first, a labelled direct fallback, and the Only fetch privately (Mix) setting.</li>
 <li><strong><code>lns publish</code></strong> from the same source as the gateway (how to get it: section 9.1).</li>
 <li>The <strong>LNS registry</strong> currently deployed on the <strong>LEZ 0.4 testnet</strong> line (rc3), program account <code>6Yxj5k8A…XXN3gA</code> (in full in Appendix C.5). LEZ 0.4.0 is released and the registry moves to it in a new deployment (section 1.6 and section 4.9). Tokens and names on testnet have no money value.</li>
 </ul>
@@ -211,7 +212,7 @@
 <li><strong>WebKit browser line superseded.</strong> The earlier WebKit line (LNS Browser 0.3.0 / core 0.2.0, which ran sandboxed page JavaScript through a loopback server and still sits in the public GitHub repository <code>LNS_Browser</code>) is superseded by the native 0.4.x line and is not covered by this specification (section 10.5.6).</li>
 </ul>
 <div class="note">
-<p><strong>Planned, not built.</strong> Site features such as forms and payments are planned as built-in parts that the browser draws itself. A site would ask for them in its record with a stated reason, and the user would approve each one against the content hash. Pages would still run no code. Light-client proofs or signed records to close RPC forgery (section 10.4), and a second Storage seed-peer operator (section 2.7.1), are also planned. Nothing of this exists yet, and this document does not specify it.</p>
+<p><strong>Planned, not built.</strong> Site features such as forms and payments are planned as built-in parts that the browser draws itself. A site would ask for them in its record with a stated reason, and the user would approve each one against the content hash. Pages would still run no code. Light-client proofs or signed records to close RPC forgery (section 10.4), and a second Storage seed-peer operator (section 2.7.5), are also planned. Nothing of this exists yet, and this document does not specify it.</p>
 </div>
 
 <nav class="pn">
